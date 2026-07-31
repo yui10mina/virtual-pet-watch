@@ -12,7 +12,7 @@
 ## 開発環境
 
 - Android Studio
-- Kotlin
+- Java（初期プロトタイプ）
 - Android SDK 36
 - 最小Android API 26
 
