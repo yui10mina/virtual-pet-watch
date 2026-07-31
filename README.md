@@ -31,6 +31,16 @@
 - Firebase未接続（記録は現在端末内の表示のみ）
 - Debug APKのビルド、Pixel 4エミュレータでの起動を確認済み
 
+## 開発ドキュメント
+
+詳細な設計・要件・評価計画は[`docs/`](docs/README.md)にまとめています。
+
+- [要件定義](docs/requirements.md)
+- [アーキテクチャ設計](docs/architecture.md)
+- [評価計画](docs/evaluation.md)
+- [開発計画と役割分担](docs/development-plan.md)
+- [セキュリティ・プライバシー方針](docs/security.md)
+
 ## 技術構成
 
 ### Androidアプリ
