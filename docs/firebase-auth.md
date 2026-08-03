@@ -8,6 +8,8 @@
 - ログアウトするとログイン画面へ戻る
 - Firebase設定がない場合は、既存のペット画面をデモモードで起動
 
+認証後のケアイベント保存とFirestoreルールは、[Firebase Firestore実装](firebase-firestore.md)にまとめています。
+
 高齢者・家族のロールやグループへの所属は、次のFirestore実装で追加します。今回の認証だけでは、ユーザーを家族グループへ参加させる処理は行いません。
 
 ## 2. Firebase Consoleの設定
@@ -53,7 +55,6 @@ Firebase ConsoleのAuthenticationで、次のプロバイダを有効にしま�
 
 - 高齢者・家族のロール登録
 - 家族グループ作成・招待
-- Firestoreへの行動イベント保存
 - Googleログインや電話番号認証
 - パスワードリセット画面
 

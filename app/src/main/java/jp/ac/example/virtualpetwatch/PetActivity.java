@@ -14,6 +14,8 @@ import com.google.firebase.auth.FirebaseUser;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashSet;
+import java.util.Set;
 
 public class PetActivity extends Activity {
 
@@ -22,12 +24,15 @@ public class PetActivity extends Activity {
     private TextView petText;
     private TextView timelineText;
     private FirebaseAuthRepository authRepository;
+    private CareEventRepository careEventRepository;
+    private final Set<String> recordedCareTypes = new HashSet<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         authRepository = FirebaseAuthRepository.create(this);
+        careEventRepository = CareEventRepository.create(this);
         setContentView(createContentView());
     }
 
@@ -127,12 +132,28 @@ public class PetActivity extends Activity {
     }
 
     private void recordCare(String label) {
-        careCount += 1;
+        if (recordedCareTypes.add(label)) {
+            careCount += 1;
+        }
         statusText.setText("今日のお世話: " + careCount + "件");
         petText.setText("🐶\n\n「" + label + "」ありがとう！");
 
         String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
-        timelineText.append("\n" + time + "  " + label + "  ○");
+        timelineText.append("\n" + time + "  " + label + "  "
+                + (careEventRepository == null ? "○" : "…"));
+
+        if (careEventRepository == null) {
+            return;
+        }
+
+        careEventRepository.saveCareEvent(label).addOnCompleteListener(this, task -> {
+            if (task.isSuccessful()) {
+                statusText.setText("今日のお世話: " + careCount + "件（同期済み）");
+            } else {
+                statusText.setText("今日のお世話: " + careCount + "件（同期失敗）");
+                timelineText.append("\n保存できませんでした。通信とFirestore設定を確認してください。");
+            }
+        });
     }
 
     private LinearLayout.LayoutParams matchWrap() {

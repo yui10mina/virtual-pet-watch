@@ -1,0 +1,134 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isPersonalGroup(groupId) { return isOwner(groupId); }
+    function memberPath(groupId, uid) {
+      return /databases/$(database)/documents/groups/$(groupId)/members/$(uid);
+    }
+    function isGroupMember(groupId) {
+      return signedIn() && exists(memberPath(groupId, request.auth.uid));
+    }
+    function isGroupAdmin(groupId) {
+      return isGroupMember(groupId)
+        && get(memberPath(groupId, request.auth.uid)).data.isAdmin == true;
+    }
+    function isElder(groupId) {
+      return isGroupMember(groupId)
+        && get(memberPath(groupId, request.auth.uid)).data.role == 'elder';
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+          'role', 'groupId', 'displayName', 'updatedAt'
+        ])
+        && request.resource.data.role == 'elder'
+        && request.resource.data.groupId == uid;
+      allow update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+          'role', 'groupId', 'displayName', 'updatedAt'
+        ])
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.groupId == resource.data.groupId;
+      allow delete: if false;
+    }
+
+    match /groups/{groupId} {
+      // Interim MVP: one authenticated user owns one personal group.
+      // A future shared group must be created and managed by a server-side flow.
+      allow read: if isGroupMember(groupId);
+      allow create: if isPersonalGroup(groupId)
+        && request.resource.data.keys().hasOnly(['name', 'timezone', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.timezone is string;
+      allow update: if isGroupAdmin(groupId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'timezone', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /members/{memberUid} {
+        allow read: if isGroupMember(groupId);
+        allow create: if (
+            isPersonalGroup(groupId)
+            && memberUid == request.auth.uid
+            && request.resource.data.keys().hasOnly([
+              'role', 'isAdmin', 'displayName', 'joinedAt'
+            ])
+            && request.resource.data.role == 'elder'
+            && request.resource.data.isAdmin == true
+          ) || (
+            isGroupAdmin(groupId)
+            && memberUid != request.auth.uid
+            && request.resource.data.keys().hasOnly([
+              'role', 'isAdmin', 'displayName', 'joinedAt'
+            ])
+            && request.resource.data.role in ['elder', 'family']
+            && request.resource.data.isAdmin == false
+          );
+        allow update: if (
+            isPersonalGroup(groupId)
+            && memberUid == request.auth.uid
+            && request.resource.data.keys().hasOnly([
+              'role', 'isAdmin', 'displayName', 'joinedAt'
+            ])
+            && request.resource.data.role == resource.data.role
+            && request.resource.data.isAdmin == resource.data.isAdmin
+          ) || (
+            isGroupAdmin(groupId)
+            && memberUid != request.auth.uid
+            && request.resource.data.keys().hasOnly([
+              'role', 'isAdmin', 'displayName', 'joinedAt'
+            ])
+            && request.resource.data.role in ['elder', 'family']
+            && request.resource.data.isAdmin == false
+          );
+        allow delete: if false;
+      }
+
+      match /careEvents/{eventId} {
+        // Raw careEvents are not exposed to family members; summaries will be
+        // the family-facing read model in the next phase.
+        allow read: if isElder(groupId);
+        allow create: if isElder(groupId)
+          && validCareEvent();
+        allow update: if isElder(groupId)
+          && resource.data.actorUid == request.auth.uid
+          && validCareEvent();
+        allow delete: if false;
+      }
+
+      match /dailySummaries/{date} {
+        allow read: if isGroupMember(groupId);
+        allow write: if false;
+      }
+
+      match /notifications/{notificationId} {
+        allow read: if isGroupMember(groupId);
+        allow write: if false;
+      }
+    }
+
+    function validCareEvent() {
+      return request.resource.data.keys().hasOnly([
+          'routineId', 'type', 'actorUid', 'triggerSource',
+          'occurredAt', 'createdAt', 'syncedAt', 'syncState',
+          'source', 'label', 'localDate'
+        ])
+        && request.resource.data.routineId == request.resource.data.type
+        && request.resource.data.type in ['wake', 'meal', 'walk', 'sleep']
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.triggerSource in [
+          'spontaneous', 'pet_prompt', 'family_prompt'
+        ]
+        && request.resource.data.occurredAt is timestamp
+        && request.resource.data.syncState in ['synced', 'pending', 'unknown']
+        && request.resource.data.source == 'elder_app'
+        && request.resource.data.localDate is string;
+    }
+  }
+}
