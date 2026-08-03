@@ -15,6 +15,7 @@ import com.google.firebase.auth.FirebaseUser;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -28,6 +29,7 @@ public class PetActivity extends Activity {
     private FirebaseAuthRepository authRepository;
     private CareEventRepository careEventRepository;
     private final Set<String> recordedCareTypes = new HashSet<>();
+    private final List<TimelineEntry> timelineEntries = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -142,19 +144,29 @@ public class PetActivity extends Activity {
         petText.setText("🐶\n\n「" + label + "」ありがとう！");
 
         String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
-        timelineText.append("\n" + time + "  " + label + "  "
-                + (careEventRepository == null ? "○" : "…"));
+        TimelineEntry entry = findTimelineEntry(label);
+        if (entry == null) {
+            entry = new TimelineEntry(label);
+            timelineEntries.add(entry);
+        }
+        entry.time = time;
+        entry.syncStatus = careEventRepository == null ? "○" : "同期中";
+        renderTimeline();
 
         if (careEventRepository == null) {
             return;
         }
 
+        TimelineEntry currentEntry = entry;
         careEventRepository.saveCareEvent(label).addOnCompleteListener(this, task -> {
             if (task.isSuccessful()) {
+                currentEntry.syncStatus = "同期済み";
+                renderTimeline();
                 statusText.setText("今日のお世話: " + careCount + "件（同期済み）");
             } else {
+                currentEntry.syncStatus = "同期失敗";
+                renderTimeline();
                 statusText.setText("今日のお世話: " + careCount + "件（同期失敗）");
-                timelineText.append("\n保存できませんでした。通信とFirestore設定を確認してください。");
             }
         });
     }
@@ -173,16 +185,41 @@ public class PetActivity extends Activity {
     private void restoreTodayCareEvents(List<CareEventRepository.CareEvent> events) {
         careCount = 0;
         recordedCareTypes.clear();
-        timelineText.setText("\n今日の記録");
+        timelineEntries.clear();
 
         for (CareEventRepository.CareEvent event : events) {
-            if (recordedCareTypes.add(event.getType())) {
+            if (recordedCareTypes.add(event.getLabel())) {
                 careCount += 1;
             }
-            timelineText.append("\n" + formatEventTime(event.getOccurredAt())
-                    + "  " + event.getLabel() + "  同期済み");
+            TimelineEntry entry = new TimelineEntry(event.getLabel());
+            entry.time = formatEventTime(event.getOccurredAt());
+            entry.syncStatus = "同期済み";
+            timelineEntries.add(entry);
         }
+        renderTimeline();
         statusText.setText("今日のお世話: " + careCount + "件（同期済み）");
+    }
+
+    private TimelineEntry findTimelineEntry(String label) {
+        for (TimelineEntry entry : timelineEntries) {
+            if (entry.label.equals(label)) {
+                return entry;
+            }
+        }
+        return null;
+    }
+
+    private void renderTimeline() {
+        StringBuilder text = new StringBuilder("\n今日の記録");
+        for (TimelineEntry entry : timelineEntries) {
+            text.append("\n")
+                    .append(entry.time)
+                    .append("  ")
+                    .append(entry.label)
+                    .append("  ")
+                    .append(entry.syncStatus);
+        }
+        timelineText.setText(text.toString());
     }
 
     private String formatEventTime(Timestamp occurredAt) {
@@ -204,5 +241,15 @@ public class PetActivity extends Activity {
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density);
+    }
+
+    private static final class TimelineEntry {
+        private final String label;
+        private String time = "--:--";
+        private String syncStatus = "同期中";
+
+        private TimelineEntry(String label) {
+            this.label = label;
+        }
     }
 }
