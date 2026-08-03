@@ -10,11 +10,13 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseUser;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class PetActivity extends Activity {
@@ -34,6 +36,7 @@ public class PetActivity extends Activity {
         authRepository = FirebaseAuthRepository.create(this);
         careEventRepository = CareEventRepository.create(this);
         setContentView(createContentView());
+        loadTodayCareEvents();
     }
 
     private LinearLayout createContentView() {
@@ -154,6 +157,42 @@ public class PetActivity extends Activity {
                 timelineText.append("\n保存できませんでした。通信とFirestore設定を確認してください。");
             }
         });
+    }
+
+    private void loadTodayCareEvents() {
+        if (careEventRepository == null) {
+            return;
+        }
+
+        careEventRepository.loadTodayCareEvents()
+                .addOnSuccessListener(this, this::restoreTodayCareEvents)
+                .addOnFailureListener(this, exception ->
+                        statusText.setText("今日のお世話: 取得失敗"));
+    }
+
+    private void restoreTodayCareEvents(List<CareEventRepository.CareEvent> events) {
+        careCount = 0;
+        recordedCareTypes.clear();
+        timelineText.setText("\n今日の記録");
+
+        for (CareEventRepository.CareEvent event : events) {
+            if (recordedCareTypes.add(event.getType())) {
+                careCount += 1;
+            }
+            timelineText.append("\n" + formatEventTime(event.getOccurredAt())
+                    + "  " + event.getLabel() + "  同期済み");
+        }
+        statusText.setText("今日のお世話: " + careCount + "件（同期済み）");
+    }
+
+    private String formatEventTime(Timestamp occurredAt) {
+        if (occurredAt == null) {
+            return "--:--";
+        }
+        return occurredAt.toDate().toInstant()
+                .atZone(java.time.ZoneId.systemDefault())
+                .toLocalTime()
+                .format(DateTimeFormatter.ofPattern("HH:mm"));
     }
 
     private LinearLayout.LayoutParams matchWrap() {

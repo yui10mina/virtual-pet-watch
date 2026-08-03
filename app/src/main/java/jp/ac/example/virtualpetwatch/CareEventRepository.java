@@ -8,13 +8,17 @@ import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.WriteBatch;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -97,6 +101,81 @@ public final class CareEventRepository {
                         return eventRef;
                     });
                 });
+    }
+
+    /**
+     * Loads the authenticated user's care events for the current local day.
+     *
+     * The MVP uses one document per care type and day, so this query restores
+     * the small set of events needed to rebuild the pet screen after relaunch.
+     */
+    public Task<List<CareEvent>> loadTodayCareEvents() {
+        String localDate = LocalDate.now().toString();
+        return firestore.collection("groups")
+                .document(user.getUid())
+                .collection("careEvents")
+                .whereEqualTo("localDate", localDate)
+                .get()
+                .continueWith(task -> {
+                    if (!task.isSuccessful()) {
+                        Exception exception = task.getException();
+                        throw exception == null
+                                ? new IllegalStateException("今日の記録を取得できませんでした。")
+                                : exception;
+                    }
+
+                    List<CareEvent> events = new ArrayList<>();
+                    QuerySnapshot snapshot = task.getResult();
+                    for (DocumentSnapshot document : snapshot.getDocuments()) {
+                        String type = document.getString("type");
+                        if (type == null) {
+                            continue;
+                        }
+                        String label = document.getString("label");
+                        events.add(new CareEvent(
+                                type,
+                                label == null ? type : label,
+                                document.getTimestamp("occurredAt")
+                        ));
+                    }
+                    Collections.sort(events, (left, right) -> {
+                        if (left.getOccurredAt() == null && right.getOccurredAt() == null) {
+                            return 0;
+                        }
+                        if (left.getOccurredAt() == null) {
+                            return 1;
+                        }
+                        if (right.getOccurredAt() == null) {
+                            return -1;
+                        }
+                        return left.getOccurredAt().compareTo(right.getOccurredAt());
+                    });
+                    return events;
+                });
+    }
+
+    public static final class CareEvent {
+        private final String type;
+        private final String label;
+        private final Timestamp occurredAt;
+
+        private CareEvent(String type, String label, Timestamp occurredAt) {
+            this.type = type;
+            this.label = label;
+            this.occurredAt = occurredAt;
+        }
+
+        public String getType() {
+            return type;
+        }
+
+        public String getLabel() {
+            return label;
+        }
+
+        public Timestamp getOccurredAt() {
+            return occurredAt;
+        }
     }
 
     private Task<Void> ensurePersonalGroup(

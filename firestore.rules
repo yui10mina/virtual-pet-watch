@@ -40,7 +40,9 @@ service cloud.firestore {
     match /groups/{groupId} {
       // Interim MVP: one authenticated user owns one personal group.
       // A future shared group must be created and managed by a server-side flow.
-      allow read: if isGroupMember(groupId);
+      // The owner must be able to check whether the personal group exists
+      // before the first care event creates it. Shared groups remain member-only.
+      allow read: if isPersonalGroup(groupId) || isGroupMember(groupId);
       allow create: if isPersonalGroup(groupId)
         && request.resource.data.keys().hasOnly(['name', 'timezone', 'createdAt'])
         && request.resource.data.name is string
