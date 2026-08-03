@@ -28,7 +28,7 @@
 - Androidの最小起動プロジェクト
 - Javaで実装した高齢者向けペット画面のプロトタイプ
 - 「起床」「ごはん」「おさんぽ」「おやすみ」の1タップ記録
-- Firebase未接続（記録は現在端末内の表示のみ）
+- Firebase Authentication対応（`google-services.json`未配置時はデモモード）
 - Debug APKのビルド、Pixel 4エミュレータでの起動を確認済み
 
 ## 開発ドキュメント
@@ -40,6 +40,7 @@
 - [評価計画](docs/evaluation.md)
 - [開発計画と役割分担](docs/development-plan.md)
 - [セキュリティ・プライバシー方針](docs/security.md)
+- [Firebase Authentication実装](docs/firebase-auth.md)
 
 ## 技術構成
 

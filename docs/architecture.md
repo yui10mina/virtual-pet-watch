@@ -205,7 +205,7 @@ stateDiagram-v2
 
 - JavaのAndroidプロトタイプ
 - 端末内でのペット表示と行動記録
-- Firebase未接続
+- Firebase Authenticationの依存関係とログイン導線を実装済み（設定ファイル未配置時はデモモード）
 
 ### 次段階
 
