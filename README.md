@@ -30,6 +30,7 @@
 - 「起床」「ごはん」「おさんぽ」「おやすみ」の1タップ記録
 - Firebase Authentication対応（`google-services.json`未配置時はデモモード）
 - Firestoreへのケアイベント同期（現段階ではユーザーUIDを個人グループIDとして利用）
+- 家族招待コードの発行・参加（7日間有効、1回使用）
 - Cloud Firestoreを東京リージョン（`asia-northeast1`）に作成し、本番環境ルールを設定済み
 - Debug APKのビルド、Pixel 4エミュレータでの起動を確認済み
 
@@ -106,6 +107,7 @@ groups/{groupId}
 
 users/{uid}                    # ユーザー基本情報
 devices/{deviceId}             # FCM通知用の端末情報
+invites/{inviteCode}            # 家族参加用の期限付き招待コード
 ```
 
 `careEvents`には、通信遅延やオフラインを誤判定しないため、次の時刻を分けて保存します。
@@ -154,7 +156,7 @@ syncState: synced | pending | unknown
 ### Phase 2：家族グループと共有
 
 - Firebase Authentication
-- 家族グループの作成・招待
+- 家族招待コードの発行・参加（実装済み）
 - Firestoreへの行動イベント保存
 - 家族向けタイムライン
 
@@ -197,7 +199,8 @@ syncState: synced | pending | unknown
 
 ## 次の設計課題
 
-- 招待コードによる家族グループ参加方法
+- 家族向け`dailySummaries`タイムラインの実装
+- 家族ユーザー向け画面と権限表示
 - 生活リズムの許容遅延時間
 - オフライン同期時の表示と確認判定
 - Firebase無料枠を超えないためのログ保存期間と利用量監視

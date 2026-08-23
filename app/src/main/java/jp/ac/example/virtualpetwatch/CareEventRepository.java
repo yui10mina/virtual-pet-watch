@@ -104,6 +104,20 @@ public final class CareEventRepository {
     }
 
     /**
+     * Creates the authenticated elder's personal group when it does not exist.
+     *
+     * The invitation MVP uses this group as the shared group until a dedicated
+     * group-creation flow is introduced.
+     */
+    public Task<Void> ensurePersonalGroup() {
+        String groupId = user.getUid();
+        DocumentReference groupRef = firestore.collection("groups").document(groupId);
+        DocumentReference memberRef = groupRef.collection("members").document(user.getUid());
+        DocumentReference profileRef = firestore.collection("users").document(user.getUid());
+        return ensurePersonalGroup(groupRef, memberRef, profileRef, groupId);
+    }
+
+    /**
      * Loads the authenticated user's care events for the current local day.
      *
      * The MVP uses one document per care type and day, so this query restores

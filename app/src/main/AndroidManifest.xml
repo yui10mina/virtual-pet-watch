@@ -20,6 +20,9 @@
         <activity
             android:name=".PetActivity"
             android:exported="false" />
+        <activity
+            android:name=".FamilyInviteActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

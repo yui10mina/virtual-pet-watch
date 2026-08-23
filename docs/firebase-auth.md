@@ -10,7 +10,7 @@
 
 認証後のケアイベント保存とFirestoreルールは、[Firebase Firestore実装](firebase-firestore.md)にまとめています。
 
-高齢者・家族のロールやグループへの所属は、次のFirestore実装で追加します。今回の認証だけでは、ユーザーを家族グループへ参加させる処理は行いません。
+高齢者・家族のロールやグループへの所属は、Firestoreの家族招待実装で管理します。認証直後のアカウントは、招待コードを使って家族グループへ参加できます。
 
 ## 2. Firebase Consoleの設定
 
@@ -53,9 +53,9 @@ Firebase ConsoleのAuthenticationで、次のプロバイダを有効にしま�
 
 ## 5. 今回扱わないもの
 
-- 高齢者・家族のロール登録
-- 家族グループ作成・招待
+- 家族グループの正式な作成・統合フロー
+- 家族向けタイムライン
 - Googleログインや電話番号認証
 - パスワードリセット画面
 
-これらはFirebase Authenticationの動作確認後に、Firestoreの権限設計と合わせて実装します。
+家族招待の詳細は[Firebase Firestore実装](firebase-firestore.md)を参照してください。
