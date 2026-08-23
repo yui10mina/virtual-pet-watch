@@ -78,8 +78,6 @@ service cloud.firestore {
         && request.resource.data.status == 'active'
         && request.resource.data.expiresAt is timestamp
         && request.resource.data.expiresAt > request.time;
-        && request.resource.data.expiresAt is timestamp
-        && request.resource.data.expiresAt > request.time;
       allow update: if (
           signedIn()
           && isGroupAdmin(resource.data.groupId)
