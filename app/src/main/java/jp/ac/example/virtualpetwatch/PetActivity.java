@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -26,6 +27,7 @@ public class PetActivity extends Activity {
     private TextView statusText;
     private TextView petText;
     private TextView timelineText;
+    private LinearLayout careButtonRow;
     private FirebaseAuthRepository authRepository;
     private CareEventRepository careEventRepository;
     private final Set<String> recordedCareTypes = new HashSet<>();
@@ -38,7 +40,14 @@ public class PetActivity extends Activity {
         authRepository = FirebaseAuthRepository.create(this);
         careEventRepository = CareEventRepository.create(this);
         setContentView(createContentView());
-        loadTodayCareEvents();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (statusText != null) {
+            loadAccountMode();
+        }
     }
 
     private LinearLayout createContentView() {
@@ -74,6 +83,12 @@ public class PetActivity extends Activity {
         subtitle.setPadding(0, 0, 0, dp(12));
         root.addView(subtitle, matchWrap());
 
+        Button groupButton = new Button(this);
+        groupButton.setText("家族を招待／招待コードで参加");
+        groupButton.setOnClickListener(view -> startActivity(
+                new Intent(this, FamilyInviteActivity.class)));
+        root.addView(groupButton, matchWrap());
+
         petText = new TextView(this);
         petText.setText("🐶\n\n元気に待ってるよ");
         petText.setTextSize(30f);
@@ -89,9 +104,9 @@ public class PetActivity extends Activity {
         statusText.setPadding(0, dp(16), 0, dp(12));
         root.addView(statusText, matchWrap());
 
-        LinearLayout buttonRow = new LinearLayout(this);
-        buttonRow.setOrientation(LinearLayout.HORIZONTAL);
-        buttonRow.setGravity(Gravity.CENTER);
+        careButtonRow = new LinearLayout(this);
+        careButtonRow.setOrientation(LinearLayout.HORIZONTAL);
+        careButtonRow.setGravity(Gravity.CENTER);
         String[] labels = {"起床", "ごはん", "おさんぽ", "おやすみ"};
         for (String label : labels) {
             Button button = new Button(this);
@@ -101,9 +116,9 @@ public class PetActivity extends Activity {
 
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(58), 1f);
             params.setMargins(dp(3), 0, dp(3), 0);
-            buttonRow.addView(button, params);
+            careButtonRow.addView(button, params);
         }
-        root.addView(buttonRow, matchWrap());
+        root.addView(careButtonRow, matchWrap());
 
         timelineText = new TextView(this);
         timelineText.setText("\n今日の記録");
@@ -180,6 +195,27 @@ public class PetActivity extends Activity {
                 .addOnSuccessListener(this, this::restoreTodayCareEvents)
                 .addOnFailureListener(this, exception ->
                         statusText.setText("今日のお世話: 取得失敗"));
+    }
+
+    private void loadAccountMode() {
+        FamilyInviteRepository repository = FamilyInviteRepository.create(this);
+        if (repository == null) {
+            loadTodayCareEvents();
+            return;
+        }
+
+        repository.loadMembership().addOnCompleteListener(this, task -> {
+            if (!task.isSuccessful() || task.getResult() == null
+                    || !"family".equals(task.getResult().getRole())) {
+                loadTodayCareEvents();
+                return;
+            }
+
+            careButtonRow.setVisibility(View.GONE);
+            petText.setText("🐶\n\n家族グループに参加中");
+            statusText.setText("家族タイムラインは次の実装で追加します");
+            timelineText.setText("\n家族向けタイムラインは次の実装で追加します");
+        });
     }
 
     private void restoreTodayCareEvents(List<CareEventRepository.CareEvent> events) {

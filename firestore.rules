@@ -8,6 +8,9 @@ service cloud.firestore {
     function memberPath(groupId, uid) {
       return /databases/$(database)/documents/groups/$(groupId)/members/$(uid);
     }
+    function invitePath(inviteCode) {
+      return /databases/$(database)/documents/invites/$(inviteCode);
+    }
     function isGroupMember(groupId) {
       return signedIn() && exists(memberPath(groupId, request.auth.uid));
     }
@@ -19,15 +22,37 @@ service cloud.firestore {
       return isGroupMember(groupId)
         && get(memberPath(groupId, request.auth.uid)).data.role == 'elder';
     }
+    function isActiveInvite(data) {
+      return data.status == 'active'
+        && data.expiresAt is timestamp
+        && data.expiresAt > request.time;
+    }
+    function validFamilyClaim(groupId) {
+      return request.resource.data.inviteCode is string
+        && getAfter(invitePath(request.resource.data.inviteCode)).data.groupId == groupId
+        && getAfter(invitePath(request.resource.data.inviteCode)).data.role == 'family'
+        && getAfter(invitePath(request.resource.data.inviteCode)).data.status == 'claimed'
+        && getAfter(invitePath(request.resource.data.inviteCode)).data.claimedBy == request.auth.uid;
+    }
 
     match /users/{uid} {
       allow read: if isOwner(uid);
-      allow create: if isOwner(uid)
-        && request.resource.data.keys().hasOnly([
-          'role', 'groupId', 'displayName', 'updatedAt'
-        ])
-        && request.resource.data.role == 'elder'
-        && request.resource.data.groupId == uid;
+      allow create: if (
+          isOwner(uid)
+          && request.resource.data.keys().hasOnly([
+            'role', 'groupId', 'displayName', 'updatedAt'
+          ])
+          && request.resource.data.role == 'elder'
+          && request.resource.data.groupId == uid
+        ) || (
+          isOwner(uid)
+          && request.resource.data.keys().hasOnly([
+            'role', 'groupId', 'displayName', 'inviteCode', 'updatedAt'
+          ])
+          && request.resource.data.role == 'family'
+          && request.resource.data.groupId is string
+          && validFamilyClaim(request.resource.data.groupId)
+        );
       allow update: if isOwner(uid)
         && request.resource.data.keys().hasOnly([
           'role', 'groupId', 'displayName', 'updatedAt'
@@ -35,6 +60,48 @@ service cloud.firestore {
         && request.resource.data.role == resource.data.role
         && request.resource.data.groupId == resource.data.groupId;
       allow delete: if false;
+    }
+
+    match /invites/{inviteCode} {
+      // A code is intentionally readable only by exact document lookup while
+      // it is active. Listing all invitation codes is never allowed.
+      allow get: if signedIn() && isActiveInvite(resource.data);
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'groupId', 'createdBy', 'role', 'status', 'expiresAt', 'createdAt'
+        ])
+        && request.resource.data.groupId is string
+        && isGroupAdmin(request.resource.data.groupId)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.role == 'family'
+        && request.resource.data.status == 'active'
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time;
+      allow update: if (
+          signedIn()
+          && isGroupAdmin(resource.data.groupId)
+          && request.resource.data.keys().hasOnly([
+            'groupId', 'createdBy', 'role', 'status', 'expiresAt', 'createdAt',
+            'claimedBy', 'claimedAt'
+          ])
+          && request.resource.data.groupId == resource.data.groupId
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.role == resource.data.role
+        ) || (
+          signedIn()
+          && isActiveInvite(resource.data)
+          && request.resource.data.keys().hasOnly([
+            'groupId', 'createdBy', 'role', 'status', 'expiresAt', 'createdAt',
+            'claimedBy', 'claimedAt'
+          ])
+          && request.resource.data.groupId == resource.data.groupId
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.role == 'family'
+          && request.resource.data.status == 'claimed'
+          && request.resource.data.claimedBy == request.auth.uid
+        );
+      allow delete: if signedIn() && isGroupAdmin(resource.data.groupId);
     }
 
     match /groups/{groupId} {
@@ -67,10 +134,20 @@ service cloud.firestore {
             isGroupAdmin(groupId)
             && memberUid != request.auth.uid
             && request.resource.data.keys().hasOnly([
-              'role', 'isAdmin', 'displayName', 'joinedAt'
+              'role', 'isAdmin', 'displayName', 'joinedAt', 'inviteCode'
             ])
             && request.resource.data.role in ['elder', 'family']
             && request.resource.data.isAdmin == false
+          ) || (
+            signedIn()
+            && memberUid == request.auth.uid
+            && request.resource.data.keys().hasOnly([
+              'role', 'isAdmin', 'displayName', 'joinedAt', 'inviteCode'
+            ])
+            && request.resource.data.role == 'family'
+            && request.resource.data.isAdmin == false
+            && request.resource.data.displayName is string
+            && validFamilyClaim(groupId)
           );
         allow update: if (
             isPersonalGroup(groupId)
@@ -84,7 +161,7 @@ service cloud.firestore {
             isGroupAdmin(groupId)
             && memberUid != request.auth.uid
             && request.resource.data.keys().hasOnly([
-              'role', 'isAdmin', 'displayName', 'joinedAt'
+              'role', 'isAdmin', 'displayName', 'joinedAt', 'inviteCode'
             ])
             && request.resource.data.role in ['elder', 'family']
             && request.resource.data.isAdmin == false

@@ -23,3 +23,9 @@ captures/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Rules tests
+tests/rules/node_modules/
+firestore-debug.log
+ui-debug.log
+firebase-debug.log

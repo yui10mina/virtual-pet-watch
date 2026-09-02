@@ -1,0 +1,239 @@
+// Firestore ルールの検証（Firestore エミュレータ上で実行）
+//
+//   firebase emulators:exec --only firestore "npm --prefix tests/rules test"
+//
+// アプリ（CareEventRepository / FamilyInviteRepository）が実際に書くペイロードと
+// 同じ形で書き込み、ルールが「許可すべきものを許可し、拒否すべきものを拒否する」ことを確かめる。
+
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from "@firebase/rules-unit-testing";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  runTransaction,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+  writeBatch,
+} from "firebase/firestore";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const rules = readFileSync(resolve(here, "../../firestore.rules"), "utf8");
+
+const ELDER = "elder-uid";
+const FAMILY = "family-uid";
+const OUTSIDER = "outsider-uid";
+const CODE = "ABCD2345";
+const TODAY = "2026-09-02";
+
+let passed = 0;
+let failed = 0;
+async function check(name, fn) {
+  try {
+    await fn();
+    passed += 1;
+    console.log(`  ok   ${name}`);
+  } catch (error) {
+    failed += 1;
+    console.log(`  FAIL ${name}\n       ${error?.message ?? error}`);
+  }
+}
+
+const env = await initializeTestEnvironment({
+  projectId: "virtual-pet-watch-rules-test",
+  firestore: { rules },
+});
+await env.clearFirestore();
+
+const asElder = env.authenticatedContext(ELDER).firestore();
+const asFamily = env.authenticatedContext(FAMILY).firestore();
+const asOutsider = env.authenticatedContext(OUTSIDER).firestore();
+const asAnon = env.unauthenticatedContext().firestore();
+
+const groupRef = (db) => doc(db, "groups", ELDER);
+const memberRef = (db, uid) => doc(db, "groups", ELDER, "members", uid);
+const profileRef = (db, uid) => doc(db, "users", uid);
+const inviteRef = (db) => doc(db, "invites", CODE);
+const eventRef = (db, type) => doc(db, "groups", ELDER, "careEvents", `${type}_${TODAY}`);
+
+const careEvent = (type, actorUid = ELDER) => ({
+  routineId: type,
+  type,
+  actorUid,
+  triggerSource: "spontaneous",
+  occurredAt: Timestamp.now(),
+  createdAt: serverTimestamp(),
+  syncedAt: serverTimestamp(),
+  syncState: "synced",
+  source: "elder_app",
+  label: "ごはん",
+  localDate: TODAY,
+});
+
+console.log("\n[1] 高齢者: 個人グループの初回作成（CareEventRepository.ensurePersonalGroup と同じバッチ）");
+await check("elder が groups/members/users を1バッチで作成できる", async () => {
+  const batch = writeBatch(asElder);
+  batch.set(groupRef(asElder), {
+    name: "個人用グループ",
+    timezone: "Asia/Tokyo",
+    createdAt: serverTimestamp(),
+  });
+  batch.set(memberRef(asElder, ELDER), {
+    role: "elder",
+    isAdmin: true,
+    displayName: "利用者",
+    joinedAt: serverTimestamp(),
+  });
+  batch.set(profileRef(asElder, ELDER), {
+    role: "elder",
+    groupId: ELDER,
+    updatedAt: serverTimestamp(),
+  });
+  await assertSucceeds(batch.commit());
+});
+await check("outsider は他人の UID でグループを作れない", async () => {
+  await assertFails(
+    setDoc(doc(asOutsider, "groups", ELDER + "-x"), {
+      name: "x",
+      timezone: "Asia/Tokyo",
+      createdAt: serverTimestamp(),
+    })
+  );
+});
+
+console.log("\n[2] 高齢者: careEvents の作成・更新");
+await check("elder が正しい careEvent を作成できる", async () => {
+  await assertSucceeds(setDoc(eventRef(asElder, "meal"), careEvent("meal")));
+});
+await check("elder が同じ ID を再 set（再タップ）できる", async () => {
+  await assertSucceeds(setDoc(eventRef(asElder, "meal"), careEvent("meal")));
+});
+await check("type が不正な careEvent は拒否される", async () => {
+  await assertFails(setDoc(eventRef(asElder, "snack"), careEvent("snack")));
+});
+await check("actorUid を他人にした careEvent は拒否される", async () => {
+  await assertFails(setDoc(eventRef(asElder, "walk"), careEvent("walk", OUTSIDER)));
+});
+await check("未ログインは careEvents を読めない", async () => {
+  await assertFails(getDoc(eventRef(asAnon, "meal")));
+});
+
+console.log("\n[3] 招待コードの発行（FamilyInviteRepository.createInvite）");
+const invitePayload = {
+  groupId: ELDER,
+  createdBy: ELDER,
+  role: "family",
+  status: "active",
+  expiresAt: Timestamp.fromMillis(Date.now() + 7 * 24 * 60 * 60 * 1000),
+  createdAt: serverTimestamp(),
+};
+await check("グループ管理者（elder）が招待コードを発行できる", async () => {
+  await assertSucceeds(setDoc(inviteRef(asElder), invitePayload));
+});
+await check("メンバーでない outsider は招待コードを発行できない", async () => {
+  await assertFails(setDoc(doc(asOutsider, "invites", "ZZZZ9999"), { ...invitePayload, createdBy: OUTSIDER }));
+});
+await check("期限切れの招待コードは発行できない", async () => {
+  await assertFails(
+    setDoc(doc(asElder, "invites", "EXPIRED1"), {
+      ...invitePayload,
+      expiresAt: Timestamp.fromMillis(Date.now() - 1000),
+    })
+  );
+});
+await check("招待コードの一覧取得（list）は誰にも許可されない", async () => {
+  await assertFails(getDocs(collection(asFamily, "invites")));
+});
+await check("ログイン済みなら有効なコードを個別に get できる", async () => {
+  await assertSucceeds(getDoc(inviteRef(asFamily)));
+});
+await check("未ログインはコードを get できない", async () => {
+  await assertFails(getDoc(inviteRef(asAnon)));
+});
+
+console.log("\n[4] 招待コードで家族が参加（FamilyInviteRepository.claimInvite と同じトランザクション）");
+const claim = (db, uid, displayName) =>
+  runTransaction(db, async (tx) => {
+    const latest = await tx.get(inviteRef(db));
+    if (!latest.exists() || latest.get("status") !== "active") {
+      throw new Error("invite not active");
+    }
+    tx.set(memberRef(db, uid), {
+      role: "family",
+      isAdmin: false,
+      displayName,
+      joinedAt: serverTimestamp(),
+      inviteCode: CODE,
+    });
+    tx.set(profileRef(db, uid), {
+      role: "family",
+      groupId: ELDER,
+      displayName,
+      inviteCode: CODE,
+      updatedAt: serverTimestamp(),
+    });
+    tx.update(inviteRef(db), {
+      status: "claimed",
+      claimedBy: uid,
+      claimedAt: serverTimestamp(),
+    });
+  });
+
+await check("家族がコードを使ってグループに参加できる", async () => {
+  await assertSucceeds(claim(asFamily, FAMILY, "むすめ"));
+});
+await check("使用済みコードでは別ユーザーが参加できない", async () => {
+  await assertFails(claim(asOutsider, OUTSIDER, "だれか"));
+});
+await check("招待なしで自分を family として members に追加できない", async () => {
+  await assertFails(
+    setDoc(memberRef(asOutsider, OUTSIDER), {
+      role: "family",
+      isAdmin: false,
+      displayName: "侵入者",
+      joinedAt: serverTimestamp(),
+    })
+  );
+});
+await check("家族が自分を isAdmin: true に書き換えられない", async () => {
+  await assertFails(updateDoc(memberRef(asFamily, FAMILY), { isAdmin: true }));
+});
+
+console.log("\n[5] 参加後の家族の権限");
+await check("家族はグループ本体を読める", async () => {
+  await assertSucceeds(getDoc(groupRef(asFamily)));
+});
+await check("家族はメンバー一覧を読める", async () => {
+  await assertSucceeds(getDocs(collection(asFamily, "groups", ELDER, "members")));
+});
+await check("家族は生の careEvents を読めない", async () => {
+  await assertFails(getDoc(eventRef(asFamily, "meal")));
+});
+await check("家族は careEvents を書けない", async () => {
+  await assertFails(setDoc(eventRef(asFamily, "walk"), careEvent("walk", FAMILY)));
+});
+await check("家族は dailySummaries を読める（Functions 書込前は存在しないが read 自体は許可）", async () => {
+  await assertSucceeds(getDoc(doc(asFamily, "groups", ELDER, "dailySummaries", TODAY)));
+});
+await check("家族は dailySummaries を書けない", async () => {
+  await assertFails(setDoc(doc(asFamily, "groups", ELDER, "dailySummaries", TODAY), { completedCount: 1 }));
+});
+await check("outsider はグループ本体を読めない", async () => {
+  await assertFails(getDoc(groupRef(asOutsider)));
+});
+await check("outsider は他人の users プロフィールを読めない", async () => {
+  await assertFails(getDoc(profileRef(asOutsider, ELDER)));
+});
+
+await env.cleanup();
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed === 0 ? 0 : 1);
