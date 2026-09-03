@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 高齢者画面の行動ボタン。4 つを等幅で横に並べる -->
+    <style name="CareButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">@dimen/care_button_height</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginHorizontal">@dimen/care_button_gap</item>
+        <item name="android:textSize">@dimen/text_care_button</item>
+    </style>
+</resources>

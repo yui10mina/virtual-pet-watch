@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 画面の地色。高コントラストで目に優しい淡い青白 -->
+    <color name="ground">#F5F8FA</color>
+    <!-- 見出し・ペットの文字色 -->
+    <color name="ink">#18375B</color>
+    <!-- 補足文の色 -->
+    <color name="muted">#444444</color>
+    <!-- ペット領域の背景 -->
+    <color name="pet_panel">#E0EFEF</color>
+    <color name="white">#FFFFFF</color>
+</resources>
