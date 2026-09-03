@@ -1,17 +1,18 @@
 /**
  * Cloud Functions のエントリ。
  *
- * F-01 では関数の登録と共通設定だけを置く。中身は次の Issue で実装する:
- *   - onCareEventWritten → F-03（dailySummaries の再計算）
- *   - checkRoutines      → F-05 / F-07（確認判定・FCM・未同期判定）
+ *   - onCareEventWritten → dailySummaries/{localDate} を毎回再計算（F-03）
+ *   - checkRoutines      → F-05 / F-07 で実装（確認判定・FCM・未同期判定）
  *
  * コスト対策として maxInstances と timeoutSeconds を小さく固定する。
  */
 import { initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { logger } from "firebase-functions";
+import { recomputeDailySummary } from "./summaryWriter";
 
 initializeApp();
 
@@ -22,13 +23,22 @@ setGlobalOptions({
   memory: "256MiB",
 });
 
-/** careEvents が書かれたら当日の dailySummaries を再計算する（F-03 で実装）。 */
+/** careEvents が書かれたら当日の dailySummaries を再計算する。 */
 export const onCareEventWritten = onDocumentWritten(
   "groups/{groupId}/careEvents/{eventId}",
   async (event) => {
     const { groupId, eventId } = event.params;
-    logger.info("careEvent written", { groupId, eventId, exists: event.data?.after.exists });
-    // TODO(F-03): 当日の careEvents を全件読み、dailySummaries/{localDate} を再計算する
+    const after = event.data?.after;
+    const before = event.data?.before;
+    const localDate =
+      (after?.exists ? after.get("localDate") : undefined) ??
+      (before?.exists ? before.get("localDate") : undefined);
+    if (typeof localDate !== "string") {
+      logger.warn("careEvent without localDate", { groupId, eventId });
+      return;
+    }
+    const result = await recomputeDailySummary(getFirestore(), groupId, localDate, new Date());
+    logger.info("dailySummary updated", { groupId, localDate, ...result });
   },
 );
 
