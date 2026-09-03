@@ -17,6 +17,7 @@ public final class FirestoreFields {
     public static final String COL_MEMBERS = "members";
     public static final String COL_CARE_EVENTS = "careEvents";
     public static final String COL_INVITES = "invites";
+    public static final String COL_DEVICES = "devices";
 
     // ── users/{uid} ──
     public static final String USER_ROLE = "role";
@@ -44,8 +45,7 @@ public final class FirestoreFields {
     public static final String EVENT_TRIGGER_SOURCE = "triggerSource";
     public static final String EVENT_OCCURRED_AT = "occurredAt";
     public static final String EVENT_CREATED_AT = "createdAt";
-    public static final String EVENT_SYNCED_AT = "syncedAt";
-    public static final String EVENT_SYNC_STATE = "syncState";
+    public static final String EVENT_UPDATED_AT = "updatedAt";
     public static final String EVENT_SOURCE = "source";
     public static final String EVENT_LABEL = "label";
     public static final String EVENT_LOCAL_DATE = "localDate";
@@ -60,11 +60,21 @@ public final class FirestoreFields {
     public static final String INVITE_CLAIMED_BY = "claimedBy";
     public static final String INVITE_CLAIMED_AT = "claimedAt";
 
+    // ── devices/{uid}_{installId} ──
+    public static final String DEVICE_UID = "uid";
+    public static final String DEVICE_GROUP_ID = "groupId";
+    public static final String DEVICE_ROLE = "role";
+    public static final String DEVICE_PLATFORM = "platform";
+    public static final String DEVICE_APP_VERSION = "appVersion";
+    public static final String DEVICE_FCM_TOKEN = "fcmToken";
+    public static final String DEVICE_LAST_SEEN_AT = "lastSeenAt";
+    public static final String DEVICE_UPDATED_AT = "updatedAt";
+
     // ── 値 ──
     public static final String ROLE_ELDER = "elder";
     public static final String ROLE_FAMILY = "family";
     public static final String TRIGGER_SPONTANEOUS = "spontaneous";
-    public static final String SYNC_STATE_SYNCED = "synced";
+    public static final String PLATFORM_ANDROID = "android";
     public static final String SOURCE_ELDER_APP = "elder_app";
     public static final String INVITE_STATUS_ACTIVE = "active";
     public static final String INVITE_STATUS_CLAIMED = "claimed";
