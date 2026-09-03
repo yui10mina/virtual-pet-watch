@@ -9,4 +9,7 @@
     <!-- ペット領域の背景 -->
     <color name="pet_panel">#E0EFEF</color>
     <color name="white">#FFFFFF</color>
+    <!-- 状態チップ。色だけに頼らず文字も併記する -->
+    <color name="chip_ok_bg">#DFF1E7</color>
+    <color name="chip_warn_bg">#FBF0D4</color>
 </resources>

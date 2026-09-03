@@ -8,4 +8,14 @@
         <item name="android:layout_marginHorizontal">@dimen/care_button_gap</item>
         <item name="android:textSize">@dimen/text_care_button</item>
     </style>
+
+    <!-- 家族画面の状態チップ -->
+    <style name="Chip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingHorizontal">14dp</item>
+        <item name="android:paddingVertical">6dp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">@dimen/text_caption</item>
+    </style>
 </resources>

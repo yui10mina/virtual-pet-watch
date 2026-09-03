@@ -18,6 +18,7 @@ public final class FirestoreFields {
     public static final String COL_CARE_EVENTS = "careEvents";
     public static final String COL_INVITES = "invites";
     public static final String COL_DEVICES = "devices";
+    public static final String COL_DAILY_SUMMARIES = "dailySummaries";
 
     // ── users/{uid} ──
     public static final String USER_ROLE = "role";
@@ -69,6 +70,18 @@ public final class FirestoreFields {
     public static final String DEVICE_FCM_TOKEN = "fcmToken";
     public static final String DEVICE_LAST_SEEN_AT = "lastSeenAt";
     public static final String DEVICE_UPDATED_AT = "updatedAt";
+
+    // ── groups/{groupId}/dailySummaries/{localDate}（Functions が書く） ──
+    public static final String SUMMARY_ITEMS = "items";
+    public static final String SUMMARY_ITEM_TYPE = "type";
+    public static final String SUMMARY_ITEM_LABEL = "label";
+    public static final String SUMMARY_ITEM_OCCURRED_AT = "occurredAt";
+    public static final String SUMMARY_ITEM_SYNC_DELAY_SEC = "syncDelaySec";
+    public static final String SUMMARY_ROUTINE_STATUS = "routineStatus";
+    public static final String SUMMARY_PET_STATE = "petState";
+    public static final String SUMMARY_DEVICE_SYNC = "deviceSync";
+    public static final String SUMMARY_DEVICE_SYNC_SYNCED = "synced";
+    public static final String SUMMARY_UPDATED_AT = "updatedAt";
 
     // ── 値 ──
     public static final String ROLE_ELDER = "elder";

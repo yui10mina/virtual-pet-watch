@@ -34,18 +34,71 @@
         android:id="@+id/account_status"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingBottom="@dimen/space_medium"
         android:textColor="@color/muted"
         android:textSize="@dimen/text_caption" />
 
     <TextView
-        android:id="@+id/timeline_placeholder"
+        android:id="@+id/date_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/pet_panel"
-        android:gravity="center"
-        android:padding="@dimen/space_large"
-        android:text="@string/family_timeline_placeholder"
+        android:paddingTop="@dimen/space_medium"
         android:textColor="@color/ink"
-        android:textSize="@dimen/text_body" />
+        android:textSize="@dimen/text_status" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingVertical="@dimen/space_small">
+
+        <TextView
+            android:id="@+id/sync_chip"
+            style="@style/Chip"
+            android:background="@drawable/bg_chip_ok"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/pending_chip"
+            style="@style/Chip"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_chip_warn"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/empty_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/pet_panel"
+                android:gravity="center"
+                android:padding="@dimen/space_large"
+                android:text="@string/family_no_records_yet"
+                android:textColor="@color/ink"
+                android:textSize="@dimen/text_body" />
+
+            <LinearLayout
+                android:id="@+id/timeline_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="@dimen/space_small"
+        android:text="@string/family_disclaimer"
+        android:textColor="@color/muted"
+        android:textSize="12sp" />
 </LinearLayout>
