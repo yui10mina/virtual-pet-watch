@@ -17,15 +17,26 @@ import jp.ac.example.virtualpetwatch.ui.family.FamilyHomeActivity;
  *   users/{uid} なし          → RoleSelectActivity
  *   role == elder             → PetActivity
  *   role == family            → FamilyHomeActivity
+ *   users/{uid} の取得に失敗   → onLoadFailed（再試行を促す。役割選択には流さない）
  * </pre>
+ *
+ * 「未登録」と「取得できなかった」は区別する。取得失敗を未登録扱いにすると、
+ * 通信が不安定なだけの既存ユーザーが役割選択に戻されてしまう。
  */
 public final class AppRouter {
 
     private AppRouter() {
     }
 
-    /** 振り分け先を開き、呼び出し元の Activity を閉じる。 */
+    /** 振り分け先を開き、呼び出し元の Activity を閉じる。取得失敗時は MainActivity の再試行画面へ。 */
     public static void routeAndFinish(Activity from) {
+        routeAndFinish(from, () -> open(from, MainActivity.class));
+    }
+
+    /**
+     * @param onLoadFailed users/{uid} を読めなかったときの処理（画面側で再試行を出す）
+     */
+    public static void routeAndFinish(Activity from, Runnable onLoadFailed) {
         if (!AuthRepository.isConfigured(from)) {
             open(from, PetActivity.class);
             return;
@@ -41,9 +52,12 @@ public final class AppRouter {
             if (from.isFinishing() || from.isDestroyed()) {
                 return;
             }
-            GroupRepository.Membership membership = task.isSuccessful() ? task.getResult() : null;
+            if (!task.isSuccessful()) {
+                onLoadFailed.run();
+                return;
+            }
+            GroupRepository.Membership membership = task.getResult();
             if (membership == null) {
-                // 未登録、または取得失敗。役割選択は冪等（既存の役割は上書きされない）なのでここへ寄せる。
                 open(from, RoleSelectActivity.class);
             } else if (membership.isFamily()) {
                 open(from, FamilyHomeActivity.class);
@@ -53,7 +67,8 @@ public final class AppRouter {
         });
     }
 
-    private static void open(Activity from, Class<?> target) {
+    /** 役割が確定している遷移。新しいタスクとして開き、戻るで前の画面に戻らないようにする。 */
+    public static void open(Activity from, Class<?> target) {
         Intent intent = new Intent(from, target);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         from.startActivity(intent);

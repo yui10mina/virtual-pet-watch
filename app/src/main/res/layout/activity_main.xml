@@ -14,16 +14,50 @@
         android:textColor="@color/ink"
         android:textSize="@dimen/text_login_title" />
 
-    <ProgressBar
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/loading_group"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_large" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
+        <ProgressBar
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/loading"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_body" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/error_group"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_small"
-        android:text="@string/loading"
-        android:textColor="@color/muted"
-        android:textSize="@dimen/text_body" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:gravity="center"
+            android:text="@string/error_membership_load"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_body" />
+
+        <Button
+            android:id="@+id/retry_button"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/role_button_height"
+            android:layout_marginTop="@dimen/space_medium"
+            android:text="@string/action_retry"
+            android:textSize="@dimen/text_role_button" />
+    </LinearLayout>
 </LinearLayout>

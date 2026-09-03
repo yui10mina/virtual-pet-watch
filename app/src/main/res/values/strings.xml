@@ -70,7 +70,10 @@
     <string name="role_family">家族として見守る</string>
     <string name="role_family_hint">本人から受け取った招待コードで参加します</string>
     <string name="error_role_elder_setup">準備に失敗しました。通信状態を確認してもう一度押してください。</string>
+    <string name="error_role_already_family">このアカウントは家族として登録済みです。家族の画面に移動します。</string>
     <string name="action_back">戻る</string>
+    <string name="action_retry">もう一度試す</string>
+    <string name="error_membership_load">情報を読み込めませんでした。通信状態を確認して、もう一度お試しください。</string>
 
     <!-- 本人の招待コード発行 -->
     <string name="invite_elder_description">家族に見てもらうための招待コードを発行します。コードは7日間有効で、1回だけ使えます。</string>

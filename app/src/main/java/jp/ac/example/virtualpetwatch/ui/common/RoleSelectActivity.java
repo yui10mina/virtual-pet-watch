@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import jp.ac.example.virtualpetwatch.R;
 import jp.ac.example.virtualpetwatch.data.AuthRepository;
 import jp.ac.example.virtualpetwatch.data.GroupRepository;
+import jp.ac.example.virtualpetwatch.ui.elder.PetActivity;
 import jp.ac.example.virtualpetwatch.ui.family.JoinGroupActivity;
 
 /**
@@ -19,6 +20,9 @@ import jp.ac.example.virtualpetwatch.ui.family.JoinGroupActivity;
  *
  * 「ペットを育てる」→ 本人として個人グループを作りペット画面へ。
  * 「家族として見守る」→ 招待コード入力画面へ。
+ *
+ * AppRouter が users/{uid} 無しを確認してから来る画面なので、ここでは再読み取りしない。
+ * 招待画面から戻ったときだけ、参加済みかを確認して振り分け直す。
  */
 public class RoleSelectActivity extends AppCompatActivity {
 
@@ -27,6 +31,7 @@ public class RoleSelectActivity extends AppCompatActivity {
     private ProgressBar progressBar;
     private TextView statusText;
     private GroupRepository groupRepository;
+    private boolean recheckOnResume = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,14 +49,21 @@ public class RoleSelectActivity extends AppCompatActivity {
         statusText = findViewById(R.id.status_text);
 
         elderButton.setOnClickListener(view -> chooseElder());
-        familyButton.setOnClickListener(view -> startActivity(new Intent(this, JoinGroupActivity.class)));
+        familyButton.setOnClickListener(view -> {
+            recheckOnResume = true;
+            startActivity(new Intent(this, JoinGroupActivity.class));
+        });
         findViewById(R.id.logout_button).setOnClickListener(view -> logout());
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        // 家族として参加して戻ってきた場合は、ここに留まらず振り分け直す
+        if (!recheckOnResume) {
+            return;
+        }
+        recheckOnResume = false;
+        // JoinGroupActivity は参加成功時に自分で振り分けるが、途中で戻ってきた場合に備えて確認する
         groupRepository.loadMembership().addOnSuccessListener(this, membership -> {
             if (membership != null) {
                 AppRouter.routeAndFinish(this);
@@ -61,13 +73,19 @@ public class RoleSelectActivity extends AppCompatActivity {
 
     private void chooseElder() {
         setBusy(true);
+        statusText.setText("");
         groupRepository.ensurePersonalGroup().addOnCompleteListener(this, task -> {
             if (task.isSuccessful()) {
-                AppRouter.routeAndFinish(this);
+                AppRouter.open(this, PetActivity.class);
                 return;
             }
             setBusy(false);
-            statusText.setText(R.string.error_role_elder_setup);
+            Exception exception = task.getException();
+            if (exception instanceof GroupRepository.RoleConflictException) {
+                statusText.setText(R.string.error_role_already_family);
+            } else {
+                statusText.setText(R.string.error_role_elder_setup);
+            }
         });
     }
 
