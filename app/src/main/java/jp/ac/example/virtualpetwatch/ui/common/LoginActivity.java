@@ -1,6 +1,5 @@
 package jp.ac.example.virtualpetwatch.ui.common;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -15,9 +14,8 @@ import com.google.firebase.auth.AuthResult;
 
 import jp.ac.example.virtualpetwatch.R;
 import jp.ac.example.virtualpetwatch.data.AuthRepository;
-import jp.ac.example.virtualpetwatch.ui.elder.PetActivity;
 
-/** メールアドレス／パスワードでのログインと新規登録。 */
+/** メールアドレス／パスワードでのログインと新規登録。成功後は役割に応じて振り分ける。 */
 public class LoginActivity extends AppCompatActivity {
 
     private EditText emailInput;
@@ -56,7 +54,7 @@ public class LoginActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         if (authRepository != null && authRepository.getCurrentUser() != null) {
-            openPetScreen();
+            AppRouter.routeAndFinish(this);
         }
     }
 
@@ -69,10 +67,10 @@ public class LoginActivity extends AppCompatActivity {
 
         setBusy(true);
         authRepository.signIn(email, password).addOnCompleteListener(this, task -> {
-            setBusy(false);
             if (task.isSuccessful()) {
-                openPetScreen();
+                AppRouter.routeAndFinish(this);
             } else {
+                setBusy(false);
                 showError(task);
             }
         });
@@ -88,10 +86,10 @@ public class LoginActivity extends AppCompatActivity {
 
         setBusy(true);
         authRepository.register(email, password).addOnCompleteListener(this, task -> {
-            setBusy(false);
             if (task.isSuccessful()) {
-                openPetScreen();
+                AppRouter.routeAndFinish(this);
             } else {
+                setBusy(false);
                 showError(task);
             }
         });
@@ -123,17 +121,12 @@ public class LoginActivity extends AppCompatActivity {
 
     private void showSetupRequired() {
         setContentView(R.layout.activity_setup_required);
-        findViewById(R.id.demo_button).setOnClickListener(view -> openPetScreen());
+        findViewById(R.id.demo_button).setOnClickListener(view -> AppRouter.routeAndFinish(this));
     }
 
     private void setBusy(boolean busy) {
         signInButton.setEnabled(!busy);
         registerButton.setEnabled(!busy);
         progressBar.setVisibility(busy ? View.VISIBLE : View.GONE);
-    }
-
-    private void openPetScreen() {
-        startActivity(new Intent(this, PetActivity.class));
-        finish();
     }
 }

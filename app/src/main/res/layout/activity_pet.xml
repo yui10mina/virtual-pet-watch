@@ -42,7 +42,7 @@
         android:id="@+id/family_group_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/action_family_group" />
+        android:text="@string/action_invite_family" />
 
     <TextView
         android:id="@+id/pet_text"

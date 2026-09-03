@@ -18,10 +18,19 @@
             android:name=".ui.common.LoginActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.common.FamilyInviteActivity"
+            android:name=".ui.common.RoleSelectActivity"
             android:exported="false" />
         <activity
             android:name=".ui.elder.PetActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.elder.InviteActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.family.JoinGroupActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.family.FamilyHomeActivity"
             android:exported="false" />
     </application>
 
