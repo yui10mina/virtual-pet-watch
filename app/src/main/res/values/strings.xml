@@ -3,7 +3,8 @@
     <string name="app_name">仮想ペット見守り</string>
 
     <!-- ログイン -->
-    <string name="login_description">家族グループに参加するためにログインしてください</string>
+    <string name="login_description">はじめにログインしてください</string>
+    <string name="loading">読み込み中…</string>
     <string name="hint_email">メールアドレス</string>
     <string name="hint_password">パスワード（6文字以上）</string>
     <string name="hint_password_confirm">パスワード（確認）</string>
@@ -24,7 +25,6 @@
     <string name="setup_title">Firebaseの設定が必要です</string>
     <string name="setup_message">Firebase Consoleでアプリを登録し、app/google-services.jsonを配置してください。</string>
     <string name="setup_open_demo">設定前のデモ画面を開く</string>
-    <string name="setup_login_required">Firebaseの設定とログインが必要です。</string>
 
     <!-- ペット画面 -->
     <string name="action_logout">ログアウト</string>
@@ -32,10 +32,9 @@
     <string name="status_demo_mode">Firebase未設定（デモモード）</string>
     <string name="status_not_logged_in">ログインしていません</string>
     <string name="status_logged_in">ログイン中: %1$s</string>
-    <string name="action_family_group">家族を招待／招待コードで参加</string>
+    <string name="action_invite_family">家族を招待</string>
     <string name="pet_waiting">🐶\n\n元気に待ってるよ</string>
     <string name="pet_thanks">🐶\n\n「%1$s」ありがとう！</string>
-    <string name="pet_family_mode">🐶\n\n家族グループに参加中</string>
     <string name="care_count_today">今日のお世話: %1$d件</string>
     <string name="care_count_synced">今日のお世話: %1$d件（同期済み）</string>
     <string name="care_count_sync_failed">今日のお世話: %1$d件（同期失敗）</string>
@@ -51,19 +50,37 @@
     <string name="sync_failed">同期失敗</string>
     <string name="time_unknown">--:--</string>
     <string name="family_timeline_placeholder">家族タイムラインは次の実装で追加します</string>
-    <string name="family_timeline_placeholder_body">家族向けタイムラインは次の実装で追加します</string>
 
     <!-- 家族グループ（招待） -->
     <string name="invite_title">家族グループ</string>
-    <string name="invite_description">高齢者側は招待コードを発行し、家族側はコードを入力して参加します。招待コードの有効期限は7日間です。</string>
     <string name="action_create_invite">家族招待コードを発行</string>
     <string name="hint_invite_code">招待コード（8文字）</string>
     <string name="hint_display_name">表示名（任意）</string>
     <string name="action_claim_invite">家族グループに参加</string>
-    <string name="invite_created">招待コード「%1$s」を発行しました。クリップボードにもコピーしました。</string>
     <string name="invite_clip_label">招待コード</string>
     <string name="error_invite_code_length">招待コードは8文字で入力してください。</string>
     <string name="error_invite_create">招待コードを発行できませんでした。</string>
     <string name="error_invite_claim">家族グループへの参加に失敗しました。</string>
-    <string name="invite_claimed">家族グループに参加しました。タイムラインは次の実装で追加します。</string>
+
+    <!-- 役割選択 -->
+    <string name="role_select_title">はじめに</string>
+    <string name="role_select_description">このアプリをどちらの立場で使いますか？</string>
+    <string name="role_elder">ペットを育てる（本人）</string>
+    <string name="role_elder_hint">ペットのお世話を記録します</string>
+    <string name="role_family">家族として見守る</string>
+    <string name="role_family_hint">本人から受け取った招待コードで参加します</string>
+    <string name="error_role_elder_setup">準備に失敗しました。通信状態を確認してもう一度押してください。</string>
+    <string name="error_role_already_family">このアカウントは家族として登録済みです。家族の画面に移動します。</string>
+    <string name="action_back">戻る</string>
+    <string name="action_retry">もう一度試す</string>
+    <string name="error_membership_load">情報を読み込めませんでした。通信状態を確認して、もう一度お試しください。</string>
+
+    <!-- 本人の招待コード発行 -->
+    <string name="invite_elder_description">家族に見てもらうための招待コードを発行します。コードは7日間有効で、1回だけ使えます。</string>
+    <string name="invite_created_hint">このコードを家族に伝えてください（コピー済み）。</string>
+
+    <!-- 家族の参加 -->
+    <string name="join_title">家族として参加</string>
+    <string name="join_description">本人のアプリで発行された8文字の招待コードを入力してください。</string>
+    <string name="family_home_title">見守り</string>
 </resources>

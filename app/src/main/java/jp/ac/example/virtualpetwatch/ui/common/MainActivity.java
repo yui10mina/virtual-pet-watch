@@ -1,39 +1,37 @@
 package jp.ac.example.virtualpetwatch.ui.common;
 
-import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import jp.ac.example.virtualpetwatch.data.AuthRepository;
-import jp.ac.example.virtualpetwatch.ui.elder.PetActivity;
+import jp.ac.example.virtualpetwatch.R;
 
 /**
- * 起動時の振り分け。
- *
- * Firebase 未設定 → デモモードのペット画面、未ログイン → ログイン画面、
- * ログイン済み → ペット画面。役割（本人／家族）による分岐は A-02 で追加する。
+ * 起動エントリ。読み込み中表示を出し、{@link AppRouter} で振り分ける。
+ * 役割の取得に失敗したら、その場で再試行できるようにする。
  */
 public class MainActivity extends AppCompatActivity {
+
+    private View loadingGroup;
+    private View errorGroup;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (!AuthRepository.isConfigured(this)) {
-            open(PetActivity.class);
-            return;
-        }
-
-        AuthRepository authRepository = AuthRepository.create(this);
-        if (authRepository != null && authRepository.getCurrentUser() != null) {
-            open(PetActivity.class);
-        } else {
-            open(LoginActivity.class);
-        }
+        setContentView(R.layout.activity_main);
+        loadingGroup = findViewById(R.id.loading_group);
+        errorGroup = findViewById(R.id.error_group);
+        findViewById(R.id.retry_button).setOnClickListener(view -> route());
+        route();
     }
 
-    private void open(Class<?> activity) {
-        startActivity(new Intent(this, activity));
-        finish();
+    private void route() {
+        loadingGroup.setVisibility(View.VISIBLE);
+        errorGroup.setVisibility(View.GONE);
+        AppRouter.routeAndFinish(this, () -> {
+            loadingGroup.setVisibility(View.GONE);
+            errorGroup.setVisibility(View.VISIBLE);
+        });
     }
 }

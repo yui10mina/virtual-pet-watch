@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ground"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="@dimen/form_padding">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingTop="@dimen/space_large"
+        android:text="@string/role_select_title"
+        android:textColor="@color/ink"
+        android:textSize="@dimen/text_login_title" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingTop="@dimen/space_small"
+        android:paddingBottom="32dp"
+        android:text="@string/role_select_description"
+        android:textSize="@dimen/text_body" />
+
+    <Button
+        android:id="@+id/elder_button"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/role_button_height"
+        android:text="@string/role_elder"
+        android:textSize="@dimen/text_role_button" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingTop="6dp"
+        android:paddingBottom="@dimen/space_large"
+        android:text="@string/role_elder_hint"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_caption" />
+
+    <Button
+        android:id="@+id/family_button"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/role_button_height"
+        android:text="@string/role_family"
+        android:textSize="@dimen/text_role_button" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingTop="6dp"
+        android:text="@string/role_family_hint"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_caption" />
+
+    <ProgressBar
+        android:id="@+id/progress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_medium"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/status_text"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_horizontal"
+        android:paddingTop="@dimen/space_small"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_body_small" />
+
+    <Button
+        android:id="@+id/logout_button"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/action_logout" />
+</LinearLayout>

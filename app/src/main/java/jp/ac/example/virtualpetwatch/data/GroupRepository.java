@@ -65,6 +65,10 @@ public final class GroupRepository {
     /**
      * 本人を elder 兼管理者とする個人グループが無ければ作成する。
      * groups / members / users を 1 バッチで書く（firestore.rules の初回作成条件に対応）。
+     *
+     * <p>users/{uid} が既に family として登録されている場合は何も書かず
+     * {@link RoleConflictException} で失敗する。ルール側でも role は不変だが、
+     * 誤操作で家族の所属を壊さないようクライアントでも先に止める。
      */
     public Task<Void> ensurePersonalGroup() {
         String groupId = user.getUid();
@@ -72,7 +76,19 @@ public final class GroupRepository {
         DocumentReference memberRef = memberRef(groupId, user.getUid());
         DocumentReference profileRef = profileRef(user.getUid());
 
-        return groupRef.get().continueWithTask(groupTask -> {
+        return profileRef.get().continueWithTask(profileTask -> {
+            if (!profileTask.isSuccessful()) {
+                Exception exception = profileTask.getException();
+                return Tasks.forException(exception == null
+                        ? new IllegalStateException("ユーザー情報を確認できませんでした。")
+                        : exception);
+            }
+            DocumentSnapshot profile = profileTask.getResult();
+            if (profile.exists() && !ROLE_ELDER.equals(profile.getString(USER_ROLE))) {
+                return Tasks.forException(new RoleConflictException(profile.getString(USER_ROLE)));
+            }
+            return groupRef.get();
+        }).continueWithTask(groupTask -> {
             if (!groupTask.isSuccessful()) {
                 Exception exception = groupTask.getException();
                 return Tasks.forException(exception == null
@@ -94,17 +110,31 @@ public final class GroupRepository {
             member.put(MEMBER_DISPLAY_NAME, "利用者");
             member.put(MEMBER_JOINED_AT, FieldValue.serverTimestamp());
 
-            Map<String, Object> profile = new HashMap<>();
-            profile.put(USER_ROLE, ROLE_ELDER);
-            profile.put(USER_GROUP_ID, groupId);
-            profile.put(USER_UPDATED_AT, FieldValue.serverTimestamp());
+            Map<String, Object> profileData = new HashMap<>();
+            profileData.put(USER_ROLE, ROLE_ELDER);
+            profileData.put(USER_GROUP_ID, groupId);
+            profileData.put(USER_UPDATED_AT, FieldValue.serverTimestamp());
 
             WriteBatch batch = firestore.batch();
             batch.set(groupRef, group);
             batch.set(memberRef, member);
-            batch.set(profileRef, profile);
+            batch.set(profileRef, profileData);
             return batch.commit();
         });
+    }
+
+    /** 既に別の役割（family）で登録済みのユーザーが本人として登録しようとした。 */
+    public static final class RoleConflictException extends IllegalStateException {
+        private final String existingRole;
+
+        RoleConflictException(String existingRole) {
+            super("このアカウントは既に " + existingRole + " として登録されています。");
+            this.existingRole = existingRole;
+        }
+
+        public String getExistingRole() {
+            return existingRole;
+        }
     }
 
     /** users/{uid} から役割とグループを読む。未登録なら null。 */
