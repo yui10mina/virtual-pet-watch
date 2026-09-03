@@ -60,3 +60,26 @@ jobs:
 
       - name: Run rules tests on the emulator
         run: npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-rules-test "npm --prefix tests/rules test"
+
+  functions:
+    name: Cloud Functions test / build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Install
+        run: npm --prefix functions ci
+
+      - name: Test
+        run: npm --prefix functions test
+
+      - name: Build
+        run: npm --prefix functions run build
