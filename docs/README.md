@@ -10,6 +10,10 @@
 - [開発計画](development-plan.md)：15週の予定、役割分担、完了条件
 - [セキュリティ方針](security.md)：認証、Firestoreルール、個人情報、運用上の注意
 - [Firebase Authentication実装](firebase-auth.md)：Firebase設定、ログイン、デモモードの確認方法
+- [Firebase Firestore実装](firebase-firestore.md)：careEvents保存、招待コード、ルール
+- [改訂スケジュール（2026-09）](schedule-2026-09.md)：9月以降の週次計画、マイルストーン、Issue一覧
+- [実装設計図 v2](architecture-v2.md)：現行コードからの変更点、データモデルv2、ルール権限表、Functions設計
+- [決定記録](decisions.md)：設計上の決定と理由（D1〜）
 
 ## 推奨する読み方
 
