@@ -100,7 +100,7 @@ jp.ac.example.virtualpetwatch
 │  ├─ PetState (hungry/normal/sleeping) と PetStateCalculator(時刻, 当日イベント)
 │  ├─ TimeOfDay (morning/day/night → 背景)
 │  ├─ RoutineSchedule (予定時刻＋許容遅延 → 次回発火時刻)
-│  └─ SyncPresentation (hasPendingWrites, lastSeenAt → 表示文言)
+│  └─ SyncStatus (hasPendingWrites, lastSeenAt → 同期済み/送信待ち/未同期)
 ├─ data/        Firestore・Authを隠す。Task<T> または ListenerRegistration を返す
 │  ├─ AuthRepository, ProfileRepository(users), GroupRepository(members)
 │  ├─ CareEventRepository, RoutineRepository, SummaryRepository, NotificationRepository
@@ -258,7 +258,7 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（本人のみ書
 
 | 層 | 手段 | 対象 |
 | --- | --- | --- |
-| domain（Java） | JUnit 4 | PetStateCalculator、RoutineSchedule、SyncPresentation、CareType変換 |
+| domain（Java） | JUnit 4 | PetStateCalculator、RoutineSchedule、SyncStatus、CareType変換 |
 | Firestoreルール | `@firebase/rules-unit-testing`＋エミュレータ | 権限表（§6）の許可・拒否を全部。グループ外ユーザー、家族のcareEvents書込、招待の再利用 |
 | Functions | Vitest（純関数）＋エミュレータ（統合1本） | `evaluateRoutine`の境界、`dailySummaries`再計算、dedupe |
 | アプリ結合 | 手順書（2端末） | `requirements.md` §6の受け入れ条件、機内モード→復帰、再起動後のおねがい通知 |

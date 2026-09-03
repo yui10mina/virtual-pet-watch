@@ -5,6 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 import java.time.LocalTime;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
@@ -15,7 +16,7 @@ public class PetStateCalculatorTest {
     private final PetStateCalculator calculator = new PetStateCalculator();
 
     private static Set<CareType> done(CareType... types) {
-        return types.length == 0 ? EnumSet.noneOf(CareType.class) : EnumSet.of(types[0], types);
+        return types.length == 0 ? EnumSet.noneOf(CareType.class) : EnumSet.copyOf(Arrays.asList(types));
     }
 
     @Test

@@ -80,7 +80,14 @@ public final class RoutineSchedule {
         return expectedTime.plusMinutes(graceMinutes);
     }
 
-    /** 有効な予定で、期限を過ぎているか（当日内で判定。日跨ぎは扱わない）。 */
+    /**
+     * 有効な予定で、期限を過ぎているか（当日内で判定。日跨ぎは扱わない）。
+     *
+     * <p>用途は端末内の見積もり（ペットの表示、おねがい通知の抑制）に限る。
+     * 家族画面の「確認待ち」や確認通知の正式な判定は Cloud Functions が行い、
+     * アプリは {@code dailySummaries} の結果を表示する（architecture-v2.md §7, §9）。
+     * このメソッドの結果でサーバー判定を代替しないこと。
+     */
     public boolean isOverdue(LocalTime now) {
         return enabled && now.isAfter(deadline());
     }
@@ -111,7 +118,10 @@ public final class RoutineSchedule {
         }
     }
 
-    /** 当日の期限を日時にする（Functions と同じ計算をアプリ側でも使う）。 */
+    /**
+     * 当日の期限を日時にする。Functions 側 {@code evaluateRoutine} と同じ計算。
+     * {@link #isOverdue(LocalTime)} と同様、端末内の見積もり用で、正式な確認判定には使わない。
+     */
     public LocalDateTime deadlineOn(LocalDate date) {
         return LocalDateTime.of(date, expectedTime).plusMinutes(graceMinutes);
     }
