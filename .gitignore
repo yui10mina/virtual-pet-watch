@@ -29,3 +29,7 @@ tests/rules/node_modules/
 firestore-debug.log
 ui-debug.log
 firebase-debug.log
+
+# Cloud Functions
+functions/node_modules/
+functions/lib/
