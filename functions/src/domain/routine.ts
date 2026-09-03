@@ -64,7 +64,13 @@ export function evaluateRoutine(
   return { type: routine.type, status: "waiting", deadlineMinutes };
 }
 
-/** 通知を送ってよい時間帯（08:00〜21:00）。夜間に家族を起こさない。 */
+/**
+ * 通知を送ってよい時間帯（08:00〜21:00）。夜間に家族を起こさない。
+ *
+ * 半開区間 [08:00, 21:00)。21:00 ちょうどは送らない。
+ * 期限判定（evaluateRoutine）は「期限ちょうどはまだ待ち」で境界の向きが逆なので混同しないこと。
+ * Android 側 RoutineSchedule.parseTime と同様、時刻文字列は前後の空白を許容する。
+ */
 export const NOTIFY_WINDOW = { startMinutes: 8 * 60, endMinutes: 21 * 60 } as const;
 
 export function isWithinNotifyWindow(nowMinutes: number): boolean {
