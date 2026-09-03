@@ -1,8 +1,8 @@
-package jp.ac.example.virtualpetwatch;
+package jp.ac.example.virtualpetwatch.data;
 
 import android.content.Context;
 
-import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.FirebaseApp;
@@ -11,28 +11,30 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseUser;
 
+import jp.ac.example.virtualpetwatch.R;
+
 /**
- * Small Java wrapper around Firebase Authentication.
+ * Firebase Authentication の薄いラッパー。
  *
- * Keeping Firebase calls here makes the Activity responsible for the screen
- * state only. A Firebase project-specific google-services.json is required
- * for real authentication; the app can still run in local demo mode without it.
+ * google-services.json が無い環境では {@link #create(Context)} が null を返し、
+ * 呼び出し側はデモモードとして動作する。
  */
-public final class FirebaseAuthRepository {
+public final class AuthRepository {
 
     private final FirebaseAuth auth;
 
-    private FirebaseAuthRepository(FirebaseAuth auth) {
+    private AuthRepository(FirebaseAuth auth) {
         this.auth = auth;
     }
 
-    public static FirebaseAuthRepository create(Context context) {
+    public static AuthRepository create(Context context) {
         if (!isConfigured(context)) {
             return null;
         }
-        return new FirebaseAuthRepository(FirebaseAuth.getInstance());
+        return new AuthRepository(FirebaseAuth.getInstance());
     }
 
+    /** Firebase の設定ファイルが組み込まれているか。 */
     public static boolean isConfigured(Context context) {
         Context applicationContext = context.getApplicationContext();
         return !FirebaseApp.getApps(applicationContext).isEmpty();
@@ -54,27 +56,28 @@ public final class FirebaseAuthRepository {
         auth.signOut();
     }
 
-    @NonNull
-    public static String messageFor(Exception exception) {
+    /** 認証エラーを利用者向けの文言リソースに変換する。 */
+    @StringRes
+    public static int messageResFor(Exception exception) {
         if (exception instanceof FirebaseAuthException) {
             String errorCode = ((FirebaseAuthException) exception).getErrorCode();
             switch (errorCode) {
                 case "ERROR_INVALID_EMAIL":
-                    return "メールアドレスの形式を確認してください。";
+                    return R.string.error_auth_invalid_email;
                 case "ERROR_USER_NOT_FOUND":
                 case "ERROR_WRONG_PASSWORD":
                 case "ERROR_INVALID_LOGIN_CREDENTIALS":
-                    return "メールアドレスまたはパスワードが正しくありません。";
+                    return R.string.error_auth_wrong_credentials;
                 case "ERROR_EMAIL_ALREADY_IN_USE":
-                    return "このメールアドレスはすでに登録されています。";
+                    return R.string.error_auth_email_in_use;
                 case "ERROR_WEAK_PASSWORD":
-                    return "パスワードは6文字以上で入力してください。";
+                    return R.string.error_auth_weak_password;
                 case "ERROR_NETWORK_REQUEST_FAILED":
-                    return "通信できません。ネットワークを確認してください。";
+                    return R.string.error_auth_network;
                 default:
-                    return "認証に失敗しました。もう一度お試しください。";
+                    return R.string.error_auth_generic;
             }
         }
-        return "認証に失敗しました。もう一度お試しください。";
+        return R.string.error_auth_generic;
     }
 }

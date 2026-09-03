@@ -1,0 +1,37 @@
+package jp.ac.example.virtualpetwatch.domain;
+
+/**
+ * 高齢者が1タップで記録する行動の種別。
+ *
+ * {@link #id} は Firestore の {@code careEvents.type} と {@code routines/{id}} に
+ * そのまま使う。Android 依存を持たないので JUnit で直接テストできる。
+ */
+public enum CareType {
+    WAKE("wake"),
+    MEAL("meal"),
+    WALK("walk"),
+    SLEEP("sleep");
+
+    private final String id;
+
+    CareType(String id) {
+        this.id = id;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    /** Firestore の type 文字列から種別を返す。未知の値は null。 */
+    public static CareType fromId(String id) {
+        if (id == null) {
+            return null;
+        }
+        for (CareType type : values()) {
+            if (type.id.equals(id)) {
+                return type;
+            }
+        }
+        return null;
+    }
+}

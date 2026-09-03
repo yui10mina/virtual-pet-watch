@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ground"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/screen_padding_horizontal"
+    android:paddingVertical="@dimen/screen_padding_vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="@dimen/header_height"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:text="@string/app_name"
+            android:textColor="@color/ink"
+            android:textSize="@dimen/text_title" />
+
+        <Button
+            android:id="@+id/account_button"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/header_height"
+            android:text="@string/action_logout" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/account_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingBottom="@dimen/space_small"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_caption" />
+
+    <Button
+        android:id="@+id/family_group_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/action_family_group" />
+
+    <TextView
+        android:id="@+id/pet_text"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/pet_panel_height"
+        android:background="@color/pet_panel"
+        android:gravity="center"
+        android:text="@string/pet_waiting"
+        android:textColor="@color/ink"
+        android:textSize="@dimen/text_pet" />
+
+    <TextView
+        android:id="@+id/status_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingTop="@dimen/space_medium"
+        android:paddingBottom="@dimen/space_small"
+        android:textSize="@dimen/text_status" />
+
+    <LinearLayout
+        android:id="@+id/care_button_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/care_wake_button"
+            style="@style/CareButton"
+            android:text="@string/care_wake" />
+
+        <Button
+            android:id="@+id/care_meal_button"
+            style="@style/CareButton"
+            android:text="@string/care_meal" />
+
+        <Button
+            android:id="@+id/care_walk_button"
+            style="@style/CareButton"
+            android:text="@string/care_walk" />
+
+        <Button
+            android:id="@+id/care_sleep_button"
+            style="@style/CareButton"
+            android:text="@string/care_sleep" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/timeline_text"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingHorizontal="8dp"
+        android:paddingTop="@dimen/space_small"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_body_small" />
+</LinearLayout>

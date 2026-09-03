@@ -1,0 +1,153 @@
+package jp.ac.example.virtualpetwatch.data;
+
+import android.content.Context;
+
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FieldValue;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.WriteBatch;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TimeZone;
+
+import static jp.ac.example.virtualpetwatch.data.FirestoreFields.*;
+
+/**
+ * 家族グループとユーザープロフィールの読み書き。
+ *
+ * 決定 D3 により、高齢者本人の Firebase UID がそのままグループ ID になる
+ * （1 グループ＝高齢者 1 人＋家族 N 人）。
+ */
+public final class GroupRepository {
+
+    private final FirebaseFirestore firestore;
+    private final FirebaseUser user;
+
+    private GroupRepository(FirebaseFirestore firestore, FirebaseUser user) {
+        this.firestore = firestore;
+        this.user = user;
+    }
+
+    public static GroupRepository create(Context context) {
+        if (!AuthRepository.isConfigured(context)) {
+            return null;
+        }
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) {
+            return null;
+        }
+        return new GroupRepository(FirebaseFirestore.getInstance(), currentUser);
+    }
+
+    /** ログイン中ユーザーの UID（＝高齢者として使う場合のグループ ID）。 */
+    public String getUid() {
+        return user.getUid();
+    }
+
+    public DocumentReference groupRef(String groupId) {
+        return firestore.collection(COL_GROUPS).document(groupId);
+    }
+
+    public DocumentReference memberRef(String groupId, String uid) {
+        return groupRef(groupId).collection(COL_MEMBERS).document(uid);
+    }
+
+    public DocumentReference profileRef(String uid) {
+        return firestore.collection(COL_USERS).document(uid);
+    }
+
+    /**
+     * 本人を elder 兼管理者とする個人グループが無ければ作成する。
+     * groups / members / users を 1 バッチで書く（firestore.rules の初回作成条件に対応）。
+     */
+    public Task<Void> ensurePersonalGroup() {
+        String groupId = user.getUid();
+        DocumentReference groupRef = groupRef(groupId);
+        DocumentReference memberRef = memberRef(groupId, user.getUid());
+        DocumentReference profileRef = profileRef(user.getUid());
+
+        return groupRef.get().continueWithTask(groupTask -> {
+            if (!groupTask.isSuccessful()) {
+                Exception exception = groupTask.getException();
+                return Tasks.forException(exception == null
+                        ? new IllegalStateException("個人グループを確認できませんでした。")
+                        : exception);
+            }
+            if (groupTask.getResult().exists()) {
+                return Tasks.forResult(null);
+            }
+
+            Map<String, Object> group = new HashMap<>();
+            group.put(GROUP_NAME, "個人用グループ");
+            group.put(GROUP_TIMEZONE, TimeZone.getDefault().getID());
+            group.put(GROUP_CREATED_AT, FieldValue.serverTimestamp());
+
+            Map<String, Object> member = new HashMap<>();
+            member.put(MEMBER_ROLE, ROLE_ELDER);
+            member.put(MEMBER_IS_ADMIN, true);
+            member.put(MEMBER_DISPLAY_NAME, "利用者");
+            member.put(MEMBER_JOINED_AT, FieldValue.serverTimestamp());
+
+            Map<String, Object> profile = new HashMap<>();
+            profile.put(USER_ROLE, ROLE_ELDER);
+            profile.put(USER_GROUP_ID, groupId);
+            profile.put(USER_UPDATED_AT, FieldValue.serverTimestamp());
+
+            WriteBatch batch = firestore.batch();
+            batch.set(groupRef, group);
+            batch.set(memberRef, member);
+            batch.set(profileRef, profile);
+            return batch.commit();
+        });
+    }
+
+    /** users/{uid} から役割とグループを読む。未登録なら null。 */
+    public Task<Membership> loadMembership() {
+        return profileRef(user.getUid()).get().continueWith(task -> {
+            if (!task.isSuccessful()) {
+                Exception exception = task.getException();
+                throw exception == null
+                        ? new IllegalStateException("ユーザー情報を取得できませんでした。")
+                        : exception;
+            }
+            DocumentSnapshot profile = task.getResult();
+            if (!profile.exists()) {
+                return null;
+            }
+            return new Membership(profile.getString(USER_ROLE), profile.getString(USER_GROUP_ID));
+        });
+    }
+
+    /** ログイン中ユーザーの役割と所属グループ。 */
+    public static final class Membership {
+        private final String role;
+        private final String groupId;
+
+        Membership(String role, String groupId) {
+            this.role = role;
+            this.groupId = groupId;
+        }
+
+        public String getRole() {
+            return role;
+        }
+
+        public String getGroupId() {
+            return groupId;
+        }
+
+        public boolean isFamily() {
+            return ROLE_FAMILY.equals(role);
+        }
+
+        public boolean isElder() {
+            return ROLE_ELDER.equals(role);
+        }
+    }
+}

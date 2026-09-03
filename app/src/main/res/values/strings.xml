@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">仮想ペット見守り</string>
+
+    <!-- ログイン -->
+    <string name="login_description">家族グループに参加するためにログインしてください</string>
+    <string name="hint_email">メールアドレス</string>
+    <string name="hint_password">パスワード（6文字以上）</string>
+    <string name="hint_password_confirm">パスワード（確認）</string>
+    <string name="action_sign_in">ログイン</string>
+    <string name="action_register">新しく登録する</string>
+    <string name="error_email_required">メールアドレスを入力してください。</string>
+    <string name="error_password_short">パスワードは6文字以上で入力してください。</string>
+    <string name="error_password_mismatch">パスワードが一致していません。</string>
+    <string name="error_auth_failed">認証に失敗しました。</string>
+    <string name="error_auth_invalid_email">メールアドレスの形式を確認してください。</string>
+    <string name="error_auth_wrong_credentials">メールアドレスまたはパスワードが正しくありません。</string>
+    <string name="error_auth_email_in_use">このメールアドレスはすでに登録されています。</string>
+    <string name="error_auth_weak_password">パスワードは6文字以上で入力してください。</string>
+    <string name="error_auth_network">通信できません。ネットワークを確認してください。</string>
+    <string name="error_auth_generic">認証に失敗しました。もう一度お試しください。</string>
+
+    <!-- Firebase 未設定 -->
+    <string name="setup_title">Firebaseの設定が必要です</string>
+    <string name="setup_message">Firebase Consoleでアプリを登録し、app/google-services.jsonを配置してください。</string>
+    <string name="setup_open_demo">設定前のデモ画面を開く</string>
+    <string name="setup_login_required">Firebaseの設定とログインが必要です。</string>
+
+    <!-- ペット画面 -->
+    <string name="action_logout">ログアウト</string>
+    <string name="action_setup_guide">設定案内</string>
+    <string name="status_demo_mode">Firebase未設定（デモモード）</string>
+    <string name="status_not_logged_in">ログインしていません</string>
+    <string name="status_logged_in">ログイン中: %1$s</string>
+    <string name="action_family_group">家族を招待／招待コードで参加</string>
+    <string name="pet_waiting">🐶\n\n元気に待ってるよ</string>
+    <string name="pet_thanks">🐶\n\n「%1$s」ありがとう！</string>
+    <string name="pet_family_mode">🐶\n\n家族グループに参加中</string>
+    <string name="care_count_today">今日のお世話: %1$d件</string>
+    <string name="care_count_synced">今日のお世話: %1$d件（同期済み）</string>
+    <string name="care_count_sync_failed">今日のお世話: %1$d件（同期失敗）</string>
+    <string name="care_count_load_failed">今日のお世話: 取得失敗</string>
+    <string name="care_wake">起床</string>
+    <string name="care_meal">ごはん</string>
+    <string name="care_walk">おさんぽ</string>
+    <string name="care_sleep">おやすみ</string>
+    <string name="timeline_header">今日の記録</string>
+    <string name="sync_local">○</string>
+    <string name="sync_pending">同期中</string>
+    <string name="sync_done">同期済み</string>
+    <string name="sync_failed">同期失敗</string>
+    <string name="time_unknown">--:--</string>
+    <string name="family_timeline_placeholder">家族タイムラインは次の実装で追加します</string>
+    <string name="family_timeline_placeholder_body">家族向けタイムラインは次の実装で追加します</string>
+
+    <!-- 家族グループ（招待） -->
+    <string name="invite_title">家族グループ</string>
+    <string name="invite_description">高齢者側は招待コードを発行し、家族側はコードを入力して参加します。招待コードの有効期限は7日間です。</string>
+    <string name="action_create_invite">家族招待コードを発行</string>
+    <string name="hint_invite_code">招待コード（8文字）</string>
+    <string name="hint_display_name">表示名（任意）</string>
+    <string name="action_claim_invite">家族グループに参加</string>
+    <string name="invite_created">招待コード「%1$s」を発行しました。クリップボードにもコピーしました。</string>
+    <string name="invite_clip_label">招待コード</string>
+    <string name="error_invite_code_length">招待コードは8文字で入力してください。</string>
+    <string name="error_invite_create">招待コードを発行できませんでした。</string>
+    <string name="error_invite_claim">家族グループへの参加に失敗しました。</string>
+    <string name="invite_claimed">家族グループに参加しました。タイムラインは次の実装で追加します。</string>
+</resources>
