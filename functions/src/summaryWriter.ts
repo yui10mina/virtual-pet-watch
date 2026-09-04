@@ -3,8 +3,9 @@
  * 差分更新ではなく毎回全件から再計算するので、同じイベントを何度処理しても壊れない。
  */
 import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
-import { CARE_TYPES, isCareType, type CareType } from "./domain/careType";
-import type { Routine } from "./domain/routine";
+import { logger } from "firebase-functions";
+import { isCareType, type CareType } from "./domain/careType";
+import { parseTimeToMinutes, type Routine } from "./domain/routine";
 import { buildDailySummary, type CareEventInput } from "./domain/summary";
 import { DEFAULT_TIME_ZONE, isValidTimeZone, localMinutes } from "./domain/time";
 
@@ -37,7 +38,12 @@ export async function recomputeDailySummary(
     const type = doc.id;
     if (!isCareType(type)) continue;
     const data = doc.data();
-    if (typeof data.expectedTime !== "string") continue;
+    // 不正な expectedTime が 1 件でもあると evaluateRoutine が throw して、そのグループの
+    // 要約更新が以後すべて失敗し続ける。ここで検証し、不正なら既定値に戻して続行する。
+    if (typeof data.expectedTime !== "string" || parseTimeToMinutes(data.expectedTime) === null) {
+      logger.warn("invalid routine expectedTime; using default", { groupId, type, expectedTime: data.expectedTime });
+      continue;
+    }
     routines[type] = {
       type,
       expectedTime: data.expectedTime,
@@ -87,7 +93,6 @@ export async function recomputeDailySummary(
       deviceSync: summary.deviceSync,
       completedCount: summary.completedCount,
       unconfirmedCount: summary.unconfirmedCount,
-      routineTypes: [...CARE_TYPES],
       timeZone,
       updatedAt: FieldValue.serverTimestamp(),
     });
