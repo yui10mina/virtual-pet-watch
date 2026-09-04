@@ -168,6 +168,7 @@ groups/{groupId}/dailySummaries/{localDate}     # Functions のみ書込
   petState: hungry | normal | sleeping
   deviceSync: synced | unknown     # devices.lastSeenAt が閾値内か
   completedCount, unconfirmedCount
+  timeZone                         # グループの timezone。家族端末が別のタイムゾーンでも本人側の時刻で表示する
   updatedAt
 
 groups/{groupId}/notifications/{dedupeKey}      # Functions のみ書込
