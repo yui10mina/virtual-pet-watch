@@ -75,7 +75,7 @@ public class PetActivity extends AppCompatActivity {
 
         accountStatus.setText(accountStatusText());
         statusText.setText(getString(R.string.care_count_today, 0));
-        renderTimeline(List.of(), false);
+        renderTimeline(List.of());
     }
 
     @Override
@@ -84,8 +84,8 @@ public class PetActivity extends AppCompatActivity {
         if (careEventRepository != null) {
             todayListener = careEventRepository.listenToday(new CareEventRepository.Listener() {
                 @Override
-                public void onChanged(List<CareEventRepository.CareEvent> events, boolean fromCache) {
-                    renderTimeline(events, fromCache);
+                public void onChanged(List<CareEventRepository.CareEvent> events) {
+                    renderTimeline(events);
                 }
 
                 @Override
@@ -159,7 +159,7 @@ public class PetActivity extends AppCompatActivity {
 
     private int currentCount = 0;
 
-    private void renderTimeline(List<CareEventRepository.CareEvent> events, boolean fromCache) {
+    private void renderTimeline(List<CareEventRepository.CareEvent> events) {
         boolean anyPending = false;
         StringBuilder text = new StringBuilder("\n").append(getString(R.string.timeline_header));
         for (CareEventRepository.CareEvent event : events) {

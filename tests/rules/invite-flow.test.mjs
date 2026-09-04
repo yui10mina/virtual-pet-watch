@@ -122,11 +122,9 @@ await check("type が不正な careEvent は拒否される", async () => {
 await check("actorUid を他人にした careEvent は拒否される", async () => {
   await assertFails(setDoc(eventRef(asElder, "walk"), careEvent("walk", OUTSIDER)));
 });
-await check("旧クライアントの syncState 付き careEvent も引き続き許可される", async () => {
-  await assertSucceeds(setDoc(eventRef(asElder, "wake"), { ...careEvent("wake"), syncState: "synced", syncedAt: serverTimestamp() }));
-});
-await check("syncState に不正な値があれば拒否される", async () => {
-  await assertFails(setDoc(eventRef(asElder, "walk"), { ...careEvent("walk"), syncState: "done" }));
+await check("クライアントが syncState / syncedAt を書こうとすると拒否される", async () => {
+  await assertFails(setDoc(eventRef(asElder, "wake"), { ...careEvent("wake"), syncState: "synced" }));
+  await assertFails(setDoc(eventRef(asElder, "wake"), { ...careEvent("wake"), syncedAt: serverTimestamp() }));
 });
 await check("未ログインは careEvents を読めない", async () => {
   await assertFails(getDoc(eventRef(asAnon, "meal")));

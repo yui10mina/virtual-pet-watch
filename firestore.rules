@@ -210,11 +210,11 @@ service cloud.firestore {
     }
 
     function validCareEvent() {
-      // syncedAt / syncState は旧クライアントとの互換のため残しているが、
-      // 同期状態はサーバーが派生させる（A-06 以降は書かない）。
+      // 同期状態（syncedAt / syncState）はクライアントが書かない。
+      // サーバー側が createdAt と devices.lastSeenAt から派生させる（architecture-v2.md §9）。
       return request.resource.data.keys().hasOnly([
           'routineId', 'type', 'actorUid', 'triggerSource',
-          'occurredAt', 'createdAt', 'updatedAt', 'syncedAt', 'syncState',
+          'occurredAt', 'createdAt', 'updatedAt',
           'source', 'label', 'localDate'
         ])
         && request.resource.data.routineId == request.resource.data.type
@@ -224,8 +224,6 @@ service cloud.firestore {
           'spontaneous', 'pet_prompt', 'family_prompt'
         ]
         && request.resource.data.occurredAt is timestamp
-        && (!('syncState' in request.resource.data)
-          || request.resource.data.syncState in ['synced', 'pending', 'unknown'])
         && request.resource.data.source == 'elder_app'
         && request.resource.data.localDate is string;
     }

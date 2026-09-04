@@ -102,6 +102,7 @@ public final class CareEventRepository {
     /**
      * 当日分を購読する。ローカル書込（送信待ち）も含めて即座に通知され、
      * サーバーに届くと {@code isPendingWrite=false} で再通知される。
+     * 送信待ちはイベント単位（{@link CareEvent#isPendingWrite()}）で判定する。
      * 呼び出し側は onStop で {@link ListenerRegistration#remove()} すること。
      */
     public ListenerRegistration listenToday(Listener listener) {
@@ -144,7 +145,7 @@ public final class CareEventRepository {
                         }
                         return a.compareTo(b);
                     });
-                    listener.onChanged(events, snapshot.getMetadata().isFromCache());
+                    listener.onChanged(events);
                 });
     }
 
@@ -156,11 +157,8 @@ public final class CareEventRepository {
 
     /** 当日分の変化を受け取る。 */
     public interface Listener {
-        /**
-         * @param events    発生時刻順の当日分
-         * @param fromCache サーバー未確認のキャッシュ由来か（オフライン時 true）
-         */
-        void onChanged(List<CareEvent> events, boolean fromCache);
+        /** @param events 発生時刻順の当日分 */
+        void onChanged(List<CareEvent> events);
 
         void onError(Exception error);
     }
