@@ -81,6 +81,7 @@ public final class FirestoreFields {
     public static final String SUMMARY_PET_STATE = "petState";
     public static final String SUMMARY_DEVICE_SYNC = "deviceSync";
     public static final String SUMMARY_DEVICE_SYNC_SYNCED = "synced";
+    public static final String SUMMARY_TIME_ZONE = "timeZone";
     public static final String SUMMARY_UPDATED_AT = "updatedAt";
 
     // ── 値 ──

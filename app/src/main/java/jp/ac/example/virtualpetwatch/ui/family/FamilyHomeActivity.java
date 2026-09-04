@@ -87,20 +87,25 @@ public class FamilyHomeActivity extends AppCompatActivity {
             return;
         }
         if (groupId != null) {
+            heartbeat();
             subscribe();
             return;
         }
-        groupRepository.loadMembership().addOnSuccessListener(this, membership -> {
-            if (membership == null || membership.getGroupId() == null) {
-                emptyText.setText(R.string.family_no_group);
-                return;
-            }
-            groupId = membership.getGroupId();
-            if (deviceRepository != null) {
-                deviceRepository.touch(groupId, FirestoreFields.ROLE_FAMILY);
-            }
-            subscribe();
-        });
+        groupRepository.loadMembership()
+                .addOnSuccessListener(this, membership -> {
+                    if (membership == null || membership.getGroupId() == null) {
+                        emptyText.setText(R.string.family_no_group);
+                        emptyText.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    groupId = membership.getGroupId();
+                    heartbeat();
+                    subscribe();
+                })
+                .addOnFailureListener(this, error -> {
+                    emptyText.setText(R.string.family_load_failed);
+                    emptyText.setVisibility(View.VISIBLE);
+                });
     }
 
     @Override
@@ -110,6 +115,13 @@ public class FamilyHomeActivity extends AppCompatActivity {
             summaryListener = null;
         }
         super.onStop();
+    }
+
+    /** 前面に戻るたびに lastSeenAt を更新する（F-06 の FCM トークン置き場も兼ねる）。 */
+    private void heartbeat() {
+        if (deviceRepository != null && groupId != null) {
+            deviceRepository.touch(groupId, FirestoreFields.ROLE_FAMILY);
+        }
     }
 
     private void subscribe() {
@@ -124,6 +136,10 @@ public class FamilyHomeActivity extends AppCompatActivity {
 
             @Override
             public void onError(Exception error) {
+                // 古い行とエラー表示が混在しないように消してから出す
+                timelineContainer.removeAllViews();
+                syncChip.setVisibility(View.GONE);
+                pendingChip.setVisibility(View.GONE);
                 emptyText.setText(R.string.family_load_failed);
                 emptyText.setVisibility(View.VISIBLE);
             }
@@ -167,6 +183,8 @@ public class FamilyHomeActivity extends AppCompatActivity {
         }
         emptyText.setVisibility(View.GONE);
 
+        // 本人側（グループ）のタイムゾーンで表示する。家族が別の地域にいてもずれない
+        ZoneId zone = zoneOf(summary.timeZone);
         LayoutInflater inflater = LayoutInflater.from(this);
         for (SummaryRepository.Item item : summary.items) {
             View row = inflater.inflate(R.layout.item_timeline_row, timelineContainer, false);
@@ -174,7 +192,7 @@ public class FamilyHomeActivity extends AppCompatActivity {
             TextView text = row.findViewById(R.id.row_text);
             TextView note = row.findViewById(R.id.row_note);
             time.setText(item.occurredAt.toDate().toInstant()
-                    .atZone(ZoneId.systemDefault()).toLocalTime().format(TIME_FORMAT));
+                    .atZone(zone).toLocalTime().format(TIME_FORMAT));
             text.setText(phraseFor(item.type));
             if (item.syncDelaySec >= LATE_SYNC_AFTER_SEC) {
                 note.setText(R.string.family_item_late_sync);
@@ -183,6 +201,17 @@ public class FamilyHomeActivity extends AppCompatActivity {
                 note.setVisibility(View.GONE);
             }
             timelineContainer.addView(row);
+        }
+    }
+
+    private static ZoneId zoneOf(String timeZone) {
+        if (timeZone == null) {
+            return ZoneId.systemDefault();
+        }
+        try {
+            return ZoneId.of(timeZone);
+        } catch (java.time.DateTimeException e) {
+            return ZoneId.systemDefault();
         }
     }
 

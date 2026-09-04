@@ -93,8 +93,9 @@ public final class SummaryRepository {
                 localDate,
                 Collections.unmodifiableList(items),
                 routineStatus,
-                String.valueOf(doc.get(SUMMARY_PET_STATE)),
+                doc.getString(SUMMARY_PET_STATE),
                 SUMMARY_DEVICE_SYNC_SYNCED.equals(doc.getString(SUMMARY_DEVICE_SYNC)),
+                doc.getString(SUMMARY_TIME_ZONE),
                 doc.getTimestamp(SUMMARY_UPDATED_AT)
         );
     }
@@ -143,18 +144,22 @@ public final class SummaryRepository {
         public final String localDate;
         public final List<Item> items;
         public final Map<CareType, RoutineStatus> routineStatus;
+        /** hungry / normal / sleeping。未設定なら null */
         public final String petState;
         /** 高齢者端末と一定時間内に連絡が取れているか（false は「未同期」。健康の話ではない） */
         public final boolean deviceSynced;
+        /** グループの timezone（例 Asia/Tokyo）。本人側の時刻で表示するために使う。未設定なら null */
+        public final String timeZone;
         public final Timestamp updatedAt;
 
         DailySummary(String localDate, List<Item> items, Map<CareType, RoutineStatus> routineStatus,
-                     String petState, boolean deviceSynced, Timestamp updatedAt) {
+                     String petState, boolean deviceSynced, String timeZone, Timestamp updatedAt) {
             this.localDate = localDate;
             this.items = items;
             this.routineStatus = routineStatus;
             this.petState = petState;
             this.deviceSynced = deviceSynced;
+            this.timeZone = timeZone;
             this.updatedAt = updatedAt;
         }
 
