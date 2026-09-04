@@ -72,8 +72,7 @@ const careEvent = (type, actorUid = ELDER) => ({
   triggerSource: "spontaneous",
   occurredAt: Timestamp.now(),
   createdAt: serverTimestamp(),
-  syncedAt: serverTimestamp(),
-  syncState: "synced",
+  updatedAt: serverTimestamp(),
   source: "elder_app",
   label: "ごはん",
   localDate: TODAY,
@@ -122,6 +121,10 @@ await check("type が不正な careEvent は拒否される", async () => {
 });
 await check("actorUid を他人にした careEvent は拒否される", async () => {
   await assertFails(setDoc(eventRef(asElder, "walk"), careEvent("walk", OUTSIDER)));
+});
+await check("クライアントが syncState / syncedAt を書こうとすると拒否される", async () => {
+  await assertFails(setDoc(eventRef(asElder, "wake"), { ...careEvent("wake"), syncState: "synced" }));
+  await assertFails(setDoc(eventRef(asElder, "wake"), { ...careEvent("wake"), syncedAt: serverTimestamp() }));
 });
 await check("未ログインは careEvents を読めない", async () => {
   await assertFails(getDoc(eventRef(asAnon, "meal")));
@@ -232,6 +235,30 @@ await check("outsider はグループ本体を読めない", async () => {
 });
 await check("outsider は他人の users プロフィールを読めない", async () => {
   await assertFails(getDoc(profileRef(asOutsider, ELDER)));
+});
+
+console.log("\n[6] devices（ハートビート）");
+const deviceRef = (db, uid, install) => doc(db, "devices", `${uid}_${install}`);
+const device = (uid, role) => ({
+  uid, groupId: ELDER, role, platform: "android", appVersion: "0.1.0",
+  lastSeenAt: serverTimestamp(), updatedAt: serverTimestamp(),
+});
+await check("本人が自分の端末ドキュメントを作成・更新できる", async () => {
+  await assertSucceeds(setDoc(deviceRef(asElder, ELDER, "inst-1"), device(ELDER, "elder")));
+  await assertSucceeds(setDoc(deviceRef(asElder, ELDER, "inst-1"), device(ELDER, "elder")));
+});
+await check("家族も自分の端末ドキュメントを作成できる", async () => {
+  await assertSucceeds(setDoc(deviceRef(asFamily, FAMILY, "inst-2"), device(FAMILY, "family")));
+});
+await check("他人の uid を名乗る端末ドキュメントは拒否される", async () => {
+  await assertFails(setDoc(deviceRef(asOutsider, ELDER, "inst-x"), device(ELDER, "elder")));
+  await assertFails(setDoc(deviceRef(asOutsider, OUTSIDER, "inst-x"), device(ELDER, "elder")));
+});
+await check("他人の端末ドキュメントは読めない", async () => {
+  await assertFails(getDoc(deviceRef(asFamily, ELDER, "inst-1")));
+});
+await check("許可されていないフィールドは拒否される", async () => {
+  await assertFails(setDoc(deviceRef(asElder, ELDER, "inst-3"), { ...device(ELDER, "elder"), password: "x" }));
 });
 
 await env.cleanup();

@@ -37,7 +37,8 @@
     <string name="pet_thanks">🐶\n\n「%1$s」ありがとう！</string>
     <string name="care_count_today">今日のお世話: %1$d件</string>
     <string name="care_count_synced">今日のお世話: %1$d件（同期済み）</string>
-    <string name="care_count_sync_failed">今日のお世話: %1$d件（同期失敗）</string>
+    <string name="care_count_pending">今日のお世話: %1$d件（送信待ち）</string>
+    <string name="care_count_sync_failed">今日のお世話: %1$d件（保存できませんでした）</string>
     <string name="care_count_load_failed">今日のお世話: 取得失敗</string>
     <string name="care_wake">起床</string>
     <string name="care_meal">ごはん</string>
@@ -45,9 +46,9 @@
     <string name="care_sleep">おやすみ</string>
     <string name="timeline_header">今日の記録</string>
     <string name="sync_local">○</string>
-    <string name="sync_pending">同期中</string>
+    <string name="sync_pending">送信待ち</string>
     <string name="sync_done">同期済み</string>
-    <string name="sync_failed">同期失敗</string>
+    <string name="sync_failed">保存できませんでした</string>
     <string name="time_unknown">--:--</string>
     <string name="family_timeline_placeholder">家族タイムラインは次の実装で追加します</string>
 

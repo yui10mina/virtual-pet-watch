@@ -8,7 +8,8 @@ import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
-import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.MetadataChanges;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -22,10 +23,13 @@ import jp.ac.example.virtualpetwatch.domain.CareType;
 import static jp.ac.example.virtualpetwatch.data.FirestoreFields.*;
 
 /**
- * 1 タップの行動記録（careEvents）の保存と当日分の読み込み。
+ * 1 タップの行動記録（careEvents）の保存と当日分の購読。
  *
  * MVP では「種別 × 日付」で 1 ドキュメント（{@code {type}_{yyyy-MM-dd}}）。
  * 同じボタンを再度押しても件数は増えず、時刻だけ更新される。
+ *
+ * <p>同期状態はクライアントが書かない。オフライン時は Firestore の永続化キューに
+ * 溜まり、購読側は {@link CareEvent#isPendingWrite()} で「送信待ち」を表示する。
  */
 public final class CareEventRepository {
 
@@ -43,7 +47,14 @@ public final class CareEventRepository {
         return new CareEventRepository(groups);
     }
 
+    public String getGroupId() {
+        return groups.getUid();
+    }
+
     /**
+     * 記録を保存する。返る Task はサーバーに届いた時点で完了する（オフライン中は完了しない）。
+     * 失敗は権限エラーなど本当の失敗だけで、通信断は失敗にならない。
+     *
      * @param type  行動種別
      * @param label 画面に表示したボタン名（記録の可読性のため保存する）
      */
@@ -53,11 +64,8 @@ public final class CareEventRepository {
         }
 
         String localDate = LocalDate.now().toString();
-        String groupId = groups.getUid();
         String uid = groups.getUid();
-        DocumentReference eventRef = groups.groupRef(groupId)
-                .collection(COL_CARE_EVENTS)
-                .document(type.getId() + "_" + localDate);
+        DocumentReference eventRef = eventRef(type, localDate);
 
         Map<String, Object> event = new HashMap<>();
         event.put(EVENT_ROUTINE_ID, type.getId());
@@ -66,9 +74,7 @@ public final class CareEventRepository {
         event.put(EVENT_TRIGGER_SOURCE, TRIGGER_SPONTANEOUS);
         event.put(EVENT_OCCURRED_AT, Timestamp.now());
         event.put(EVENT_CREATED_AT, FieldValue.serverTimestamp());
-        // TODO(A-06): syncedAt / syncState はクライアントが書かず、サーバー側で派生させる
-        event.put(EVENT_SYNCED_AT, FieldValue.serverTimestamp());
-        event.put(EVENT_SYNC_STATE, SYNC_STATE_SYNCED);
+        event.put(EVENT_UPDATED_AT, FieldValue.serverTimestamp());
         event.put(EVENT_SOURCE, SOURCE_ELDER_APP);
         event.put(EVENT_LABEL, label);
         event.put(EVENT_LOCAL_DATE, localDate);
@@ -93,23 +99,25 @@ public final class CareEventRepository {
         });
     }
 
-    /** ログイン中の高齢者の当日分を、発生時刻順で返す。 */
-    public Task<List<CareEvent>> loadTodayCareEvents() {
+    /**
+     * 当日分を購読する。ローカル書込（送信待ち）も含めて即座に通知され、
+     * サーバーに届くと {@code isPendingWrite=false} で再通知される。
+     * 送信待ちはイベント単位（{@link CareEvent#isPendingWrite()}）で判定する。
+     * 呼び出し側は onStop で {@link ListenerRegistration#remove()} すること。
+     */
+    public ListenerRegistration listenToday(Listener listener) {
         String localDate = LocalDate.now().toString();
         return groups.groupRef(groups.getUid())
                 .collection(COL_CARE_EVENTS)
                 .whereEqualTo(EVENT_LOCAL_DATE, localDate)
-                .get()
-                .continueWith(task -> {
-                    if (!task.isSuccessful()) {
-                        Exception exception = task.getException();
-                        throw exception == null
+                .addSnapshotListener(MetadataChanges.INCLUDE, (snapshot, error) -> {
+                    if (error != null || snapshot == null) {
+                        listener.onError(error == null
                                 ? new IllegalStateException("今日の記録を取得できませんでした。")
-                                : exception;
+                                : error);
+                        return;
                     }
-
                     List<CareEvent> events = new ArrayList<>();
-                    QuerySnapshot snapshot = task.getResult();
                     for (DocumentSnapshot document : snapshot.getDocuments()) {
                         CareType type = CareType.fromId(document.getString(EVENT_TYPE));
                         if (type == null) {
@@ -119,7 +127,8 @@ public final class CareEventRepository {
                         events.add(new CareEvent(
                                 type,
                                 label == null ? type.getId() : label,
-                                document.getTimestamp(EVENT_OCCURRED_AT)
+                                document.getTimestamp(EVENT_OCCURRED_AT),
+                                document.getMetadata().hasPendingWrites()
                         ));
                     }
                     Collections.sort(events, (left, right) -> {
@@ -136,8 +145,22 @@ public final class CareEventRepository {
                         }
                         return a.compareTo(b);
                     });
-                    return events;
+                    listener.onChanged(events);
                 });
+    }
+
+    private DocumentReference eventRef(CareType type, String localDate) {
+        return groups.groupRef(groups.getUid())
+                .collection(COL_CARE_EVENTS)
+                .document(type.getId() + "_" + localDate);
+    }
+
+    /** 当日分の変化を受け取る。 */
+    public interface Listener {
+        /** @param events 発生時刻順の当日分 */
+        void onChanged(List<CareEvent> events);
+
+        void onError(Exception error);
     }
 
     /** 読み込んだ行動記録 1 件。 */
@@ -145,11 +168,13 @@ public final class CareEventRepository {
         private final CareType type;
         private final String label;
         private final Timestamp occurredAt;
+        private final boolean pendingWrite;
 
-        CareEvent(CareType type, String label, Timestamp occurredAt) {
+        CareEvent(CareType type, String label, Timestamp occurredAt, boolean pendingWrite) {
             this.type = type;
             this.label = label;
             this.occurredAt = occurredAt;
+            this.pendingWrite = pendingWrite;
         }
 
         public CareType getType() {
@@ -162,6 +187,11 @@ public final class CareEventRepository {
 
         public Timestamp getOccurredAt() {
             return occurredAt;
+        }
+
+        /** まだサーバーに届いていない（送信待ち）か。 */
+        public boolean isPendingWrite() {
+            return pendingWrite;
         }
     }
 }
