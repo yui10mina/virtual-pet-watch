@@ -67,7 +67,9 @@ public class PetActivity extends AppCompatActivity {
     private final PetStateCalculator petStateCalculator = new PetStateCalculator();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable clockTick = this::onClockTick;
-    private final Runnable clearThanks = this::renderPet;
+    private final Runnable clearThanks = this::endThanks;
+    /** 「ありがとう」表示中は購読の再描画で上書きしない */
+    private boolean showingThanks = false;
 
     /** 当日に記録済みの種別（購読結果、またはデモモードの端末内記録） */
     private final Set<CareType> recordedToday = EnumSet.noneOf(CareType.class);
@@ -143,6 +145,7 @@ public class PetActivity extends AppCompatActivity {
         }
         handler.removeCallbacks(clockTick);
         handler.removeCallbacks(clearThanks);
+        showingThanks = false;
         super.onStop();
     }
 
@@ -206,13 +209,22 @@ public class PetActivity extends AppCompatActivity {
     /** お世話直後の「ありがとう」。数秒後に通常の状態表示へ戻す。 */
     private void showThanks(String label) {
         handler.removeCallbacks(clearThanks);
+        showingThanks = true;
         petFace.setText(R.string.pet_face_happy);
         petText.setText(getString(R.string.pet_thanks, label));
         handler.postDelayed(clearThanks, THANKS_DURATION_MS);
     }
 
+    private void endThanks() {
+        showingThanks = false;
+        renderPet();
+    }
+
     /** 記録と時刻からペットの状態と背景（時間帯）を決めて描く。 */
     private void renderPet() {
+        if (showingThanks) {
+            return;
+        }
         LocalTime now = LocalTime.now();
         PetState state = petStateCalculator.calculate(now, recordedToday);
         switch (state) {

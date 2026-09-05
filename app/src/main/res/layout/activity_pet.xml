@@ -19,25 +19,21 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/app_name"
             android:textColor="@color/ink"
-            android:textSize="@dimen/text_title" />
+            android:textSize="@dimen/text_header_title" />
 
         <Button
             android:id="@+id/family_group_button"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/action_invite_family"
-            android:textSize="@dimen/text_caption" />
+            style="@style/HeaderTextButton"
+            android:text="@string/action_invite_family" />
 
         <Button
             android:id="@+id/account_button"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/action_logout"
-            android:textSize="@dimen/text_caption" />
+            style="@style/HeaderTextButton"
+            android:text="@string/action_logout" />
     </LinearLayout>
 
     <TextView

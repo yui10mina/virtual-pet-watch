@@ -18,6 +18,15 @@
         <item name="cornerRadius">16dp</item>
     </style>
 
+    <!-- ヘッダー右側の小さな文字ボタン（主操作を邪魔しない） -->
+    <style name="HeaderTextButton" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
     <!-- 家族画面の状態チップ -->
     <style name="Chip">
         <item name="android:layout_width">wrap_content</item>
