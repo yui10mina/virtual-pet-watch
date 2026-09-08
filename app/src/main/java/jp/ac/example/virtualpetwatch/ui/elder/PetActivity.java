@@ -15,6 +15,7 @@ import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.ListenerRegistration;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -63,6 +64,8 @@ public class PetActivity extends AppCompatActivity {
     private CareEventRepository careEventRepository;
     private DeviceRepository deviceRepository;
     private ListenerRegistration todayListener;
+    /** 購読している「今日」。日付が変わったら購読し直す */
+    private LocalDate subscribedDate;
 
     private final PetStateCalculator petStateCalculator = new PetStateCalculator();
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -114,20 +117,30 @@ public class PetActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        if (careEventRepository != null) {
-            todayListener = careEventRepository.listenToday(new CareEventRepository.Listener() {
-                @Override
-                public void onChanged(List<CareEventRepository.CareEvent> events) {
-                    renderTimeline(events);
-                }
-
-                @Override
-                public void onError(Exception error) {
-                    statusText.setText(R.string.care_count_load_failed);
-                }
-            });
-        }
+        subscribeToday();
         handler.postDelayed(clockTick, CLOCK_TICK_MS);
+    }
+
+    /** 当日分の購読を開始する。既存の購読があれば外してから張り直す。 */
+    private void subscribeToday() {
+        if (careEventRepository == null) {
+            return;
+        }
+        if (todayListener != null) {
+            todayListener.remove();
+        }
+        subscribedDate = LocalDate.now();
+        todayListener = careEventRepository.listenToday(new CareEventRepository.Listener() {
+            @Override
+            public void onChanged(List<CareEventRepository.CareEvent> events) {
+                renderTimeline(events);
+            }
+
+            @Override
+            public void onError(Exception error) {
+                statusText.setText(R.string.care_count_load_failed);
+            }
+        });
     }
 
     @Override
@@ -200,6 +213,11 @@ public class PetActivity extends AppCompatActivity {
     }
 
     private void onClockTick() {
+        // 0 時をまたいだら前日の記録で判定し続けないよう、当日分を購読し直す
+        if (subscribedDate != null && !LocalDate.now().equals(subscribedDate)) {
+            recordedToday.clear();
+            subscribeToday();
+        }
         renderPet();
         handler.postDelayed(clockTick, CLOCK_TICK_MS);
     }
