@@ -2,18 +2,28 @@ package jp.ac.example.virtualpetwatch.ui.elder;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.ListenerRegistration;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import jp.ac.example.virtualpetwatch.R;
 import jp.ac.example.virtualpetwatch.data.AuthRepository;
@@ -21,30 +31,54 @@ import jp.ac.example.virtualpetwatch.data.CareEventRepository;
 import jp.ac.example.virtualpetwatch.data.DeviceRepository;
 import jp.ac.example.virtualpetwatch.data.FirestoreFields;
 import jp.ac.example.virtualpetwatch.domain.CareType;
+import jp.ac.example.virtualpetwatch.domain.PetState;
+import jp.ac.example.virtualpetwatch.domain.PetStateCalculator;
 import jp.ac.example.virtualpetwatch.domain.SyncStatus;
+import jp.ac.example.virtualpetwatch.domain.TimeOfDay;
 import jp.ac.example.virtualpetwatch.ui.common.AppRouter;
 
 /**
  * 高齢者向けのペット画面。ペット・今日のお世話件数・4 つの行動ボタン・今日の記録。
  *
- * 当日の記録は Firestore の購読で表示する。ボタンを押すとローカル書込が即座に
- * 反映され（送信待ち）、サーバーに届くと同期済みに変わる。オフラインを失敗と表示しない。
+ * <ul>
+ *   <li>当日の記録は Firestore の購読で表示する。ボタンを押すとローカル書込が即座に
+ *       反映され（送信待ち）、サーバーに届くと同期済みに変わる。オフラインを失敗と表示しない</li>
+ *   <li>ペットの状態（空腹・通常・就寝）は当日の記録と時刻から決定的に決める。健康の推測ではない</li>
+ *   <li>記録済みのボタンには ✓ を付け、色だけに頼らず状態を伝える</li>
+ * </ul>
  */
 public class PetActivity extends AppCompatActivity {
 
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
+    private static final long THANKS_DURATION_MS = 3_000L;
+    private static final long CLOCK_TICK_MS = 60_000L;
 
     private TextView statusText;
+    private TextView petFace;
     private TextView petText;
     private TextView timelineText;
+    private View petPanel;
+    private final Map<CareType, Button> careButtons = new EnumMap<>(CareType.class);
 
     private AuthRepository authRepository;
     private CareEventRepository careEventRepository;
     private DeviceRepository deviceRepository;
     private ListenerRegistration todayListener;
+    /** 購読している「今日」。日付が変わったら購読し直す */
+    private LocalDate subscribedDate;
 
+    private final PetStateCalculator petStateCalculator = new PetStateCalculator();
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable clockTick = this::onClockTick;
+    private final Runnable clearThanks = this::endThanks;
+    /** 「ありがとう」表示中は購読の再描画で上書きしない */
+    private boolean showingThanks = false;
+
+    /** 当日に記録済みの種別（購読結果、またはデモモードの端末内記録） */
+    private final Set<CareType> recordedToday = EnumSet.noneOf(CareType.class);
     /** デモモード（Firebase 未設定）用の端末内記録。 */
-    private final java.util.Map<CareType, String> demoTimes = new java.util.EnumMap<>(CareType.class);
+    private final Map<CareType, String> demoTimes = new EnumMap<>(CareType.class);
+    private int currentCount = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,7 +91,9 @@ public class PetActivity extends AppCompatActivity {
 
         TextView accountStatus = findViewById(R.id.account_status);
         statusText = findViewById(R.id.status_text);
+        petFace = findViewById(R.id.pet_face);
         petText = findViewById(R.id.pet_text);
+        petPanel = findViewById(R.id.pet_panel);
         timelineText = findViewById(R.id.timeline_text);
 
         Button accountButton = findViewById(R.id.account_button);
@@ -74,32 +110,44 @@ public class PetActivity extends AppCompatActivity {
         bindCareButton(R.id.care_sleep_button, CareType.SLEEP);
 
         accountStatus.setText(accountStatusText());
-        statusText.setText(getString(R.string.care_count_today, 0));
         renderTimeline(List.of());
+        renderPet();
     }
 
     @Override
     protected void onStart() {
         super.onStart();
-        if (careEventRepository != null) {
-            todayListener = careEventRepository.listenToday(new CareEventRepository.Listener() {
-                @Override
-                public void onChanged(List<CareEventRepository.CareEvent> events) {
-                    renderTimeline(events);
-                }
+        subscribeToday();
+        handler.postDelayed(clockTick, CLOCK_TICK_MS);
+    }
 
-                @Override
-                public void onError(Exception error) {
-                    statusText.setText(R.string.care_count_load_failed);
-                }
-            });
+    /** 当日分の購読を開始する。既存の購読があれば外してから張り直す。 */
+    private void subscribeToday() {
+        if (careEventRepository == null) {
+            return;
         }
+        if (todayListener != null) {
+            todayListener.remove();
+        }
+        subscribedDate = LocalDate.now();
+        todayListener = careEventRepository.listenToday(new CareEventRepository.Listener() {
+            @Override
+            public void onChanged(List<CareEventRepository.CareEvent> events) {
+                renderTimeline(events);
+            }
+
+            @Override
+            public void onError(Exception error) {
+                statusText.setText(R.string.care_count_load_failed);
+            }
+        });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         heartbeat();
+        renderPet();
     }
 
     @Override
@@ -108,12 +156,16 @@ public class PetActivity extends AppCompatActivity {
             todayListener.remove();
             todayListener = null;
         }
+        handler.removeCallbacks(clockTick);
+        handler.removeCallbacks(clearThanks);
+        showingThanks = false;
         super.onStop();
     }
 
     private void bindCareButton(int id, CareType type) {
         Button button = findViewById(id);
-        button.setOnClickListener(view -> recordCare(type, button.getText().toString()));
+        careButtons.put(type, button);
+        button.setOnClickListener(view -> recordCare(type));
     }
 
     private String accountStatusText() {
@@ -134,13 +186,16 @@ public class PetActivity extends AppCompatActivity {
         AppRouter.routeAndFinish(this);
     }
 
-    private void recordCare(CareType type, String label) {
-        petText.setText(getString(R.string.pet_thanks, label));
+    private void recordCare(CareType type) {
+        String label = labelFor(type);
+        showThanks(label);
 
         if (careEventRepository == null) {
             // デモモード: 端末内だけで表示する
-            demoTimes.put(type, java.time.LocalTime.now().format(TIME_FORMAT));
+            demoTimes.put(type, LocalTime.now().format(TIME_FORMAT));
+            recordedToday.add(type);
             renderDemoTimeline();
+            renderButtons();
             return;
         }
 
@@ -157,12 +212,79 @@ public class PetActivity extends AppCompatActivity {
         deviceRepository.touch(careEventRepository.getGroupId(), FirestoreFields.ROLE_ELDER);
     }
 
-    private int currentCount = 0;
+    private void onClockTick() {
+        // 0 時をまたいだら前日の記録で判定し続けないよう、当日分を購読し直す
+        if (subscribedDate != null && !LocalDate.now().equals(subscribedDate)) {
+            recordedToday.clear();
+            subscribeToday();
+        }
+        renderPet();
+        handler.postDelayed(clockTick, CLOCK_TICK_MS);
+    }
+
+    // ── ペット表示 ──
+
+    /** お世話直後の「ありがとう」。数秒後に通常の状態表示へ戻す。 */
+    private void showThanks(String label) {
+        handler.removeCallbacks(clearThanks);
+        showingThanks = true;
+        petFace.setText(R.string.pet_face_happy);
+        petText.setText(getString(R.string.pet_thanks, label));
+        handler.postDelayed(clearThanks, THANKS_DURATION_MS);
+    }
+
+    private void endThanks() {
+        showingThanks = false;
+        renderPet();
+    }
+
+    /** 記録と時刻からペットの状態と背景（時間帯）を決めて描く。 */
+    private void renderPet() {
+        if (showingThanks) {
+            return;
+        }
+        LocalTime now = LocalTime.now();
+        PetState state = petStateCalculator.calculate(now, recordedToday);
+        switch (state) {
+            case HUNGRY:
+                petFace.setText(R.string.pet_face_hungry);
+                petText.setText(R.string.pet_hungry);
+                break;
+            case SLEEPING:
+                petFace.setText(R.string.pet_face_sleeping);
+                petText.setText(R.string.pet_sleeping);
+                break;
+            case NORMAL:
+            default:
+                petFace.setText(R.string.pet_face_normal);
+                petText.setText(R.string.pet_waiting);
+                break;
+        }
+        petPanel.setBackgroundColor(ContextCompat.getColor(this, panelColorFor(TimeOfDay.from(now))));
+    }
+
+    private static int panelColorFor(TimeOfDay timeOfDay) {
+        switch (timeOfDay) {
+            case MORNING:
+                return R.color.panel_morning;
+            case EVENING:
+                return R.color.panel_evening;
+            case NIGHT:
+                return R.color.panel_night;
+            case DAY:
+            default:
+                return R.color.panel_day;
+        }
+    }
+
+    // ── 記録の表示 ──
 
     private void renderTimeline(List<CareEventRepository.CareEvent> events) {
         boolean anyPending = false;
-        StringBuilder text = new StringBuilder("\n").append(getString(R.string.timeline_header));
+        recordedToday.clear();
+        StringBuilder text = new StringBuilder(getString(R.string.timeline_header));
         for (CareEventRepository.CareEvent event : events) {
+            recordedToday.add(event.getType());
             SyncStatus status = SyncStatus.forElder(event.isPendingWrite());
             anyPending |= status == SyncStatus.PENDING;
             text.append("\n")
@@ -182,11 +304,24 @@ public class PetActivity extends AppCompatActivity {
         } else {
             statusText.setText(getString(R.string.care_count_synced, currentCount));
         }
+        renderButtons();
+        renderPet();
+    }
+
+    /** 記録済みのボタンに ✓ を付ける（色に頼らない状態表示）。 */
+    private void renderButtons() {
+        for (Map.Entry<CareType, Button> entry : careButtons.entrySet()) {
+            CareType type = entry.getKey();
+            String label = labelFor(type);
+            entry.getValue().setText(recordedToday.contains(type)
+                    ? getString(R.string.care_done_format, label)
+                    : label);
+        }
     }
 
     private void renderDemoTimeline() {
-        StringBuilder text = new StringBuilder("\n").append(getString(R.string.timeline_header));
-        for (java.util.Map.Entry<CareType, String> entry : demoTimes.entrySet()) {
+        StringBuilder text = new StringBuilder(getString(R.string.timeline_header));
+        for (Map.Entry<CareType, String> entry : demoTimes.entrySet()) {
             text.append("\n").append(entry.getValue()).append("  ")
                     .append(labelFor(entry.getKey())).append("  ")
                     .append(getString(R.string.sync_local));

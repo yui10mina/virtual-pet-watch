@@ -1,12 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 高齢者画面の行動ボタン。4 つを等幅で横に並べる -->
-    <style name="CareButton">
+    <!--
+        高齢者画面の行動ボタン。2 列で並べ、高さは最小値で指定して
+        フォント拡大設定でも文字が切れないようにする。
+    -->
+    <style name="CareButton" parent="Widget.MaterialComponents.Button">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">@dimen/care_button_height</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginHorizontal">@dimen/care_button_gap</item>
+        <item name="android:minHeight">@dimen/care_button_min_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
         <item name="android:textSize">@dimen/text_care_button</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:maxLines">2</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+
+    <!-- ヘッダー右側の小さな文字ボタン（主操作を邪魔しない） -->
+    <style name="HeaderTextButton" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:textSize">13sp</item>
     </style>
 
     <!-- 家族画面の状態チップ -->

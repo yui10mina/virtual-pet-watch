@@ -6,8 +6,12 @@
     <color name="ink">#18375B</color>
     <!-- 補足文の色 -->
     <color name="muted">#444444</color>
-    <!-- ペット領域の背景 -->
+    <!-- ペット領域の背景（時間帯で切り替える。既定は昼） -->
     <color name="pet_panel">#E0EFEF</color>
+    <color name="panel_morning">#FFF4D6</color>
+    <color name="panel_day">#E0EFEF</color>
+    <color name="panel_evening">#FBE3D0</color>
+    <color name="panel_night">#D9DEEA</color>
     <color name="white">#FFFFFF</color>
     <!-- 状態チップ。色だけに頼らず文字も併記する -->
     <color name="chip_ok_bg">#DFF1E7</color>

@@ -33,8 +33,16 @@
     <string name="status_not_logged_in">ログインしていません</string>
     <string name="status_logged_in">ログイン中: %1$s</string>
     <string name="action_invite_family">家族を招待</string>
-    <string name="pet_waiting">🐶\n\n元気に待ってるよ</string>
-    <string name="pet_thanks">🐶\n\n「%1$s」ありがとう！</string>
+    <!-- ペットの表情と一言。状態は当日の記録と時刻から決める（健康の推測ではない） -->
+    <string name="pet_face_normal">🐶</string>
+    <string name="pet_face_happy">🐶💕</string>
+    <string name="pet_face_hungry">🐶🍚</string>
+    <string name="pet_face_sleeping">😴</string>
+    <string name="pet_waiting">元気に待ってるよ</string>
+    <string name="pet_hungry">おなかがすいたよ。ごはん、まだかな？</string>
+    <string name="pet_sleeping">すやすや…おやすみなさい</string>
+    <string name="pet_thanks">「%1$s」ありがとう！</string>
+    <string name="care_done_format">%1$s ✓</string>
     <string name="care_count_today">今日のお世話: %1$d件</string>
     <string name="care_count_synced">今日のお世話: %1$d件（同期済み）</string>
     <string name="care_count_pending">今日のお世話: %1$d件（送信待ち）</string>
