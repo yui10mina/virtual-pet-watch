@@ -19,6 +19,7 @@ public final class FirestoreFields {
     public static final String COL_INVITES = "invites";
     public static final String COL_DEVICES = "devices";
     public static final String COL_DAILY_SUMMARIES = "dailySummaries";
+    public static final String COL_ROUTINES = "routines";
 
     // ── users/{uid} ──
     public static final String USER_ROLE = "role";
@@ -83,6 +84,15 @@ public final class FirestoreFields {
     public static final String SUMMARY_DEVICE_SYNC_SYNCED = "synced";
     public static final String SUMMARY_TIME_ZONE = "timeZone";
     public static final String SUMMARY_UPDATED_AT = "updatedAt";
+
+    // ── groups/{groupId}/routines/{type}（家族が設定） ──
+    public static final String ROUTINE_TYPE = "type";
+    public static final String ROUTINE_EXPECTED_TIME = "expectedTime";
+    public static final String ROUTINE_GRACE_MINUTES = "graceMinutes";
+    public static final String ROUTINE_ENABLED = "enabled";
+    public static final String ROUTINE_PROMPT_ENABLED = "promptEnabled";
+    public static final String ROUTINE_UPDATED_BY = "updatedBy";
+    public static final String ROUTINE_UPDATED_AT = "updatedAt";
 
     // ── 値 ──
     public static final String ROLE_ELDER = "elder";

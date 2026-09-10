@@ -92,6 +92,18 @@
     <string name="join_title">家族として参加</string>
     <string name="join_description">本人のアプリで発行された8文字の招待コードを入力してください。</string>
     <string name="family_home_title">見守り</string>
+    <string name="action_routine_settings">生活リズム</string>
+    <string name="action_save">保存</string>
+
+    <!-- 生活リズム設定（家族） -->
+    <string name="routine_title">生活リズムの設定</string>
+    <string name="routine_description">目安の時刻です。予定時刻＋待つ時間を過ぎても記録が無いときだけ、確認のお知らせが届きます。本人には義務ではなく「ペットのお願い」として伝わります。</string>
+    <string name="routine_grace_label">この時間まで待つ</string>
+    <string name="routine_grace_format">%1$d分</string>
+    <string name="routine_enabled_label">記録が無いとき確認のお知らせを受け取る</string>
+    <string name="routine_prompt_label">予定時刻にペットがお願いする</string>
+    <string name="routine_saved">保存しました。</string>
+    <string name="routine_save_failed">保存できませんでした。通信状態を確認してください。</string>
     <string name="family_no_group">まだ家族グループに参加していません。</string>
     <string name="family_no_records_yet">今日はまだ記録がありません。</string>
     <string name="family_load_failed">情報を読み込めませんでした。通信状態を確認してください。</string>

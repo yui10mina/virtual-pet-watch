@@ -237,6 +237,36 @@ await check("outsider は他人の users プロフィールを読めない", asy
   await assertFails(getDoc(profileRef(asOutsider, ELDER)));
 });
 
+console.log("\n[5b] routines（生活リズム。家族が設定、本人は読むだけ）");
+const routineRef = (db, type) => doc(db, "groups", ELDER, "routines", type);
+const routine = (type, uid, extra = {}) => ({
+  type, expectedTime: "07:30", graceMinutes: 90, enabled: true, promptEnabled: true,
+  updatedBy: uid, updatedAt: serverTimestamp(), ...extra,
+});
+await check("家族が生活リズムを作成・更新できる", async () => {
+  await assertSucceeds(setDoc(routineRef(asFamily, "wake"), routine("wake", FAMILY)));
+  await assertSucceeds(setDoc(routineRef(asFamily, "wake"), routine("wake", FAMILY, { graceMinutes: 120 })));
+});
+await check("本人（elder）は生活リズムを読めるが書けない", async () => {
+  await assertSucceeds(getDoc(routineRef(asElder, "wake")));
+  await assertFails(setDoc(routineRef(asElder, "meal"), routine("meal", ELDER)));
+});
+await check("時刻の形式が不正なら拒否される", async () => {
+  await assertFails(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, { expectedTime: "7:30" })));
+  await assertFails(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, { expectedTime: "25:00" })));
+});
+await check("許容遅延が範囲外なら拒否される", async () => {
+  await assertFails(setDoc(routineRef(asFamily, "walk"), routine("walk", FAMILY, { graceMinutes: 241 })));
+  await assertFails(setDoc(routineRef(asFamily, "walk"), routine("walk", FAMILY, { graceMinutes: -1 })));
+});
+await check("ドキュメント ID と type が一致しないと拒否される", async () => {
+  await assertFails(setDoc(routineRef(asFamily, "walk"), routine("meal", FAMILY)));
+  await assertFails(setDoc(routineRef(asFamily, "snack"), routine("snack", FAMILY)));
+});
+await check("outsider は生活リズムを読めない", async () => {
+  await assertFails(getDoc(routineRef(asOutsider, "wake")));
+});
+
 console.log("\n[6] devices（ハートビート）");
 const deviceRef = (db, uid, install) => doc(db, "devices", `${uid}_${install}`);
 const device = (uid, role) => ({

@@ -1,5 +1,6 @@
 package jp.ac.example.virtualpetwatch.ui.family;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -72,6 +73,8 @@ public class FamilyHomeActivity extends AppCompatActivity {
                 : getString(R.string.status_logged_in, user.getEmail()));
         dateText.setText(LocalDate.now().format(DATE_FORMAT));
 
+        findViewById(R.id.routine_button).setOnClickListener(view ->
+                startActivity(new Intent(this, RoutineSettingsActivity.class)));
         findViewById(R.id.logout_button).setOnClickListener(view -> {
             if (auth != null) {
                 auth.signOut();
