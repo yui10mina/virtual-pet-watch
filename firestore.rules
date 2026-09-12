@@ -22,6 +22,27 @@ service cloud.firestore {
       return isGroupMember(groupId)
         && get(memberPath(groupId, request.auth.uid)).data.role == 'elder';
     }
+    function isFamily(groupId) {
+      return isGroupMember(groupId)
+        && get(memberPath(groupId, request.auth.uid)).data.role == 'family';
+    }
+    function validRoutine(type) {
+      return request.resource.data.keys().hasOnly([
+          'type', 'expectedTime', 'graceMinutes', 'enabled', 'promptEnabled',
+          'updatedBy', 'updatedAt'
+        ])
+        && type in ['wake', 'meal', 'walk', 'sleep']
+        && request.resource.data.type == type
+        && request.resource.data.expectedTime is string
+        && request.resource.data.expectedTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && request.resource.data.graceMinutes is int
+        && request.resource.data.graceMinutes >= 0
+        && request.resource.data.graceMinutes <= 240
+        && request.resource.data.enabled is bool
+        && request.resource.data.promptEnabled is bool
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+    }
     function isActiveInvite(data) {
       return data.status == 'active'
         && data.expiresAt is timestamp
@@ -195,6 +216,13 @@ service cloud.firestore {
         allow update: if isElder(groupId)
           && resource.data.actorUid == request.auth.uid
           && validCareEvent();
+        allow delete: if false;
+      }
+
+      match /routines/{type} {
+        // 生活リズムは家族が設定し、本人と Functions は読むだけ（architecture-v2.md §6）
+        allow read: if isGroupMember(groupId);
+        allow create, update: if isFamily(groupId) && validRoutine(type);
         allow delete: if false;
       }
 

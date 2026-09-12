@@ -30,9 +30,11 @@ import jp.ac.example.virtualpetwatch.data.AuthRepository;
 import jp.ac.example.virtualpetwatch.data.CareEventRepository;
 import jp.ac.example.virtualpetwatch.data.DeviceRepository;
 import jp.ac.example.virtualpetwatch.data.FirestoreFields;
+import jp.ac.example.virtualpetwatch.data.RoutineRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
 import jp.ac.example.virtualpetwatch.domain.PetState;
 import jp.ac.example.virtualpetwatch.domain.PetStateCalculator;
+import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
 import jp.ac.example.virtualpetwatch.domain.SyncStatus;
 import jp.ac.example.virtualpetwatch.domain.TimeOfDay;
 import jp.ac.example.virtualpetwatch.ui.common.AppRouter;
@@ -63,11 +65,14 @@ public class PetActivity extends AppCompatActivity {
     private AuthRepository authRepository;
     private CareEventRepository careEventRepository;
     private DeviceRepository deviceRepository;
+    private RoutineRepository routineRepository;
     private ListenerRegistration todayListener;
+    private ListenerRegistration routineListener;
     /** 購読している「今日」。日付が変わったら購読し直す */
     private LocalDate subscribedDate;
 
-    private final PetStateCalculator petStateCalculator = new PetStateCalculator();
+    /** 家族が設定した生活リズムで判定する。未設定なら既定値 */
+    private PetStateCalculator petStateCalculator = new PetStateCalculator();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable clockTick = this::onClockTick;
     private final Runnable clearThanks = this::endThanks;
@@ -88,6 +93,7 @@ public class PetActivity extends AppCompatActivity {
         authRepository = AuthRepository.create(this);
         careEventRepository = CareEventRepository.create(this);
         deviceRepository = DeviceRepository.create(this);
+        routineRepository = RoutineRepository.create(this);
 
         TextView accountStatus = findViewById(R.id.account_status);
         statusText = findViewById(R.id.status_text);
@@ -118,7 +124,28 @@ public class PetActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         subscribeToday();
+        subscribeRoutines();
         handler.postDelayed(clockTick, CLOCK_TICK_MS);
+    }
+
+    /** 家族の設定した生活リズムを購読し、ペット状態の判定に使う。 */
+    private void subscribeRoutines() {
+        if (routineRepository == null || careEventRepository == null || routineListener != null) {
+            return;
+        }
+        routineListener = routineRepository.listen(careEventRepository.getGroupId(),
+                new RoutineRepository.Listener() {
+                    @Override
+                    public void onChanged(Map<CareType, RoutineSchedule> routines) {
+                        petStateCalculator = new PetStateCalculator(routines);
+                        renderPet();
+                    }
+
+                    @Override
+                    public void onError(Exception error) {
+                        // 既定値のまま続行する
+                    }
+                });
     }
 
     /** 当日分の購読を開始する。既存の購読があれば外してから張り直す。 */
@@ -155,6 +182,10 @@ public class PetActivity extends AppCompatActivity {
         if (todayListener != null) {
             todayListener.remove();
             todayListener = null;
+        }
+        if (routineListener != null) {
+            routineListener.remove();
+            routineListener = null;
         }
         handler.removeCallbacks(clockTick);
         handler.removeCallbacks(clearThanks);
