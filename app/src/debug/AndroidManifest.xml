@@ -2,10 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
-        <!--
-            デバッグビルド限定: adb からおねがい通知を即時に発火して動作確認する。
-            adb shell am broadcast -n jp.ac.example.virtualpetwatch/.notify.DebugPromptReceiver --es type meal
-        -->
+        <!-- デバッグビルド限定: adb からおねがい通知を即時に発火して動作確認する（コマンドは DebugPromptReceiver の Javadoc 参照） -->
         <receiver
             android:name=".notify.DebugPromptReceiver"
             android:exported="true" />
