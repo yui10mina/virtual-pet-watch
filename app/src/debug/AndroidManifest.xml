@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!--
+            デバッグビルド限定: adb からおねがい通知を即時に発火して動作確認する。
+            adb shell am broadcast -n jp.ac.example.virtualpetwatch/.notify.DebugPromptReceiver --es type meal
+        -->
+        <receiver
+            android:name=".notify.DebugPromptReceiver"
+            android:exported="true" />
+    </application>
+
+</manifest>
