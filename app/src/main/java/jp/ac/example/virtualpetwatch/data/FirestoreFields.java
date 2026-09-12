@@ -98,6 +98,7 @@ public final class FirestoreFields {
     public static final String ROLE_ELDER = "elder";
     public static final String ROLE_FAMILY = "family";
     public static final String TRIGGER_SPONTANEOUS = "spontaneous";
+    public static final String TRIGGER_PET_PROMPT = "pet_prompt";
     public static final String PLATFORM_ANDROID = "android";
     public static final String SOURCE_ELDER_APP = "elder_app";
     public static final String INVITE_STATUS_ACTIVE = "active";

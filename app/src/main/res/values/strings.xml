@@ -43,6 +43,17 @@
     <string name="pet_sleeping">すやすや…おやすみなさい</string>
     <string name="pet_thanks">「%1$s」ありがとう！</string>
     <string name="care_done_format">%1$s ✓</string>
+
+    <!-- ペットのおねがい通知（本人向け。義務ではなくお願い。健康・安否の語は使わない） -->
+    <string name="channel_pet_prompt_name">ペットのおねがい</string>
+    <string name="channel_pet_prompt_description">予定の時刻にペットがお世話をお願いします</string>
+    <string name="prompt_title_wake">おはよう！起きたかな？ 🐶</string>
+    <string name="prompt_title_meal">おなかがすいたよ 🐶🍚</string>
+    <string name="prompt_title_walk">おさんぽに行きたいな 🐕</string>
+    <string name="prompt_title_sleep">そろそろおやすみ？ 🌙</string>
+    <string name="prompt_body">できたら「できたよ」を押してね。あとでもだいじょうぶ。</string>
+    <string name="prompt_action_done">できたよ</string>
+    <string name="prompt_action_later">あとで</string>
     <string name="care_count_today">今日のお世話: %1$d件</string>
     <string name="care_count_synced">今日のお世話: %1$d件（同期済み）</string>
     <string name="care_count_pending">今日のお世話: %1$d件（送信待ち）</string>
