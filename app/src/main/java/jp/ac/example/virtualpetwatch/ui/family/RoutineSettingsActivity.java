@@ -36,7 +36,8 @@ import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
  */
 public class RoutineSettingsActivity extends AppCompatActivity {
 
-    private static final int[] GRACE_CHOICES = {30, 60, 90, 120, 180, 240};
+    /** 0 分は「待たない」。おやすみの既定値（判定なし）を保存で変えないために含める */
+    private static final int[] GRACE_CHOICES = {0, 30, 60, 90, 120, 180, 240};
 
     private LinearLayout rows;
     private ProgressBar progress;
@@ -47,7 +48,10 @@ public class RoutineSettingsActivity extends AppCompatActivity {
     private RoutineRepository routineRepository;
     private ListenerRegistration listener;
     private String groupId;
+    /** この購読で一度値を反映したか（onStop で戻し、復帰時は最新値で作り直す） */
     private boolean loaded = false;
+    /** ユーザーが編集中か。編集中は他端末の更新で入力を消さない */
+    private boolean dirty = false;
 
     private final Map<CareType, RowViews> rowViews = new EnumMap<>(CareType.class);
     private final Map<CareType, LocalTime> times = new EnumMap<>(CareType.class);
@@ -106,6 +110,8 @@ public class RoutineSettingsActivity extends AppCompatActivity {
             listener.remove();
             listener = null;
         }
+        // 復帰時（onStart）は最新のサーバー値で画面を作り直す
+        loaded = false;
         super.onStop();
     }
 
@@ -116,13 +122,16 @@ public class RoutineSettingsActivity extends AppCompatActivity {
         listener = routineRepository.listen(groupId, new RoutineRepository.Listener() {
             @Override
             public void onChanged(Map<CareType, RoutineSchedule> routines) {
-                // 編集中に他の家族が保存した場合も、初回だけ反映して上書きを避ける
-                if (!loaded) {
+                // 初回、または編集していない間はサーバーの最新値を反映する。
+                // 編集中だけは他の家族の更新で入力を消さない（保存後に dirty は解除される）。
+                if (!loaded || !dirty) {
                     loaded = true;
                     for (Map.Entry<CareType, RoutineSchedule> e : routines.entrySet()) {
                         bindRow(e.getKey(), e.getValue());
                     }
                     setBusy(false);
+                } else {
+                    statusText.setText(R.string.routine_remote_changed);
                 }
             }
 
@@ -149,8 +158,21 @@ public class RoutineSettingsActivity extends AppCompatActivity {
         views.grace.setAdapter(adapter);
 
         views.time.setOnClickListener(v -> pickTime(type));
-        views.enabled.setOnCheckedChangeListener((CompoundButton b, boolean checked) ->
-                views.setEnabledState(checked));
+        views.enabled.setOnCheckedChangeListener((CompoundButton b, boolean checked) -> {
+            views.setEnabledState(checked);
+            markDirty();
+        });
+        views.prompt.setOnCheckedChangeListener((CompoundButton b, boolean checked) -> markDirty());
+        views.grace.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View v, int pos, long id) {
+                markDirty();
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            }
+        });
 
         rowViews.put(type, views);
         rows.addView(row);
@@ -161,12 +183,24 @@ public class RoutineSettingsActivity extends AppCompatActivity {
         if (views == null) {
             return;
         }
+        binding = true;
         times.put(type, schedule.getExpectedTime());
         views.time.setText(schedule.expectedTimeText());
-        views.grace.setSelection(graceIndexOf(schedule.getGraceMinutes()));
+        views.grace.setSelection(graceIndexOf(schedule.getGraceMinutes()), false);
         views.enabled.setChecked(schedule.isEnabled());
         views.prompt.setChecked(schedule.isPromptEnabled());
         views.setEnabledState(schedule.isEnabled());
+        binding = false;
+        dirty = false;
+    }
+
+    /** プログラムからの反映中は編集扱いにしない */
+    private boolean binding = false;
+
+    private void markDirty() {
+        if (!binding) {
+            dirty = true;
+        }
     }
 
     private void pickTime(CareType type) {
@@ -174,6 +208,7 @@ public class RoutineSettingsActivity extends AppCompatActivity {
         new TimePickerDialog(this, (picker, hour, minute) -> {
             LocalTime picked = LocalTime.of(hour, minute);
             times.put(type, picked);
+            markDirty();
             RowViews views = rowViews.get(type);
             if (views != null) {
                 views.time.setText(String.format("%02d:%02d", hour, minute));
@@ -203,9 +238,12 @@ public class RoutineSettingsActivity extends AppCompatActivity {
         statusText.setText("");
         routineRepository.saveAll(groupId, schedules).addOnCompleteListener(this, task -> {
             setBusy(false);
-            statusText.setText(task.isSuccessful()
-                    ? R.string.routine_saved
-                    : R.string.routine_save_failed);
+            if (task.isSuccessful()) {
+                dirty = false;
+                statusText.setText(R.string.routine_saved);
+            } else {
+                statusText.setText(R.string.routine_save_failed);
+            }
         });
     }
 

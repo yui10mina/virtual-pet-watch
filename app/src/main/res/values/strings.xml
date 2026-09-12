@@ -103,6 +103,7 @@
     <string name="routine_enabled_label">記録が無いとき確認のお知らせを受け取る</string>
     <string name="routine_prompt_label">予定時刻にペットがお願いする</string>
     <string name="routine_saved">保存しました。</string>
+    <string name="routine_remote_changed">ほかの家族が設定を変更しました。保存すると、この画面の内容で上書きされます。</string>
     <string name="routine_save_failed">保存できませんでした。通信状態を確認してください。</string>
     <string name="family_no_group">まだ家族グループに参加していません。</string>
     <string name="family_no_records_yet">今日はまだ記録がありません。</string>

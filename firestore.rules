@@ -40,7 +40,8 @@ service cloud.firestore {
         && request.resource.data.graceMinutes <= 240
         && request.resource.data.enabled is bool
         && request.resource.data.promptEnabled is bool
-        && request.resource.data.updatedBy == request.auth.uid;
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
     }
     function isActiveInvite(data) {
       return data.status == 'active'

@@ -263,6 +263,12 @@ await check("ドキュメント ID と type が一致しないと拒否される
   await assertFails(setDoc(routineRef(asFamily, "walk"), routine("meal", FAMILY)));
   await assertFails(setDoc(routineRef(asFamily, "snack"), routine("snack", FAMILY)));
 });
+await check("updatedBy に他人の uid を入れた書込は拒否される", async () => {
+  await assertFails(setDoc(routineRef(asFamily, "meal"), routine("meal", ELDER)));
+});
+await check("updatedAt がサーバー時刻でない書込は拒否される", async () => {
+  await assertFails(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, { updatedAt: Timestamp.now() })));
+});
 await check("outsider は生活リズムを読めない", async () => {
   await assertFails(getDoc(routineRef(asOutsider, "wake")));
 });
