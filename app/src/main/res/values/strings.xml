@@ -108,6 +108,15 @@
     <string name="join_description">本人のアプリで発行された8文字の招待コードを入力してください。</string>
     <string name="family_home_title">見守り</string>
     <string name="action_routine_settings">生活リズム</string>
+    <string name="action_notifications">お知らせ</string>
+    <string name="channel_family_notice_name">確認のお知らせ</string>
+    <string name="channel_family_notice_description">予定の時刻を過ぎても記録が無いときのお知らせ</string>
+    <string name="notifications_title">お知らせ</string>
+    <string name="notifications_description">予定時刻＋待つ時間を過ぎても記録が無かったときに届いたお知らせです。健康状態や安否の判定ではありません。</string>
+    <string name="notifications_empty">お知らせはまだありません。</string>
+    <string name="notification_state_sent">送信済み</string>
+    <string name="notification_state_pending">送信中</string>
+    <string name="notification_state_failed">届きませんでした</string>
     <string name="action_save">保存</string>
 
     <!-- 生活リズム設定（家族） -->

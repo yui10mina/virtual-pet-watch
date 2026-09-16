@@ -40,6 +40,18 @@
             android:name=".ui.family.RoutineSettingsActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.family.NotificationsActivity"
+            android:exported="false" />
+
+        <service
+            android:name=".notify.FcmService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".notify.PetPromptReceiver"
             android:exported="false" />

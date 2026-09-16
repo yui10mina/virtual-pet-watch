@@ -4,8 +4,10 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
@@ -74,6 +76,27 @@ public final class DeviceRepository {
 
     public String deviceId() {
         return user.getUid() + "_" + installId;
+    }
+
+    /**
+     * FCM トークンを保存する（家族端末の確認通知の宛先）。
+     *
+     * ルール上 devices の書込には groupId / role / platform が必要なので、端末ドキュメントは
+     * {@link #touch} が先に作る。まだ無いとき（トークンの発行がハートビートより先だったとき）は
+     * 何もしない。次にホーム画面を開いたときの heartbeat が touch → updateToken の順で登録する。
+     */
+    public Task<Void> updateToken(String token) {
+        DocumentReference ref = firestore.collection(COL_DEVICES).document(deviceId());
+        return ref.get().continueWithTask(task -> {
+            if (!task.isSuccessful() || task.getResult() == null || !task.getResult().exists()) {
+                return Tasks.forResult(null);
+            }
+            Map<String, Object> data = new HashMap<>();
+            data.put(DEVICE_UID, user.getUid());
+            data.put(DEVICE_FCM_TOKEN, token);
+            data.put(DEVICE_UPDATED_AT, FieldValue.serverTimestamp());
+            return ref.set(data, SetOptions.merge());
+        });
     }
 
     /** lastSeenAt を今にする。オフラインなら Firestore が後で送る。 */

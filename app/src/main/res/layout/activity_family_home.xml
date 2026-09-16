@@ -23,6 +23,11 @@
             android:textSize="@dimen/text_header_title" />
 
         <Button
+            android:id="@+id/notifications_button"
+            style="@style/HeaderTextButton"
+            android:text="@string/action_notifications" />
+
+        <Button
             android:id="@+id/routine_button"
             style="@style/HeaderTextButton"
             android:text="@string/action_routine_settings" />
