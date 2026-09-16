@@ -107,10 +107,14 @@ AndroidのFirebase設定ファイルをリポジトリに含める場合も、�
 
 ## 8. 保存期間と削除
 
-- 実験終了後にログを匿名化または削除する
-- 参加者から削除依頼があった場合の手順を決める
-- 通知履歴や端末トークンを無期限に保存しない
-- FirestoreのTTLや定期削除を利用するか検討する
+- 実験終了後にログを匿名化または削除する（`functions/scripts/export-evaluation.mjs` で出力してから `groups/{g}` 配下を削除）
+- 参加者から削除依頼があった場合は、対応表から `uid` を引き、`groups/{uid}` 配下・`users/{uid}`・`devices/{uid}_*` を Admin で削除する
+- 通知履歴や端末トークンを無期限に保存しない。`devices.fcmToken` は送信失敗時に Functions が消す
+- 保存期間は **90 日**。`careEvents` と `notifications` に `ttlAt`（作成時刻 + 90 日）を書き、Firestore の TTL ポリシーで自動削除する
+  - TTL ポリシーは Firebase Console で有効にする（1 回だけ、コレクショングループごと）:
+    Firestore → 「TTL」タブ → 「ポリシーを作成」 → コレクショングループ `careEvents`、フィールド `ttlAt` → 同様に `notifications` / `ttlAt`
+  - 有効化は 2026-09-16 時点で未実施（要 Console 操作）。TTL による削除は期限から最大 72 時間遅れることがある
+  - `usage`（日次カウンタ）は評価に必要なので TTL を付けず、実験終了後の一括削除で消す
 
 ## 9. リリース前チェック
 

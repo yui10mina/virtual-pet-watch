@@ -22,6 +22,7 @@ await group.collection("careEvents").doc(`meal_${localDate}`).set({
   occurredAt: Timestamp.fromDate(new Date("2026-09-03T23:10:00Z")),
   createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
   source: "elder_app", label: "ごはん", localDate,
+  ttlAt: Timestamp.fromDate(new Date("2026-12-02T23:10:00Z")),
 });
 
 const ref = group.collection("dailySummaries").doc(localDate);

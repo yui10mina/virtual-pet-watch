@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat;
 
 import jp.ac.example.virtualpetwatch.R;
 import jp.ac.example.virtualpetwatch.VirtualPetApp;
+import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
 import jp.ac.example.virtualpetwatch.ui.common.MainActivity;
 
@@ -73,6 +74,12 @@ public class PetPromptReceiver extends BroadcastReceiver {
                 .build();
 
         NotificationManagerCompat.from(context).notify(notificationId(type), notification);
+
+        // 評価ログ（表示回数）。本人の uid がグループ ID（D3）。書けなくても通知は出している
+        UsageLogRepository usage = UsageLogRepository.create(context);
+        if (usage != null) {
+            usage.promptShown(usage.getUid());
+        }
     }
 
     public static int notificationId(CareType type) {

@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat;
 import jp.ac.example.virtualpetwatch.R;
 import jp.ac.example.virtualpetwatch.data.CareEventRepository;
 import jp.ac.example.virtualpetwatch.data.FirestoreFields;
+import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
 
 /**
@@ -46,6 +47,10 @@ public class PetPromptActionReceiver extends BroadcastReceiver {
             if (repository == null) {
                 Log.w(TAG, "できたよ: 未ログインのため記録できません");
                 return;
+            }
+            UsageLogRepository usage = UsageLogRepository.create(context);
+            if (usage != null) {
+                usage.promptTapped(repository.getGroupId());
             }
             // アラームからの起動ではプロセスが新規生成されることがある。
             // 書込がローカル永続化に届く前に回収されないよう、完了（または上限時間）まで受信を延ばす。

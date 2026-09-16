@@ -36,6 +36,7 @@ import jp.ac.example.virtualpetwatch.data.CareEventRepository;
 import jp.ac.example.virtualpetwatch.data.DeviceRepository;
 import jp.ac.example.virtualpetwatch.data.FirestoreFields;
 import jp.ac.example.virtualpetwatch.data.RoutineRepository;
+import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
 import jp.ac.example.virtualpetwatch.domain.PetState;
 import jp.ac.example.virtualpetwatch.domain.PetStateCalculator;
@@ -74,6 +75,7 @@ public class PetActivity extends AppCompatActivity {
     private CareEventRepository careEventRepository;
     private DeviceRepository deviceRepository;
     private RoutineRepository routineRepository;
+    private UsageLogRepository usageLogRepository;
     private PromptStore promptStore;
     private PetPromptScheduler promptScheduler;
     private ListenerRegistration todayListener;
@@ -168,6 +170,9 @@ public class PetActivity extends AppCompatActivity {
         subscribeToday();
         subscribeRoutines();
         handler.postDelayed(clockTick, CLOCK_TICK_MS);
+        if (usageLogRepository != null && careEventRepository != null) {
+            usageLogRepository.appOpened(careEventRepository.getGroupId());
+        }
     }
 
     /** 家族の設定した生活リズムを購読し、ペット状態の判定に使う。 */

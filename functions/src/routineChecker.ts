@@ -9,7 +9,7 @@
  * 4. dailySummaries を再計算して、家族画面の「確認待ち」を時間経過に合わせて更新する
  *    1 で読んだ値を渡し、同じデータを二度読まない
  */
-import { FieldValue, type Firestore } from "firebase-admin/firestore";
+import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
 import type { Messaging } from "firebase-admin/messaging";
 import { logger } from "firebase-functions";
 import { isCareType, type CareType } from "./domain/careType";
@@ -17,6 +17,9 @@ import { planNotifications, type PlannedNotification } from "./domain/notify";
 import { localDateString, localMinutes } from "./domain/time";
 import { readElderLastSeen, readEventsOn, readFamilyTokens, readRoutines, timeZoneOf } from "./readers";
 import { recomputeDailySummary } from "./summaryWriter";
+
+/** notifications の保存日数（Firestore TTL ポリシー: ttlAt） */
+const RETENTION_DAYS = 90;
 
 export interface CheckResult {
   groups: number;
@@ -47,7 +50,7 @@ export async function runRoutineCheck(db: Firestore, messaging: Messaging, now: 
 
       const planned = planNotifications({ localDate, routines, recorded, nowMinutes, elderLastSeenAt, now });
       for (const notification of planned) {
-        const created = await createIfAbsent(db, groupId, notification);
+        const created = await createIfAbsent(db, groupId, notification, now);
         if (!created) continue;
         result.created += 1;
         try {
@@ -70,7 +73,7 @@ export async function runRoutineCheck(db: Firestore, messaging: Messaging, now: 
 }
 
 /** notifications/{dedupeKey} を無ければ作る。作れたら true（この呼び出しが送信担当）。 */
-async function createIfAbsent(db: Firestore, groupId: string, n: PlannedNotification): Promise<boolean> {
+async function createIfAbsent(db: Firestore, groupId: string, n: PlannedNotification, now: Date): Promise<boolean> {
   const ref = db.collection("groups").doc(groupId).collection("notifications").doc(n.dedupeKey);
   return db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
@@ -84,6 +87,7 @@ async function createIfAbsent(db: Firestore, groupId: string, n: PlannedNotifica
       state: "pending",
       recipientCount: 0,
       createdAt: FieldValue.serverTimestamp(),
+      ttlAt: Timestamp.fromMillis(now.getTime() + RETENTION_DAYS * 24 * 60 * 60 * 1000),
     });
     return true;
   });
