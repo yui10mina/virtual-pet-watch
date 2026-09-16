@@ -2,16 +2,18 @@
  * Cloud Functions のエントリ。
  *
  *   - onCareEventWritten → dailySummaries/{localDate} を毎回再計算（F-03）
- *   - checkRoutines      → F-05 / F-07 で実装（確認判定・FCM・未同期判定）
+ *   - checkRoutines      → 15 分ごとの確認判定・FCM・未同期判定（F-05 / F-06 / F-07）
  *
  * コスト対策として maxInstances と timeoutSeconds を小さく固定する。
  */
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { getMessaging } from "firebase-admin/messaging";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { logger } from "firebase-functions";
+import { runRoutineCheck } from "./routineChecker";
 import { recomputeDailySummary } from "./summaryWriter";
 
 initializeApp();
@@ -42,12 +44,14 @@ export const onCareEventWritten = onDocumentWritten(
   },
 );
 
-/** 15 分ごとに生活リズムを確認し、必要なときだけ家族に通知する（F-05 / F-07 で実装）。 */
+/**
+ * 15 分ごとに生活リズムを確認し、必要なときだけ家族に通知する。
+ * 同じ日・同じ予定の通知は notifications/{dedupeKey} で 1 回に抑える。
+ */
 export const checkRoutines = onSchedule(
   { schedule: "every 15 minutes", timeZone: "Asia/Tokyo" },
   async () => {
-    logger.info("checkRoutines tick");
-    // TODO(F-05): 全グループの routines を評価し、notifications/{dedupeKey} を作成して FCM を送る
-    // TODO(F-07): devices.lastSeenAt が古いグループに sync_unconfirmed を 1 回だけ送る
+    const result = await runRoutineCheck(getFirestore(), getMessaging(), new Date());
+    logger.info("checkRoutines done", result);
   },
 );
