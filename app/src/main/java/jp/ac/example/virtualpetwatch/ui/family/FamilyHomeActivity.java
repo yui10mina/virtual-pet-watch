@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -75,6 +76,8 @@ public class FamilyHomeActivity extends AppCompatActivity {
 
         findViewById(R.id.routine_button).setOnClickListener(view ->
                 startActivity(new Intent(this, RoutineSettingsActivity.class)));
+        findViewById(R.id.notifications_button).setOnClickListener(view ->
+                startActivity(new Intent(this, NotificationsActivity.class)));
         findViewById(R.id.logout_button).setOnClickListener(view -> {
             if (auth != null) {
                 auth.signOut();
@@ -120,11 +123,17 @@ public class FamilyHomeActivity extends AppCompatActivity {
         super.onStop();
     }
 
-    /** 前面に戻るたびに lastSeenAt を更新する（F-06 の FCM トークン置き場も兼ねる）。 */
+    /** 前面に戻るたびに lastSeenAt と FCM トークンを更新する（確認通知の宛先になる）。 */
     private void heartbeat() {
-        if (deviceRepository != null && groupId != null) {
-            deviceRepository.touch(groupId, FirestoreFields.ROLE_FAMILY);
+        if (deviceRepository == null || groupId == null) {
+            return;
         }
+        deviceRepository.touch(groupId, FirestoreFields.ROLE_FAMILY);
+        FirebaseMessaging.getInstance().getToken().addOnSuccessListener(this, token -> {
+            if (token != null && !token.isEmpty()) {
+                deviceRepository.updateToken(token);
+            }
+        });
     }
 
     private void subscribe() {

@@ -20,6 +20,7 @@ public final class FirestoreFields {
     public static final String COL_DEVICES = "devices";
     public static final String COL_DAILY_SUMMARIES = "dailySummaries";
     public static final String COL_ROUTINES = "routines";
+    public static final String COL_NOTIFICATIONS = "notifications";
 
     // ── users/{uid} ──
     public static final String USER_ROLE = "role";
@@ -93,6 +94,14 @@ public final class FirestoreFields {
     public static final String ROUTINE_PROMPT_ENABLED = "promptEnabled";
     public static final String ROUTINE_UPDATED_BY = "updatedBy";
     public static final String ROUTINE_UPDATED_AT = "updatedAt";
+
+    // ── groups/{groupId}/notifications/{dedupeKey}（Functions が書く） ──
+    public static final String NOTIFICATION_KIND = "kind";
+    public static final String NOTIFICATION_ROUTINE_ID = "routineId";
+    public static final String NOTIFICATION_LOCAL_DATE = "localDate";
+    public static final String NOTIFICATION_MESSAGE = "message";
+    public static final String NOTIFICATION_STATE = "state";
+    public static final String NOTIFICATION_CREATED_AT = "createdAt";
 
     // ── 値 ──
     public static final String ROLE_ELDER = "elder";

@@ -76,6 +76,15 @@ public final class DeviceRepository {
         return user.getUid() + "_" + installId;
     }
 
+    /** FCM トークンを保存する（家族端末の確認通知の宛先）。 */
+    public Task<Void> updateToken(String token) {
+        Map<String, Object> data = new HashMap<>();
+        data.put(DEVICE_UID, user.getUid());
+        data.put(DEVICE_FCM_TOKEN, token);
+        data.put(DEVICE_UPDATED_AT, FieldValue.serverTimestamp());
+        return firestore.collection(COL_DEVICES).document(deviceId()).set(data, SetOptions.merge());
+    }
+
     /** lastSeenAt を今にする。オフラインなら Firestore が後で送る。 */
     public Task<Void> touch(String groupId, String role) {
         Map<String, Object> data = new HashMap<>();
