@@ -3,11 +3,9 @@
  * 差分更新ではなく毎回全件から再計算するので、同じイベントを何度処理しても壊れない。
  */
 import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
-import { logger } from "firebase-functions";
-import { isCareType, type CareType } from "./domain/careType";
-import { parseTimeToMinutes, type Routine } from "./domain/routine";
-import { buildDailySummary, type CareEventInput } from "./domain/summary";
-import { DEFAULT_TIME_ZONE, isValidTimeZone, localMinutes } from "./domain/time";
+import { buildDailySummary } from "./domain/summary";
+import { localMinutes } from "./domain/time";
+import { readElderLastSeen, readEventsOn, readRoutines, timeZoneOf } from "./readers";
 
 export interface RecomputeResult {
   items: number;
@@ -23,50 +21,13 @@ export async function recomputeDailySummary(
 ): Promise<RecomputeResult> {
   const groupRef = db.collection("groups").doc(groupId);
 
-  const [groupSnap, routinesSnap, eventsSnap, devicesSnap] = await Promise.all([
+  const [groupSnap, routines, events, elderLastSeenAt] = await Promise.all([
     groupRef.get(),
-    groupRef.collection("routines").get(),
-    groupRef.collection("careEvents").where("localDate", "==", localDate).get(),
-    db.collection("devices").where("groupId", "==", groupId).where("role", "==", "elder").get(),
+    readRoutines(groupRef, groupId),
+    readEventsOn(groupRef, localDate),
+    readElderLastSeen(db, groupId),
   ]);
-
-  const tzRaw = groupSnap.get("timezone");
-  const timeZone = isValidTimeZone(tzRaw) ? tzRaw : DEFAULT_TIME_ZONE;
-
-  const routines: Partial<Record<CareType, Routine>> = {};
-  for (const doc of routinesSnap.docs) {
-    const type = doc.id;
-    if (!isCareType(type)) continue;
-    const data = doc.data();
-    // 不正な expectedTime が 1 件でもあると evaluateRoutine が throw して、そのグループの
-    // 要約更新が以後すべて失敗し続ける。ここで検証し、不正なら既定値に戻して続行する。
-    if (typeof data.expectedTime !== "string" || parseTimeToMinutes(data.expectedTime) === null) {
-      logger.warn("invalid routine expectedTime; using default", { groupId, type, expectedTime: data.expectedTime });
-      continue;
-    }
-    routines[type] = {
-      type,
-      expectedTime: data.expectedTime,
-      graceMinutes: typeof data.graceMinutes === "number" ? data.graceMinutes : 0,
-      enabled: data.enabled !== false,
-    };
-  }
-
-  const events: CareEventInput[] = eventsSnap.docs.map((doc) => {
-    const data = doc.data();
-    return {
-      type: String(data.type ?? ""),
-      label: typeof data.label === "string" ? data.label : undefined,
-      occurredAt: toDate(data.occurredAt),
-      createdAt: toDate(data.createdAt),
-    };
-  });
-
-  let elderLastSeenAt: Date | null = null;
-  for (const doc of devicesSnap.docs) {
-    const seen = toDate(doc.get("lastSeenAt"));
-    if (seen && (!elderLastSeenAt || seen > elderLastSeenAt)) elderLastSeenAt = seen;
-  }
+  const timeZone = timeZoneOf(groupSnap.data());
 
   const summary = buildDailySummary({
     localDate,
@@ -98,10 +59,4 @@ export async function recomputeDailySummary(
     });
 
   return { items: summary.items.length, petState: summary.petState, deviceSync: summary.deviceSync };
-}
-
-function toDate(value: unknown): Date | null {
-  if (value instanceof Timestamp) return value.toDate();
-  if (value instanceof Date) return value;
-  return null;
 }

@@ -1,0 +1,126 @@
+/**
+ * checkRoutines の本体。15 分ごとに全グループを見て、確認通知が必要なものだけ 1 回送る。
+ *
+ * 1. グループごとに routines・当日の careEvents・高齢者端末のハートビートを読む
+ * 2. planNotifications で送るべき通知（dedupeKey 付き）を出す
+ * 3. notifications/{dedupeKey} を「無ければ作る」トランザクションで作成。作れたときだけ FCM を送る
+ * 4. dailySummaries を再計算して、家族画面の「確認待ち」を時間経過に合わせて更新する
+ */
+import { FieldValue, type Firestore } from "firebase-admin/firestore";
+import type { Messaging } from "firebase-admin/messaging";
+import { logger } from "firebase-functions";
+import { isCareType, type CareType } from "./domain/careType";
+import { planNotifications, type PlannedNotification } from "./domain/notify";
+import { localDateString, localMinutes } from "./domain/time";
+import { readElderLastSeen, readEventsOn, readFamilyTokens, readRoutines, timeZoneOf } from "./readers";
+import { recomputeDailySummary } from "./summaryWriter";
+
+export interface CheckResult {
+  groups: number;
+  created: number;
+  sent: number;
+}
+
+export async function runRoutineCheck(db: Firestore, messaging: Messaging, now: Date): Promise<CheckResult> {
+  const groups = await db.collection("groups").get();
+  const result: CheckResult = { groups: groups.size, created: 0, sent: 0 };
+
+  for (const groupSnap of groups.docs) {
+    const groupId = groupSnap.id;
+    try {
+      const timeZone = timeZoneOf(groupSnap.data());
+      const localDate = localDateString(now, timeZone);
+      const nowMinutes = localMinutes(now, timeZone);
+
+      const [routines, events, elderLastSeenAt] = await Promise.all([
+        readRoutines(groupSnap.ref, groupId),
+        readEventsOn(groupSnap.ref, localDate),
+        readElderLastSeen(db, groupId),
+      ]);
+      const recorded = new Set<CareType>();
+      for (const event of events) {
+        if (isCareType(event.type)) recorded.add(event.type);
+      }
+
+      const planned = planNotifications({ localDate, routines, recorded, nowMinutes, elderLastSeenAt, now });
+      for (const notification of planned) {
+        const created = await createIfAbsent(db, groupId, notification);
+        if (!created) continue;
+        result.created += 1;
+        result.sent += await sendToFamily(db, messaging, groupId, notification);
+      }
+
+      // 時間の経過で waiting → unconfirmed に変わるので、記録が無い日でも要約を更新する
+      await recomputeDailySummary(db, groupId, localDate, now);
+    } catch (error) {
+      // 1 グループの失敗で他のグループを止めない
+      logger.error("checkRoutines failed for group", { groupId, error: String(error) });
+    }
+  }
+  return result;
+}
+
+/** notifications/{dedupeKey} を無ければ作る。作れたら true（この呼び出しが送信担当）。 */
+async function createIfAbsent(db: Firestore, groupId: string, n: PlannedNotification): Promise<boolean> {
+  const ref = db.collection("groups").doc(groupId).collection("notifications").doc(n.dedupeKey);
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists) return false;
+    tx.set(ref, {
+      dedupeKey: n.dedupeKey,
+      kind: n.kind,
+      routineId: n.routineId,
+      localDate: n.localDate,
+      message: n.message,
+      state: "pending",
+      recipientCount: 0,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    return true;
+  });
+}
+
+/** 家族端末へ送り、結果を notifications に記録する。無効なトークンは端末から外す。 */
+async function sendToFamily(
+  db: Firestore,
+  messaging: Messaging,
+  groupId: string,
+  n: PlannedNotification,
+): Promise<number> {
+  const ref = db.collection("groups").doc(groupId).collection("notifications").doc(n.dedupeKey);
+  const tokens = await readFamilyTokens(db, groupId);
+  if (tokens.length === 0) {
+    await ref.update({ state: "sent", recipientCount: 0, sentAt: FieldValue.serverTimestamp() });
+    logger.info("notification created but no family tokens", { groupId, dedupeKey: n.dedupeKey });
+    return 0;
+  }
+
+  const response = await messaging.sendEachForMulticast({
+    tokens: tokens.map((t) => t.token),
+    notification: { title: "見守り", body: n.message },
+    data: { kind: n.kind, routineId: n.routineId, localDate: n.localDate, dedupeKey: n.dedupeKey },
+    android: { priority: "high", notification: { channelId: "family_notice" } },
+  });
+
+  let delivered = 0;
+  const cleanups: Promise<unknown>[] = [];
+  response.responses.forEach((r, i) => {
+    if (r.success) {
+      delivered += 1;
+      return;
+    }
+    const code = r.error?.code ?? "";
+    if (code === "messaging/registration-token-not-registered" || code === "messaging/invalid-argument") {
+      cleanups.push(tokens[i].deviceRef.update({ fcmToken: FieldValue.delete() }));
+    }
+    logger.warn("fcm send failed", { groupId, dedupeKey: n.dedupeKey, code });
+  });
+  await Promise.all(cleanups);
+
+  await ref.update({
+    state: delivered > 0 ? "sent" : "failed",
+    recipientCount: delivered,
+    sentAt: FieldValue.serverTimestamp(),
+  });
+  return delivered;
+}

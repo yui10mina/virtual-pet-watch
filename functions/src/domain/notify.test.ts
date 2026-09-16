@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { planNotifications, ROUTINE_MESSAGES, SYNC_MESSAGE } from "./notify";
+
+const now = new Date("2026-09-16T03:00:00Z"); // 12:00 JST
+const base = {
+  localDate: "2026-09-16",
+  routines: {},
+  recorded: new Set<"wake" | "meal" | "walk" | "sleep">(),
+  now,
+  elderLastSeenAt: now,
+};
+
+describe("planNotifications", () => {
+  it("plans one routine_unconfirmed per overdue routine, with stable dedupe keys", () => {
+    // 12:00: wake (07:30+90 → 09:00) and meal (08:00+120 → 10:00) are overdue, walk is not
+    const planned = planNotifications({ ...base, nowMinutes: 12 * 60 });
+    expect(planned.map((p) => p.dedupeKey)).toEqual([
+      "2026-09-16_wake_routine_unconfirmed",
+      "2026-09-16_meal_routine_unconfirmed",
+    ]);
+    expect(planned[0].message).toBe(ROUTINE_MESSAGES.wake);
+  });
+
+  it("skips routines that were recorded", () => {
+    const planned = planNotifications({ ...base, nowMinutes: 12 * 60, recorded: new Set(["wake", "meal"]) });
+    expect(planned).toEqual([]);
+  });
+
+  it("sends nothing outside the notify window", () => {
+    expect(planNotifications({ ...base, nowMinutes: 7 * 60 })).toEqual([]);
+    expect(planNotifications({ ...base, nowMinutes: 21 * 60 + 30 })).toEqual([]);
+  });
+
+  it("adds sync_unconfirmed when the elder device is silent and something is pending", () => {
+    const stale = new Date(now.getTime() - 7 * 3600 * 1000);
+    const planned = planNotifications({ ...base, nowMinutes: 8 * 60 + 30, elderLastSeenAt: stale });
+    // 08:30: nothing overdue yet (wake deadline 09:00) but wake/meal/walk are waiting
+    expect(planned).toEqual([
+      expect.objectContaining({
+        kind: "sync_unconfirmed",
+        dedupeKey: "2026-09-16_device_sync_unconfirmed",
+        message: SYNC_MESSAGE,
+      }),
+    ]);
+  });
+
+  it("does not add sync_unconfirmed when nothing is pending", () => {
+    const stale = new Date(now.getTime() - 7 * 3600 * 1000);
+    const planned = planNotifications({
+      ...base,
+      nowMinutes: 20 * 60,
+      recorded: new Set(["wake", "meal", "walk"]),
+      elderLastSeenAt: stale,
+    });
+    expect(planned).toEqual([]);
+  });
+
+  it("respects group routines", () => {
+    const planned = planNotifications({
+      ...base,
+      nowMinutes: 12 * 60,
+      routines: {
+        wake: { type: "wake", expectedTime: "07:30", graceMinutes: 90, enabled: false },
+        meal: { type: "meal", expectedTime: "13:00", graceMinutes: 60, enabled: true },
+      },
+    });
+    expect(planned).toEqual([]);
+  });
+});
