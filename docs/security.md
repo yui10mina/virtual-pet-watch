@@ -113,7 +113,7 @@ AndroidのFirebase設定ファイルをリポジトリに含める場合も、�
 - 保存期間は **90 日**。`careEvents` と `notifications` に `ttlAt`（作成時刻 + 90 日）を書き、Firestore の TTL ポリシーで自動削除する
   - TTL ポリシーは Firebase Console で有効にする（1 回だけ、コレクショングループごと）:
     Firestore → 「TTL」タブ → 「ポリシーを作成」 → コレクショングループ `careEvents`、フィールド `ttlAt` → 同様に `notifications` / `ttlAt`
-  - 有効化は 2026-09-16 時点で未実施（要 Console 操作）。TTL による削除は期限から最大 72 時間遅れることがある
+  - 2026-09-17 に Google Cloud Console（Firestore → 有効期間（TTL））で `careEvents` と `notifications` の両方を有効化済み。TTL による削除は期限から最大 72 時間遅れることがある
   - `usage`（日次カウンタ）は評価に必要なので TTL を付けず、実験終了後の一括削除で消す
 
 ## 9. リリース前チェック
