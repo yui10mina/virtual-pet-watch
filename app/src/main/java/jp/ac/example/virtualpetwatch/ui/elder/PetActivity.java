@@ -11,6 +11,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -136,16 +137,29 @@ public class PetActivity extends AppCompatActivity {
         }
     }
 
-    /** Android 13 以上は通知に許可が要る。拒否されてもペット画面の表示は同じ文言で続ける。 */
+    /**
+     * Android 13 以上は通知に許可が要る。OS のダイアログの前に、何のための通知かを 1 回だけ説明する
+     * （architecture-v2.md §8）。拒否されてもペット画面の表示は同じ文言で続ける。
+     */
     private void requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || careEventRepository == null) {
             return;
         }
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATIONS);
+                == PackageManager.PERMISSION_GRANTED || promptStore.notificationAsked()) {
+            return;
         }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.notification_rationale_title)
+                .setMessage(R.string.notification_rationale_message)
+                .setPositiveButton(R.string.notification_rationale_ok, (dialog, which) -> {
+                    promptStore.markNotificationAsked();
+                    ActivityCompat.requestPermissions(this,
+                            new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATIONS);
+                })
+                .setNegativeButton(R.string.notification_rationale_later, (dialog, which) ->
+                        promptStore.markNotificationAsked())
+                .show();
     }
 
     @Override

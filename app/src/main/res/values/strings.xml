@@ -54,6 +54,10 @@
     <string name="prompt_body">できたら「できたよ」を押してね。あとでもだいじょうぶ。</string>
     <string name="prompt_action_done">できたよ</string>
     <string name="prompt_action_later">あとで</string>
+    <string name="notification_rationale_title">お知らせを使いますか？</string>
+    <string name="notification_rationale_message">ごはんやおさんぽの時間になると、ペットがお願いのお知らせを出します。お知らせが無くても、この画面でのお世話はいつでもできます。</string>
+    <string name="notification_rationale_ok">お知らせを使う</string>
+    <string name="notification_rationale_later">今はやめておく</string>
     <string name="care_count_today">今日のお世話: %1$d件</string>
     <string name="care_count_synced">今日のお世話: %1$d件（同期済み）</string>
     <string name="care_count_pending">今日のお世話: %1$d件（送信待ち）</string>

@@ -28,6 +28,7 @@ public final class PromptStore {
     private static final String KEY_RECORDED_DATE = "recorded_date";
     private static final String KEY_RECORDED_TYPES = "recorded_types";
     private static final String KEY_SNOOZE = "snooze_";
+    private static final String KEY_NOTIFICATION_ASKED = "notification_asked";
 
     /** 「あとで」を押せる回数（1 日・種別ごと） */
     public static final int MAX_SNOOZES_PER_DAY = 2;
@@ -103,6 +104,16 @@ public final class PromptStore {
     public boolean shouldPromptToday(CareType type) {
         Set<CareType> recorded = recordedToday();
         return !recorded.contains(type) && !recorded.contains(CareType.SLEEP);
+    }
+
+    // ── 通知の許可を説明付きで求めたか（1 回だけ） ──
+
+    public boolean notificationAsked() {
+        return prefs.getBoolean(KEY_NOTIFICATION_ASKED, false);
+    }
+
+    public void markNotificationAsked() {
+        prefs.edit().putBoolean(KEY_NOTIFICATION_ASKED, true).apply();
     }
 
     // ── 「あとで」の回数 ──
