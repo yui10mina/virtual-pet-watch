@@ -59,6 +59,14 @@ public final class CareEventRepository {
      * @param label 画面に表示したボタン名（記録の可読性のため保存する）
      */
     public Task<DocumentReference> saveCareEvent(CareType type, String label) {
+        return saveCareEvent(type, label, TRIGGER_SPONTANEOUS);
+    }
+
+    /**
+     * @param triggerSource 行動のきっかけ（spontaneous / pet_prompt / family_prompt）。
+     *                      自発行動率の評価に使う（evaluation.md §3）。家族には見せない
+     */
+    public Task<DocumentReference> saveCareEvent(CareType type, String label, String triggerSource) {
         if (type == null) {
             return Tasks.forException(new IllegalArgumentException("未対応の行動種別です。"));
         }
@@ -71,7 +79,7 @@ public final class CareEventRepository {
         event.put(EVENT_ROUTINE_ID, type.getId());
         event.put(EVENT_TYPE, type.getId());
         event.put(EVENT_ACTOR_UID, uid);
-        event.put(EVENT_TRIGGER_SOURCE, TRIGGER_SPONTANEOUS);
+        event.put(EVENT_TRIGGER_SOURCE, triggerSource);
         event.put(EVENT_OCCURRED_AT, Timestamp.now());
         event.put(EVENT_CREATED_AT, FieldValue.serverTimestamp());
         event.put(EVENT_UPDATED_AT, FieldValue.serverTimestamp());

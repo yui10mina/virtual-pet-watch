@@ -1,6 +1,9 @@
 package jp.ac.example.virtualpetwatch.ui.elder;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -8,7 +11,9 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.google.firebase.Timestamp;
@@ -37,6 +42,8 @@ import jp.ac.example.virtualpetwatch.domain.PetStateCalculator;
 import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
 import jp.ac.example.virtualpetwatch.domain.SyncStatus;
 import jp.ac.example.virtualpetwatch.domain.TimeOfDay;
+import jp.ac.example.virtualpetwatch.notify.PetPromptScheduler;
+import jp.ac.example.virtualpetwatch.notify.PromptStore;
 import jp.ac.example.virtualpetwatch.ui.common.AppRouter;
 
 /**
@@ -54,6 +61,7 @@ public class PetActivity extends AppCompatActivity {
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
     private static final long THANKS_DURATION_MS = 3_000L;
     private static final long CLOCK_TICK_MS = 60_000L;
+    private static final int REQUEST_NOTIFICATIONS = 1;
 
     private TextView statusText;
     private TextView petFace;
@@ -66,6 +74,8 @@ public class PetActivity extends AppCompatActivity {
     private CareEventRepository careEventRepository;
     private DeviceRepository deviceRepository;
     private RoutineRepository routineRepository;
+    private PromptStore promptStore;
+    private PetPromptScheduler promptScheduler;
     private ListenerRegistration todayListener;
     private ListenerRegistration routineListener;
     /** 購読している「今日」。日付が変わったら購読し直す */
@@ -94,6 +104,8 @@ public class PetActivity extends AppCompatActivity {
         careEventRepository = CareEventRepository.create(this);
         deviceRepository = DeviceRepository.create(this);
         routineRepository = RoutineRepository.create(this);
+        promptStore = new PromptStore(this);
+        promptScheduler = new PetPromptScheduler(this);
 
         TextView accountStatus = findViewById(R.id.account_status);
         statusText = findViewById(R.id.status_text);
@@ -118,6 +130,36 @@ public class PetActivity extends AppCompatActivity {
         accountStatus.setText(accountStatusText());
         renderTimeline(List.of());
         renderPet();
+        requestNotificationPermissionIfNeeded();
+        // 設定の写しから登録しておく（初回起動や設定未取得でも既定時刻でお願いが出る）
+        if (careEventRepository != null) {
+            promptScheduler.scheduleAll();
+        }
+    }
+
+    /**
+     * Android 13 以上は通知に許可が要る。OS のダイアログの前に、何のための通知かを 1 回だけ説明する
+     * （architecture-v2.md §8）。拒否されてもペット画面の表示は同じ文言で続ける。
+     */
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || careEventRepository == null) {
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED || promptStore.notificationAsked()) {
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.notification_rationale_title)
+                .setMessage(R.string.notification_rationale_message)
+                .setPositiveButton(R.string.notification_rationale_ok, (dialog, which) -> {
+                    promptStore.markNotificationAsked();
+                    ActivityCompat.requestPermissions(this,
+                            new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATIONS);
+                })
+                .setNegativeButton(R.string.notification_rationale_later, (dialog, which) ->
+                        promptStore.markNotificationAsked())
+                .show();
     }
 
     @Override
@@ -139,6 +181,9 @@ public class PetActivity extends AppCompatActivity {
                     public void onChanged(Map<CareType, RoutineSchedule> routines) {
                         petStateCalculator = new PetStateCalculator(routines);
                         renderPet();
+                        // 家族が設定を変えたら、おねがいの時刻も登録し直す
+                        promptStore.saveRoutines(routines);
+                        promptScheduler.scheduleAll();
                     }
 
                     @Override
@@ -326,6 +371,10 @@ public class PetActivity extends AppCompatActivity {
                     .append(getString(status == SyncStatus.PENDING ? R.string.sync_pending : R.string.sync_done));
         }
         timelineText.setText(text.toString());
+        if (careEventRepository != null) {
+            // アラーム受信時に「今日は記録済みか」を判断するための写し
+            promptStore.saveRecordedToday(recordedToday);
+        }
 
         currentCount = events.size();
         if (events.isEmpty()) {
