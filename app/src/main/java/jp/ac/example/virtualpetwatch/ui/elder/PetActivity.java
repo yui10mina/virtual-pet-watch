@@ -45,6 +45,7 @@ import jp.ac.example.virtualpetwatch.domain.TimeOfDay;
 import jp.ac.example.virtualpetwatch.notify.PetPromptScheduler;
 import jp.ac.example.virtualpetwatch.notify.PromptStore;
 import jp.ac.example.virtualpetwatch.ui.common.AppRouter;
+import jp.ac.example.virtualpetwatch.ui.common.ConsentActivity;
 
 /**
  * 高齢者向けのペット画面。ペット・今日のお世話件数・4 つの行動ボタン・今日の記録。
@@ -121,6 +122,9 @@ public class PetActivity extends AppCompatActivity {
         Button inviteButton = findViewById(R.id.family_group_button);
         inviteButton.setEnabled(careEventRepository != null);
         inviteButton.setOnClickListener(view -> startActivity(new Intent(this, InviteActivity.class)));
+        findViewById(R.id.about_button).setOnClickListener(view ->
+                startActivity(new Intent(this, ConsentActivity.class)
+                        .putExtra(ConsentActivity.EXTRA_READ_ONLY, true)));
 
         bindCareButton(R.id.care_wake_button, CareType.WAKE);
         bindCareButton(R.id.care_meal_button, CareType.MEAL);

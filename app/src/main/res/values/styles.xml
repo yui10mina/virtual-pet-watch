@@ -27,6 +27,25 @@
         <item name="android:textSize">13sp</item>
     </style>
 
+    <!-- 説明・同意画面の見出しと本文（高齢者も読めるよう本文 18sp 以上・行間広め） -->
+    <style name="ConsentHeading">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingTop">@dimen/space_medium</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">@dimen/text_status</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="ConsentBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:lineSpacingMultiplier">1.25</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">@dimen/text_timeline</item>
+    </style>
+
     <!-- 家族画面の状態チップ -->
     <style name="Chip">
         <item name="android:layout_width">wrap_content</item>
