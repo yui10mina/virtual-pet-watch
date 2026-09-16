@@ -4,7 +4,10 @@
  * 1. グループごとに routines・当日の careEvents・高齢者端末のハートビートを読む
  * 2. planNotifications で送るべき通知（dedupeKey 付き）を出す
  * 3. notifications/{dedupeKey} を「無ければ作る」トランザクションで作成。作れたときだけ FCM を送る
+ *    送信で例外が出ても state を failed に確定させ、同じグループの残りの処理は続ける
+ *    （再送はしない。「確認通知は一度だけ」であり、通知の連発を避ける）
  * 4. dailySummaries を再計算して、家族画面の「確認待ち」を時間経過に合わせて更新する
+ *    1 で読んだ値を渡し、同じデータを二度読まない
  */
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import type { Messaging } from "firebase-admin/messaging";
@@ -47,11 +50,17 @@ export async function runRoutineCheck(db: Firestore, messaging: Messaging, now: 
         const created = await createIfAbsent(db, groupId, notification);
         if (!created) continue;
         result.created += 1;
-        result.sent += await sendToFamily(db, messaging, groupId, notification);
+        try {
+          result.sent += await sendToFamily(db, messaging, groupId, notification);
+        } catch (error) {
+          // pending のまま残すと「作られたが結果不明」になるので failed に確定させる
+          logger.error("notification send failed", { groupId, dedupeKey: notification.dedupeKey, error: String(error) });
+          await markFailed(db, groupId, notification.dedupeKey, error);
+        }
       }
 
       // 時間の経過で waiting → unconfirmed に変わるので、記録が無い日でも要約を更新する
-      await recomputeDailySummary(db, groupId, localDate, now);
+      await recomputeDailySummary(db, groupId, localDate, now, { timeZone, routines, events, elderLastSeenAt });
     } catch (error) {
       // 1 グループの失敗で他のグループを止めない
       logger.error("checkRoutines failed for group", { groupId, error: String(error) });
@@ -80,7 +89,22 @@ async function createIfAbsent(db: Firestore, groupId: string, n: PlannedNotifica
   });
 }
 
-/** 家族端末へ送り、結果を notifications に記録する。無効なトークンは端末から外す。 */
+async function markFailed(db: Firestore, groupId: string, key: string, error: unknown): Promise<void> {
+  const ref = db.collection("groups").doc(groupId).collection("notifications").doc(key);
+  try {
+    await ref.update({ state: "failed", recipientCount: 0, sentAt: FieldValue.serverTimestamp(), error: String(error) });
+  } catch (updateError) {
+    logger.error("could not mark notification failed", { groupId, dedupeKey: key, error: String(updateError) });
+  }
+}
+
+/**
+ * 家族端末へ送り、結果を notifications に記録する。無効なトークンは端末から外す。
+ *
+ * data-only で送る（notification ブロックを付けない）。notification 付きだとアプリが
+ * 背面のとき OS が既定の見た目で表示し、端末側 FcmService の通知 ID（dedupeKey）や
+ * タップ遷移が効かない。表示は常に FcmService が組み立てる。
+ */
 async function sendToFamily(
   db: Firestore,
   messaging: Messaging,
@@ -97,9 +121,15 @@ async function sendToFamily(
 
   const response = await messaging.sendEachForMulticast({
     tokens: tokens.map((t) => t.token),
-    notification: { title: "見守り", body: n.message },
-    data: { kind: n.kind, routineId: n.routineId, localDate: n.localDate, dedupeKey: n.dedupeKey },
-    android: { priority: "high", notification: { channelId: "family_notice" } },
+    data: {
+      title: "見守り",
+      message: n.message,
+      kind: n.kind,
+      routineId: n.routineId,
+      localDate: n.localDate,
+      dedupeKey: n.dedupeKey,
+    },
+    android: { priority: "high" },
   });
 
   let delivered = 0;

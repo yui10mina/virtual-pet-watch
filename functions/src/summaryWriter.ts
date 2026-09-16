@@ -3,7 +3,9 @@
  * 差分更新ではなく毎回全件から再計算するので、同じイベントを何度処理しても壊れない。
  */
 import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
-import { buildDailySummary } from "./domain/summary";
+import type { CareType } from "./domain/careType";
+import type { Routine } from "./domain/routine";
+import { buildDailySummary, type CareEventInput } from "./domain/summary";
 import { localMinutes } from "./domain/time";
 import { readElderLastSeen, readEventsOn, readRoutines, timeZoneOf } from "./readers";
 
@@ -13,21 +15,24 @@ export interface RecomputeResult {
   deviceSync: string;
 }
 
+/** 呼び出し側が読み終えている値。渡すと Firestore を読み直さない（checkRoutines の読み取り削減） */
+export interface SummarySource {
+  timeZone: string;
+  routines: Partial<Record<CareType, Routine>>;
+  events: CareEventInput[];
+  elderLastSeenAt: Date | null;
+}
+
 export async function recomputeDailySummary(
   db: Firestore,
   groupId: string,
   localDate: string,
   now: Date,
+  source?: SummarySource,
 ): Promise<RecomputeResult> {
   const groupRef = db.collection("groups").doc(groupId);
 
-  const [groupSnap, routines, events, elderLastSeenAt] = await Promise.all([
-    groupRef.get(),
-    readRoutines(groupRef, groupId),
-    readEventsOn(groupRef, localDate),
-    readElderLastSeen(db, groupId),
-  ]);
-  const timeZone = timeZoneOf(groupSnap.data());
+  const { timeZone, routines, events, elderLastSeenAt } = source ?? (await readSource(db, groupRef, groupId, localDate));
 
   const summary = buildDailySummary({
     localDate,
@@ -59,4 +64,19 @@ export async function recomputeDailySummary(
     });
 
   return { items: summary.items.length, petState: summary.petState, deviceSync: summary.deviceSync };
+}
+
+async function readSource(
+  db: Firestore,
+  groupRef: FirebaseFirestore.DocumentReference,
+  groupId: string,
+  localDate: string,
+): Promise<SummarySource> {
+  const [groupSnap, routines, events, elderLastSeenAt] = await Promise.all([
+    groupRef.get(),
+    readRoutines(groupRef, groupId),
+    readEventsOn(groupRef, localDate),
+    readElderLastSeen(db, groupId),
+  ]);
+  return { timeZone: timeZoneOf(groupSnap.data()), routines, events, elderLastSeenAt };
 }
