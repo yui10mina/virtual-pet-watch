@@ -7,6 +7,7 @@ Firebase プロジェクト `virtual-pet-watch-dev`。コマンドは `firebase 
 - `app/build.gradle.kts` で `google-services.json` があるときだけ `com.google.firebase.crashlytics` プラグインを適用する。
 - レポートは参加者の端末でクラッシュした**次の起動時**に送られる。参加者に連絡せずに把握できる。
 - 確認先: Firebase Console → Crashlytics（https://console.firebase.google.com/project/virtual-pet-watch-dev/crashlytics）
+- 2026-09-17 到達確認済み: エミュレータのテストクラッシュ 2 件が「DebugCrashReceiver.onReceive / IllegalStateException」として表示された
 - 到達確認（デバッグビルドだけ）:
 
 ```bash
