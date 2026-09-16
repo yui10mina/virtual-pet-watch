@@ -6,6 +6,8 @@ plugins {
 // Keeping this conditional lets the prototype build before Firebase is configured.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
+    // Crashlytics（E-05）。参加者に連絡せずクラッシュを把握する。google-services.json が無い環境では外す
+    apply(plugin = "com.google.firebase.crashlytics")
 }
 
 android {
@@ -44,6 +46,7 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-crashlytics")
 
     // domain/ は Android 依存なしの純 Java なので JUnit でそのままテストする
     testImplementation("junit:junit:4.13.2")

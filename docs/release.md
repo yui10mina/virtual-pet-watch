@@ -1,0 +1,51 @@
+# 配布と障害把握（E-05）
+
+Firebase プロジェクト `virtual-pet-watch-dev`。コマンドは `firebase login` 済みの端末で、リポジトリ直下から実行する。
+
+## 1. Crashlytics
+
+- `app/build.gradle.kts` で `google-services.json` があるときだけ `com.google.firebase.crashlytics` プラグインを適用する。
+- レポートは参加者の端末でクラッシュした**次の起動時**に送られる。参加者に連絡せずに把握できる。
+- 確認先: Firebase Console → Crashlytics（https://console.firebase.google.com/project/virtual-pet-watch-dev/crashlytics）
+- 到達確認（デバッグビルドだけ）:
+
+```bash
+adb shell am broadcast -n jp.ac.example.virtualpetwatch/.notify.DebugCrashReceiver
+```
+
+  落ちたあとにアプリをもう一度起動すると、数分以内に Console に「Crashlytics 到達確認用のテストクラッシュ」が出る。
+- 個人情報は送らない。Crashlytics のカスタムキーやログにメールアドレス・uid を入れないこと（security.md §5）。
+
+## 2. App Distribution（テスター配布）
+
+テスターグループ `team`（表示名「開発班」）を作成済み。参加者の家族は実験開始時に別グループ（例: `participants`）を作る。
+
+```bash
+firebase appdistribution:group:create "実験参加者" participants --project virtual-pet-watch-dev
+```
+
+テスターの追加（メールアドレスは Console でも追加できる）:
+
+```bash
+firebase appdistribution:testers:add someone@example.com --group-alias team --project virtual-pet-watch-dev
+```
+
+配布（デバッグビルド。リリース署名は Q-06 で用意する）:
+
+```bash
+./gradlew :app:assembleDebug
+```
+
+```bash
+firebase appdistribution:distribute app/build/outputs/apk/debug/app-debug.apk --app 1:1092424381750:android:691faf4c7cb72fbd922f97 --project virtual-pet-watch-dev --groups team --release-notes "変更点を 1 行で"
+```
+
+テスターには招待メールが届き、Firebase App Tester 経由で APK をインストールできる。高齢者端末は家族または班員が直接インストールする（architecture-v2.md §11）。
+
+## 3. 配布の記録
+
+| 日付 | バージョン | 配布先 | 内容 |
+| --- | --- | --- | --- |
+| 2026-09-16 | 0.1.0 (1) debug | team | W5 確認用ビルド: 利用ログ・同意画面・Crashlytics |
+
+`versionCode` は配布のたびに `app/build.gradle.kts` で上げる（同じ versionCode は App Distribution 上で上書きされる）。
