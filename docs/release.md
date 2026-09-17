@@ -47,7 +47,7 @@ firebase appdistribution:distribute app/build/outputs/apk/debug/app-debug.apk --
 
 鍵はリポジトリ外に 1 名が保管し、パスワードはチームのパスワード管理へ（architecture-v2.md §11）。
 
-鍵の作成（1 回だけ。JDK の keytool。Android Studio 同梱なら `"C:\Program Files\Android\Android Studio\jbrin\keytool.exe"`）:
+鍵の作成（1 回だけ。JDK の keytool。Android Studio 同梱なら `"C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"`）:
 
 ```bash
 keytool -genkeypair -v -keystore C:/keys/vpw-release.jks -alias vpw -keyalg RSA -keysize 2048 -validity 10000
