@@ -21,6 +21,7 @@ public final class FirestoreFields {
     public static final String COL_DAILY_SUMMARIES = "dailySummaries";
     public static final String COL_ROUTINES = "routines";
     public static final String COL_NOTIFICATIONS = "notifications";
+    public static final String COL_USAGE = "usage";
 
     // ── users/{uid} ──
     public static final String USER_ROLE = "role";
@@ -52,6 +53,8 @@ public final class FirestoreFields {
     public static final String EVENT_SOURCE = "source";
     public static final String EVENT_LABEL = "label";
     public static final String EVENT_LOCAL_DATE = "localDate";
+    /** occurredAt + 90 日。Firestore の TTL ポリシーで自動削除する（security.md §8） */
+    public static final String EVENT_TTL_AT = "ttlAt";
 
     // ── invites/{code} ──
     public static final String INVITE_GROUP_ID = "groupId";
@@ -103,6 +106,15 @@ public final class FirestoreFields {
     public static final String NOTIFICATION_STATE = "state";
     public static final String NOTIFICATION_CREATED_AT = "createdAt";
 
+    // ── groups/{groupId}/usage/{localDate}_{uid}（評価ログ。加算のみ） ──
+    public static final String USAGE_UID = "uid";
+    public static final String USAGE_LOCAL_DATE = "localDate";
+    public static final String USAGE_APP_OPENS = "appOpens";
+    public static final String USAGE_TIMELINE_VIEWS = "timelineViews";
+    public static final String USAGE_PROMPTS_SHOWN = "promptsShown";
+    public static final String USAGE_PROMPTS_TAPPED = "promptsTapped";
+    public static final String USAGE_UPDATED_AT = "updatedAt";
+
     // ── 値 ──
     public static final String ROLE_ELDER = "elder";
     public static final String ROLE_FAMILY = "family";
@@ -112,4 +124,10 @@ public final class FirestoreFields {
     public static final String SOURCE_ELDER_APP = "elder_app";
     public static final String INVITE_STATUS_ACTIVE = "active";
     public static final String INVITE_STATUS_CLAIMED = "claimed";
+    /**
+     * careEvents / notifications の保存日数（TTL）。
+     * functions/src/routineChecker.ts の RETENTION_DAYS、firestore.rules の上限（91 日）、
+     * docs/security.md §8 と同時に変えること。
+     */
+    public static final int RETENTION_DAYS = 90;
 }

@@ -24,6 +24,7 @@ import jp.ac.example.virtualpetwatch.data.DeviceRepository;
 import jp.ac.example.virtualpetwatch.data.FirestoreFields;
 import jp.ac.example.virtualpetwatch.data.GroupRepository;
 import jp.ac.example.virtualpetwatch.data.SummaryRepository;
+import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
 import jp.ac.example.virtualpetwatch.ui.common.AppRouter;
 
@@ -48,8 +49,11 @@ public class FamilyHomeActivity extends AppCompatActivity {
     private GroupRepository groupRepository;
     private SummaryRepository summaryRepository;
     private DeviceRepository deviceRepository;
+    private UsageLogRepository usageLogRepository;
     private ListenerRegistration summaryListener;
     private String groupId;
+    /** この onStart で当日のタイムラインを一度表示したか（閲覧数は前面に出すごとに 1 回） */
+    private boolean timelineViewLogged = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +64,7 @@ public class FamilyHomeActivity extends AppCompatActivity {
         groupRepository = GroupRepository.create(this);
         summaryRepository = SummaryRepository.create(this);
         deviceRepository = DeviceRepository.create(this);
+        usageLogRepository = UsageLogRepository.create(this);
 
         TextView accountStatus = findViewById(R.id.account_status);
         dateText = findViewById(R.id.date_text);
@@ -89,6 +94,7 @@ public class FamilyHomeActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        timelineViewLogged = false;
         if (groupRepository == null || summaryRepository == null) {
             return;
         }
@@ -125,6 +131,9 @@ public class FamilyHomeActivity extends AppCompatActivity {
 
     /** 前面に戻るたびに lastSeenAt と FCM トークンを更新する（確認通知の宛先になる）。 */
     private void heartbeat() {
+        if (usageLogRepository != null && groupId != null) {
+            usageLogRepository.appOpened(groupId);
+        }
         if (deviceRepository == null || groupId == null) {
             return;
         }
@@ -168,6 +177,11 @@ public class FamilyHomeActivity extends AppCompatActivity {
             emptyText.setText(R.string.family_no_records_yet);
             emptyText.setVisibility(View.VISIBLE);
             return;
+        }
+
+        if (!timelineViewLogged && usageLogRepository != null) {
+            timelineViewLogged = true;
+            usageLogRepository.timelineViewed(groupId);
         }
 
         syncChip.setVisibility(View.VISIBLE);

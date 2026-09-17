@@ -80,7 +80,9 @@ public final class CareEventRepository {
         event.put(EVENT_TYPE, type.getId());
         event.put(EVENT_ACTOR_UID, uid);
         event.put(EVENT_TRIGGER_SOURCE, triggerSource);
-        event.put(EVENT_OCCURRED_AT, Timestamp.now());
+        Timestamp now = Timestamp.now();
+        event.put(EVENT_OCCURRED_AT, now);
+        event.put(EVENT_TTL_AT, new Timestamp(now.getSeconds() + RETENTION_DAYS * 24L * 60L * 60L, 0));
         event.put(EVENT_CREATED_AT, FieldValue.serverTimestamp());
         event.put(EVENT_UPDATED_AT, FieldValue.serverTimestamp());
         event.put(EVENT_SOURCE, SOURCE_ELDER_APP);

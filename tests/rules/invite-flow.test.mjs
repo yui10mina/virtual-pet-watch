@@ -18,6 +18,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  increment,
   runTransaction,
   serverTimestamp,
   setDoc,
@@ -76,6 +77,7 @@ const careEvent = (type, actorUid = ELDER) => ({
   source: "elder_app",
   label: "ごはん",
   localDate: TODAY,
+  ttlAt: Timestamp.fromMillis(Date.now() + 90 * 24 * 60 * 60 * 1000),
 });
 
 console.log("\n[1] 高齢者: 個人グループの初回作成（CareEventRepository.ensurePersonalGroup と同じバッチ）");
@@ -125,6 +127,13 @@ await check("actorUid を他人にした careEvent は拒否される", async ()
 await check("クライアントが syncState / syncedAt を書こうとすると拒否される", async () => {
   await assertFails(setDoc(eventRef(asElder, "wake"), { ...careEvent("wake"), syncState: "synced" }));
   await assertFails(setDoc(eventRef(asElder, "wake"), { ...careEvent("wake"), syncedAt: serverTimestamp() }));
+});
+await check("ttlAt が無い、occurredAt より前、または 91 日より先の careEvent は拒否される", async () => {
+  const { ttlAt, ...noTtl } = careEvent("walk");
+  await assertFails(setDoc(eventRef(asElder, "walk"), noTtl));
+  await assertFails(setDoc(eventRef(asElder, "walk"), { ...careEvent("walk"), ttlAt: Timestamp.fromMillis(0) }));
+  await assertFails(setDoc(eventRef(asElder, "walk"),
+    { ...careEvent("walk"), ttlAt: Timestamp.fromMillis(Date.now() + 100 * 24 * 60 * 60 * 1000) }));
 });
 await check("未ログインは careEvents を読めない", async () => {
   await assertFails(getDoc(eventRef(asAnon, "meal")));
@@ -295,6 +304,40 @@ await check("他人の端末ドキュメントは読めない", async () => {
 });
 await check("許可されていないフィールドは拒否される", async () => {
   await assertFails(setDoc(deviceRef(asElder, ELDER, "inst-3"), { ...device(ELDER, "elder"), password: "x" }));
+});
+
+console.log("\n[6] usage（評価ログ。メンバーが自分の日次カウンタに加算するだけ）");
+const usageRef = (db, uid, date = TODAY) => doc(db, "groups", ELDER, "usage", `${date}_${uid}`);
+const usage = (uid, extra = {}) => ({
+  uid, localDate: TODAY, appOpens: increment(1), updatedAt: serverTimestamp(), ...extra,
+});
+await check("elder が自分の usage を作成・加算できる", async () => {
+  await assertSucceeds(setDoc(usageRef(asElder, ELDER), usage(ELDER), { merge: true }));
+  await assertSucceeds(setDoc(usageRef(asElder, ELDER), usage(ELDER, { promptsShown: increment(1) }), { merge: true }));
+});
+await check("家族が自分の usage に timelineViews を加算できる", async () => {
+  await assertSucceeds(setDoc(usageRef(asFamily, FAMILY), usage(FAMILY, { timelineViews: increment(1) }), { merge: true }));
+});
+await check("他人の usage ドキュメントには書けない", async () => {
+  await assertFails(setDoc(usageRef(asFamily, ELDER), usage(ELDER), { merge: true }));
+  await assertFails(setDoc(usageRef(asElder, ELDER), usage(FAMILY), { merge: true }));
+});
+await check("usage の未知のフィールドや負の値は拒否される", async () => {
+  await assertFails(setDoc(usageRef(asElder, ELDER), usage(ELDER, { note: "x" }), { merge: true }));
+  await assertFails(setDoc(usageRef(asElder, ELDER), usage(ELDER, { appOpens: -1 }), { merge: true }));
+});
+await check("usage の counter は減らせない（加算のみ）", async () => {
+  // elder の appOpens は上で 2 回 increment 済み（=2）。1 に戻す・消すは拒否、同値以上は許可
+  await assertFails(setDoc(usageRef(asElder, ELDER), usage(ELDER, { appOpens: 1 }), { merge: true }));
+  await assertFails(setDoc(usageRef(asElder, ELDER), { uid: ELDER, localDate: TODAY, updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(usageRef(asElder, ELDER), usage(ELDER, { appOpens: 5 }), { merge: true }));
+});
+await check("usage は誰も読めない（Admin エクスポートのみ）", async () => {
+  await assertFails(getDoc(usageRef(asElder, ELDER)));
+  await assertFails(getDoc(usageRef(asFamily, FAMILY)));
+});
+await check("outsider は usage を書けない", async () => {
+  await assertFails(setDoc(usageRef(asOutsider, OUTSIDER), usage(OUTSIDER), { merge: true }));
 });
 
 await env.cleanup();

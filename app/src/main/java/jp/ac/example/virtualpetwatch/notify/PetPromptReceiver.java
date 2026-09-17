@@ -8,6 +8,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -15,6 +17,7 @@ import androidx.core.content.ContextCompat;
 
 import jp.ac.example.virtualpetwatch.R;
 import jp.ac.example.virtualpetwatch.VirtualPetApp;
+import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
 import jp.ac.example.virtualpetwatch.ui.common.MainActivity;
 
@@ -29,6 +32,8 @@ public class PetPromptReceiver extends BroadcastReceiver {
     public static final String ACTION_PROMPT = "jp.ac.example.virtualpetwatch.PET_PROMPT";
     public static final String EXTRA_TYPE = "type";
     private static final int REQUEST_BASE_OPEN = 4000;
+    /** goAsync の猶予は約 10 秒。評価ログの書込がローカル永続化に届くまで受信処理を延ばす上限 */
+    private static final long ASYNC_LIMIT_MS = 8_000L;
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -41,8 +46,31 @@ public class PetPromptReceiver extends BroadcastReceiver {
 
         if (store.shouldPromptToday(type)) {
             show(context, type);
+            logShown(context);
         }
         scheduler.scheduleNext(type);
+    }
+
+    /**
+     * 評価ログ（表示回数）。本人の uid がグループ ID（D3）。
+     * アラーム起動ではプロセスが直後に回収されるので、PetPromptActionReceiver と同じく
+     * goAsync で完了（または上限時間）まで延命する。書けなくても通知は出している。
+     */
+    private void logShown(Context context) {
+        UsageLogRepository usage = UsageLogRepository.create(context);
+        if (usage == null) {
+            return;
+        }
+        final PendingResult pending = goAsync();
+        final boolean[] finished = {false};
+        Runnable finish = () -> {
+            if (!finished[0]) {
+                finished[0] = true;
+                pending.finish();
+            }
+        };
+        usage.promptShown(usage.getUid()).addOnCompleteListener(task -> finish.run());
+        new Handler(Looper.getMainLooper()).postDelayed(finish, ASYNC_LIMIT_MS);
     }
 
     private void show(Context context, CareType type) {
