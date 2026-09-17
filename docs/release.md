@@ -15,7 +15,7 @@ adb shell am broadcast -n jp.ac.example.virtualpetwatch/.notify.DebugCrashReceiv
 ```
 
   落ちたあとにアプリをもう一度起動すると、数分以内に Console に「Crashlytics 到達確認用のテストクラッシュ」が出る。
-- 個人情報は送らない。Crashlytics のカスタムキーやログにメールアドレス・uid を入れないこと（security.md §5）。
+- 個人情報は送らない。Crashlytics のカスタムキーやログにメールアドレス・uid・招待コード・記録内容を入れないこと（security.md §5「データの最小化」に明記）。
 
 ## 2. App Distribution（テスター配布）
 
