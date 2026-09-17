@@ -2,7 +2,9 @@ package jp.ac.example.virtualpetwatch.ui.common;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import jp.ac.example.virtualpetwatch.R;
@@ -30,9 +32,9 @@ public class ConsentActivity extends AppCompatActivity {
         boolean readOnly = getIntent().getBooleanExtra(EXTRA_READ_ONLY, false);
 
         if (readOnly) {
-            findViewById(R.id.accept_button).setVisibility(android.view.View.GONE);
-            findViewById(R.id.decline_button).setVisibility(android.view.View.GONE);
-            findViewById(R.id.close_button).setVisibility(android.view.View.VISIBLE);
+            findViewById(R.id.accept_button).setVisibility(View.GONE);
+            findViewById(R.id.decline_button).setVisibility(View.GONE);
+            findViewById(R.id.close_button).setVisibility(View.VISIBLE);
             findViewById(R.id.close_button).setOnClickListener(view -> finish());
             return;
         }
@@ -44,6 +46,12 @@ public class ConsentActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
-        findViewById(R.id.decline_button).setOnClickListener(view -> finishAffinity());
+        // 押すと即終了する操作なので、誤タップに備えて一度だけ確認する（requirements.md §4）
+        findViewById(R.id.decline_button).setOnClickListener(view -> new AlertDialog.Builder(this)
+                .setTitle(R.string.consent_decline_confirm_title)
+                .setMessage(R.string.consent_decline_confirm_message)
+                .setPositiveButton(R.string.consent_decline_confirm_ok, (d, w) -> finishAffinity())
+                .setNegativeButton(R.string.consent_decline_confirm_cancel, null)
+                .show());
     }
 }
