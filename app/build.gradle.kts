@@ -1,6 +1,20 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
 }
+
+// リリース署名（Q-06）。鍵と設定はリポジトリ外: プロジェクト直下の keystore.properties（.gitignore 済み）
+//   storeFile=C:/keys/vpw-release.jks
+//   storePassword=...
+//   keyAlias=vpw
+//   keyPassword=...
+// 無いときは release も debug 鍵で署名する（CI や他の開発者のビルドを止めない）。
+val keystoreProperties = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val hasReleaseKey = keystoreProperties.getProperty("storeFile") != null
 
 // google-services.json is project-specific and is supplied locally after Firebase setup.
 // Keeping this conditional lets the prototype build before Firebase is configured.
@@ -22,8 +36,20 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
