@@ -17,6 +17,7 @@ import {
   collection,
   doc,
   getDoc,
+  deleteDoc,
   getDocs,
   increment,
   runTransaction,
@@ -338,6 +339,89 @@ await check("usage は誰も読めない（Admin エクスポートのみ）", a
 });
 await check("outsider は usage を書けない", async () => {
   await assertFails(setDoc(usageRef(asOutsider, OUTSIDER), usage(OUTSIDER), { merge: true }));
+});
+
+console.log("\n[7] 網羅（security.md §9 / architecture-v2.md §6 の権限表）: グループ外・家族の書込・未ログイン");
+const summaryRef = (db) => doc(db, "groups", ELDER, "dailySummaries", TODAY);
+const notificationRef = (db) => doc(db, "groups", ELDER, "notifications", `${TODAY}_wake_routine_unconfirmed`);
+
+// ── グループ外（outsider） ──
+await check("outsider は careEvents を読めず、書けない", async () => {
+  await assertFails(getDoc(eventRef(asOutsider, "meal")));
+  await assertFails(setDoc(eventRef(asOutsider, "walk"), careEvent("walk", OUTSIDER)));
+});
+await check("outsider は dailySummaries / notifications / members を読めない", async () => {
+  await assertFails(getDoc(summaryRef(asOutsider)));
+  await assertFails(getDoc(notificationRef(asOutsider)));
+  await assertFails(getDocs(collection(asOutsider, "groups", ELDER, "members")));
+});
+await check("outsider は生活リズムを書けず、グループ本体も更新できない", async () => {
+  await assertFails(setDoc(routineRef(asOutsider, "meal"), routine("meal", OUTSIDER)));
+  await assertFails(updateDoc(groupRef(asOutsider), { name: "乗っ取り" }));
+});
+await check("outsider は自分を他人のグループの members に追加できない", async () => {
+  await assertFails(setDoc(memberRef(asOutsider, OUTSIDER), {
+    role: "family", isAdmin: false, displayName: "x", joinedAt: serverTimestamp(), inviteCode: CODE,
+  }));
+});
+
+// ── 家族（family）の書込制限 ──
+await check("家族は careEvents を更新・削除できない", async () => {
+  await assertFails(updateDoc(eventRef(asFamily, "meal"), { label: "改ざん" }));
+  await assertFails(deleteDoc(eventRef(asFamily, "meal")));
+});
+await check("家族はグループ本体（name / timezone）を更新できない（管理者のみ）", async () => {
+  await assertFails(updateDoc(groupRef(asFamily), { name: "家族が変更" }));
+});
+await check("家族は自分の role を elder に変えられず、他人を members に追加できない", async () => {
+  await assertFails(updateDoc(memberRef(asFamily, FAMILY), { role: "elder" }));
+  await assertFails(setDoc(memberRef(asFamily, OUTSIDER), {
+    role: "family", isAdmin: false, displayName: "友人", joinedAt: serverTimestamp(),
+  }));
+});
+await check("家族は招待コードを発行・削除できない（管理者のみ）", async () => {
+  await assertFails(setDoc(doc(asFamily, "invites", "FAMILY01"), {
+    groupId: ELDER, createdBy: FAMILY, role: "family", status: "active",
+    expiresAt: Timestamp.fromMillis(Date.now() + 86400000), createdAt: serverTimestamp(),
+  }));
+  await assertFails(deleteDoc(inviteRef(asFamily)));
+});
+await check("家族は notifications を読めるが、書けない（Functions のみ）", async () => {
+  await assertSucceeds(getDoc(notificationRef(asFamily)));
+  await assertFails(setDoc(notificationRef(asFamily), { state: "sent", message: "偽の通知" }));
+});
+await check("家族は本人の users プロフィールを読めない", async () => {
+  await assertFails(getDoc(profileRef(asFamily, ELDER)));
+});
+
+// ── 本人（elder）でも越えられない線 ──
+await check("本人でも careEvents を削除できない（記録は消さない。TTL で期限切れ）", async () => {
+  await assertFails(deleteDoc(eventRef(asElder, "meal")));
+});
+await check("本人は dailySummaries / notifications を書けない（Functions のみ）", async () => {
+  await assertFails(setDoc(summaryRef(asElder), { completedCount: 4 }));
+  await assertFails(setDoc(notificationRef(asElder), { state: "resolved" }));
+});
+await check("本人は自分の users の role / groupId を変えられない（displayName は変えられる）", async () => {
+  await assertFails(updateDoc(profileRef(asElder, ELDER), { role: "family" }));
+  await assertFails(updateDoc(profileRef(asElder, ELDER), { groupId: "other-group" }));
+  await assertSucceeds(updateDoc(profileRef(asElder, ELDER), { displayName: "新しい名前", updatedAt: serverTimestamp() }));
+});
+await check("本人（管理者）は招待コードを削除できる", async () => {
+  await assertSucceeds(deleteDoc(inviteRef(asElder)));
+});
+
+// ── 未ログイン ──
+await check("未ログインは groups / dailySummaries / routines / notifications / devices を読めない", async () => {
+  await assertFails(getDoc(groupRef(asAnon)));
+  await assertFails(getDoc(summaryRef(asAnon)));
+  await assertFails(getDoc(routineRef(asAnon, "wake")));
+  await assertFails(getDoc(notificationRef(asAnon)));
+  await assertFails(getDoc(doc(asAnon, "devices", `${ELDER}_inst-1`)));
+});
+await check("未ログインは careEvents / usage を書けない", async () => {
+  await assertFails(setDoc(eventRef(asAnon, "walk"), careEvent("walk")));
+  await assertFails(setDoc(usageRef(asAnon, ELDER), usage(ELDER), { merge: true }));
 });
 
 await env.cleanup();
