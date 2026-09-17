@@ -27,6 +27,7 @@ import jp.ac.example.virtualpetwatch.data.SummaryRepository;
 import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
 import jp.ac.example.virtualpetwatch.ui.common.AppRouter;
+import jp.ac.example.virtualpetwatch.ui.common.ConsentActivity;
 
 /**
  * 家族モードのホーム。当日の dailySummaries を購読し、事実ベースのタイムラインを表示する。
@@ -83,6 +84,9 @@ public class FamilyHomeActivity extends AppCompatActivity {
                 startActivity(new Intent(this, RoutineSettingsActivity.class)));
         findViewById(R.id.notifications_button).setOnClickListener(view ->
                 startActivity(new Intent(this, NotificationsActivity.class)));
+        findViewById(R.id.disclaimer_text).setOnClickListener(view ->
+                startActivity(new Intent(this, ConsentActivity.class)
+                        .putExtra(ConsentActivity.EXTRA_READ_ONLY, true)));
         findViewById(R.id.logout_button).setOnClickListener(view -> {
             if (auth != null) {
                 auth.signOut();

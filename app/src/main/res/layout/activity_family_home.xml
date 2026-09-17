@@ -103,10 +103,12 @@
     </ScrollView>
 
     <TextView
+        android:id="@+id/disclaimer_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
         android:paddingTop="@dimen/space_small"
-        android:text="@string/family_disclaimer"
+        android:text="@string/family_disclaimer_link"
         android:textColor="@color/muted"
         android:textSize="12sp" />
 </LinearLayout>

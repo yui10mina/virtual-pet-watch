@@ -19,6 +19,9 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".ui.common.ConsentActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.common.LoginActivity"
             android:exported="false" />
         <activity

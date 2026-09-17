@@ -26,6 +26,11 @@
             android:textSize="@dimen/text_header_title" />
 
         <Button
+            android:id="@+id/about_button"
+            style="@style/HeaderTextButton"
+            android:text="@string/action_about" />
+
+        <Button
             android:id="@+id/family_group_button"
             style="@style/HeaderTextButton"
             android:text="@string/action_invite_family" />

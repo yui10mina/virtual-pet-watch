@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ground"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/screen_padding_horizontal"
+    android:paddingVertical="@dimen/screen_padding_vertical">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/consent_title"
+        android:textColor="@color/ink"
+        android:textSize="@dimen/text_title" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_small"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/ConsentHeading"
+                android:text="@string/consent_h_what" />
+
+            <TextView
+                style="@style/ConsentBody"
+                android:text="@string/consent_b_what" />
+
+            <TextView
+                style="@style/ConsentHeading"
+                android:text="@string/consent_h_not" />
+
+            <TextView
+                style="@style/ConsentBody"
+                android:background="@color/chip_warn_bg"
+                android:padding="@dimen/space_small"
+                android:text="@string/consent_b_not" />
+
+            <TextView
+                style="@style/ConsentHeading"
+                android:text="@string/consent_h_data" />
+
+            <TextView
+                style="@style/ConsentBody"
+                android:text="@string/consent_b_data" />
+
+            <TextView
+                style="@style/ConsentHeading"
+                android:text="@string/consent_h_who" />
+
+            <TextView
+                style="@style/ConsentBody"
+                android:text="@string/consent_b_who" />
+
+            <TextView
+                style="@style/ConsentHeading"
+                android:text="@string/consent_h_retention" />
+
+            <TextView
+                style="@style/ConsentBody"
+                android:text="@string/consent_b_retention" />
+
+            <TextView
+                style="@style/ConsentHeading"
+                android:text="@string/consent_h_withdraw" />
+
+            <TextView
+                style="@style/ConsentBody"
+                android:text="@string/consent_b_withdraw" />
+        </LinearLayout>
+    </ScrollView>
+
+    <Button
+        android:id="@+id/accept_button"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/role_button_height"
+        android:layout_marginTop="@dimen/space_medium"
+        android:text="@string/consent_accept"
+        android:textSize="@dimen/text_role_button" />
+
+    <Button
+        android:id="@+id/decline_button"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:minHeight="48dp"
+        android:text="@string/consent_decline"
+        android:textSize="@dimen/text_body" />
+
+    <Button
+        android:id="@+id/close_button"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/role_button_height"
+        android:layout_marginTop="@dimen/space_medium"
+        android:text="@string/action_back"
+        android:textSize="@dimen/text_role_button"
+        android:visibility="gone" />
+</LinearLayout>

@@ -2,6 +2,28 @@
 <resources>
     <string name="app_name">仮想ペット見守り</string>
 
+    <!-- 説明・同意（初回起動。見守り・緊急通報の代替ではないことを最初に伝える） -->
+    <string name="consent_title">はじめにお読みください</string>
+    <string name="consent_h_what">このアプリでできること</string>
+    <string name="consent_b_what">画面のペットのお世話（起床・ごはん・おさんぽ・おやすみ）をボタンで記録します。招待した家族は「今日の記録」を見ることができます。</string>
+    <string name="consent_h_not">できないこと（大切です）</string>
+    <string name="consent_b_not">このアプリは、見守りサービス・緊急通報・健康状態の判定の代わりにはなりません。体調が悪いときや急ぎの連絡は、電話などをお使いください。</string>
+    <string name="consent_h_data">記録されるもの・されないもの</string>
+    <string name="consent_b_data">記録されるもの: ボタンを押した時刻と種類、アプリを開いた回数、ペットのお願い通知を表示した回数と押した回数、端末がアプリと通信できた時刻、アプリが異常終了したときの機種・OS・エラー内容（不具合の把握のため）。\n記録されないもの: 位置情報、歩数や脈拍などの身体のデータ、写真、通話や文章の内容。</string>
+    <string name="consent_h_who">見ることができる人</string>
+    <string name="consent_b_who">招待コードで参加した家族と、このアプリを研究している班の担当者だけです。研究の集計では、お名前を含まない形で扱います。</string>
+    <string name="consent_h_retention">保存期間と削除</string>
+    <string name="consent_b_retention">記録は 90 日で自動的に消えます。それより前に消したいときは、家族または研究班の担当者に伝えてください。すべての記録を削除します。</string>
+    <string name="consent_h_withdraw">参加はいつでもやめられます</string>
+    <string name="consent_b_withdraw">やめても不利益はありません。アプリを削除するか、担当者に伝えてください。同意すると、この画面は次から表示されません（内容はいつでも「説明」から読み直せます）。</string>
+    <string name="consent_accept">同意して始める</string>
+    <string name="consent_decline">同意しない（アプリを閉じる）</string>
+    <string name="consent_decline_confirm_title">アプリを閉じますか？</string>
+    <string name="consent_decline_confirm_message">同意しない場合、このアプリは使えません。あとで気が変わったら、もう一度開くとこの画面が出ます。</string>
+    <string name="consent_decline_confirm_ok">閉じる</string>
+    <string name="consent_decline_confirm_cancel">やめる</string>
+    <string name="action_about">説明</string>
+
     <!-- ログイン -->
     <string name="login_description">はじめにログインしてください</string>
     <string name="loading">読み込み中…</string>
@@ -139,7 +161,7 @@
     <string name="family_phrase_meal">ごはんを食べたよ 🍚</string>
     <string name="family_phrase_walk">お散歩したよ 🐕</string>
     <string name="family_phrase_sleep">おやすみしたよ 🌙</string>
-    <string name="family_disclaimer">この画面は本人が記録した事実を表示します。健康状態や安否の判定、緊急通報の代わりにはなりません。</string>
+    <string name="family_disclaimer_link">この画面は本人が記録した事実を表示します。健康状態や安否の判定、緊急通報の代わりにはなりません。（タップで説明を読む）</string>
     <plurals name="family_unconfirmed">
         <item quantity="one">確認待ち %d件（予定時刻を過ぎています）</item>
         <item quantity="other">確認待ち %d件（予定時刻を過ぎています）</item>
