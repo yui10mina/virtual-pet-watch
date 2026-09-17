@@ -22,7 +22,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { initializeApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
+import { FieldPath, getFirestore } from "firebase-admin/firestore";
 
 const args = parseArgs(process.argv.slice(2));
 const projectId = args.project ?? process.env.GCLOUD_PROJECT;
@@ -42,14 +42,17 @@ const events = [];
 const daily = [];
 const summaries = [];
 const notifications = [];
-const skipped = new Set();
+/** 対応表に無く、グループごと出力しなかった groupId（events / summaries / notifications も出ない） */
+const skippedGroups = new Set();
+/** 対応表に無く、daily.csv の行だけ出力しなかった uid（家族など） */
+const skippedUsers = new Set();
 
 const groups = await db.collection("groups").get();
 for (const group of groups.docs) {
   const groupId = group.id;
   const pid = participantOf(groupId);
   if (!pid) {
-    skipped.add(groupId);
+    skippedGroups.add(groupId);
     continue;
   }
 
@@ -71,17 +74,22 @@ for (const group of groups.docs) {
     ]);
   }
 
+  // usage はドキュメント ID（"{localDate}_{uid}"）の範囲で絞る。localDate フィールドの有無に依存しない
   const us = await group.ref.collection("usage")
-    .where("localDate", ">=", from).where("localDate", "<=", to).get();
+    .where(FieldPath.documentId(), ">=", from)
+    .where(FieldPath.documentId(), "<=", to + "").get();
   for (const d of us.docs) {
     const x = d.data();
-    const who = participantOf(x.uid) ?? (x.uid === groupId ? pid : null);
+    // ドキュメント ID は "{localDate}_{uid}"（localDate は 10 文字固定）。フィールドが無くても復元できる
+    const uid = typeof x.uid === "string" ? x.uid : d.id.slice(11);
+    const localDate = typeof x.localDate === "string" ? x.localDate : d.id.slice(0, 10);
+    const who = participantOf(uid) ?? (uid === groupId ? pid : null);
     if (!who) {
-      skipped.add(x.uid);
+      skippedUsers.add(uid);
       continue;
     }
     daily.push([
-      who, x.localDate, roleOf.get(x.uid) ?? (x.uid === groupId ? "elder" : "unknown"),
+      who, localDate, roleOf.get(uid) ?? (uid === groupId ? "elder" : "unknown"),
       x.appOpens ?? 0, x.timelineViews ?? 0, x.promptsShown ?? 0, x.promptsTapped ?? 0,
     ]);
   }
@@ -115,8 +123,14 @@ writeCsv("summaries.csv", ["participantId", "date", "completedCount", "unconfirm
 writeCsv("notifications.csv", ["participantId", "date", "kind", "routineId", "state", "recipientCount", "createdAt", "sentAt"], notifications);
 
 console.log(`groups=${groups.size} events=${events.length} daily=${daily.length} summaries=${summaries.length} notifications=${notifications.length}`);
-if (skipped.size > 0) {
-  console.log(`対応表に無いため出力しなかった uid: ${skipped.size} 件（--allow-unmapped でハッシュ化して含められます）`);
+if (skippedGroups.size > 0) {
+  console.log(`対応表に無いためグループごと出力しなかった groupId: ${skippedGroups.size} 件（events / summaries / notifications も出ていません）`);
+}
+if (skippedUsers.size > 0) {
+  console.log(`対応表に無いため daily.csv から除外した uid: ${skippedUsers.size} 件`);
+}
+if (skippedGroups.size + skippedUsers.size > 0) {
+  console.log("--allow-unmapped を付けると uid のハッシュ（anon-xxxxxxxx）で含められます");
 }
 
 // ── helpers ──
@@ -140,7 +154,9 @@ function writeCsv(name, header, rows) {
     const s = String(v ?? "");
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  rows.sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]));
+  rows.sort((a, b) =>
+    String(a[0]).localeCompare(String(b[0]), undefined, { numeric: true })
+    || String(a[1]).localeCompare(String(b[1])));
   const text = [header, ...rows].map((r) => r.map(escape).join(",")).join("\n") + "\n";
   writeFileSync(join(outDir, name), text, "utf8");
 }
