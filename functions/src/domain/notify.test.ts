@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planNotifications, ROUTINE_MESSAGES, SYNC_MESSAGE } from "./notify";
+import { pickResolvable, planNotifications, ROUTINE_MESSAGES, SYNC_MESSAGE } from "./notify";
 
 const now = new Date("2026-09-16T03:00:00Z"); // 12:00 JST
 const base = {
@@ -65,5 +65,29 @@ describe("planNotifications", () => {
       },
     });
     expect(planned).toEqual([]);
+  });
+});
+
+describe("pickResolvable (F-08)", () => {
+  const base = [
+    { id: "d_wake_routine_unconfirmed", kind: "routine_unconfirmed" as const, routineId: "wake", state: "sent" as const },
+    { id: "d_meal_routine_unconfirmed", kind: "routine_unconfirmed" as const, routineId: "meal", state: "failed" as const },
+    { id: "d_device_sync_unconfirmed", kind: "sync_unconfirmed" as const, routineId: "device", state: "sent" as const },
+    { id: "d_walk_routine_unconfirmed", kind: "routine_unconfirmed" as const, routineId: "walk", state: "resolved" as const },
+    { id: "d_sleep_routine_unconfirmed", kind: "routine_unconfirmed" as const, routineId: "sleep", state: "pending" as const },
+  ];
+
+  it("記録が届いた予定の通知（sent / failed）だけ解消する", () => {
+    const ids = pickResolvable(base, { wake: "done", meal: "done", walk: "done", sleep: "done" }, "unknown");
+    expect(ids).toEqual(["d_wake_routine_unconfirmed", "d_meal_routine_unconfirmed"]);
+  });
+
+  it("端末と連絡が取れたら sync_unconfirmed を解消する", () => {
+    const ids = pickResolvable(base, { wake: "unconfirmed" }, "synced");
+    expect(ids).toEqual(["d_device_sync_unconfirmed"]);
+  });
+
+  it("何も変わらなければ解消しない", () => {
+    expect(pickResolvable(base, { wake: "unconfirmed", meal: "waiting" }, "unknown")).toEqual([]);
   });
 });

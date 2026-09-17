@@ -139,6 +139,7 @@
     <string name="notification_state_sent">送信済み</string>
     <string name="notification_state_pending">送信中</string>
     <string name="notification_state_failed">届きませんでした</string>
+    <string name="notification_state_resolved">その後、記録が届きました</string>
     <string name="action_save">保存</string>
 
     <!-- 生活リズム設定（家族） -->

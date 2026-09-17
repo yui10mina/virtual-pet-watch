@@ -117,6 +117,9 @@ public class NotificationsActivity extends AppCompatActivity {
     }
 
     private String stateLabel(String state) {
+        if ("resolved".equals(state)) {
+            return getString(R.string.notification_state_resolved);
+        }
         if ("failed".equals(state)) {
             return getString(R.string.notification_state_failed);
         }

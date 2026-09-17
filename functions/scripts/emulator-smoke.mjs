@@ -17,6 +17,11 @@ await db.collection("devices").doc(`${groupId}_inst`).set({
   uid: groupId, groupId, role: "elder", platform: "android", appVersion: "0.1.0",
   lastSeenAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
 });
+// F-08: 送信済みの「ごはん未確認」通知が、記録の到着で resolved になることを確認する
+await group.collection("notifications").doc(`${localDate}_meal_routine_unconfirmed`).set({
+  dedupeKey: `${localDate}_meal_routine_unconfirmed`, kind: "routine_unconfirmed", routineId: "meal", localDate,
+  message: "x", state: "sent", recipientCount: 1, createdAt: FieldValue.serverTimestamp(),
+});
 await group.collection("careEvents").doc(`meal_${localDate}`).set({
   routineId: "meal", type: "meal", actorUid: groupId, triggerSource: "spontaneous",
   occurredAt: Timestamp.fromDate(new Date("2026-09-03T23:10:00Z")),
@@ -35,7 +40,12 @@ for (let i = 0; i < 30; i++) {
       routineStatus: d.routineStatus, petState: d.petState, deviceSync: d.deviceSync,
       completedCount: d.completedCount, unconfirmedCount: d.unconfirmedCount,
     }));
-    const ok = d.items.length === 1 && d.items[0].type === "meal" && d.routineStatus.meal === "done" && d.deviceSync === "synced";
+    // 要約の直後に resolved が書かれるので少し待つ
+    await new Promise((r) => setTimeout(r, 1500));
+    const n = await group.collection("notifications").doc(`${localDate}_meal_routine_unconfirmed`).get();
+    console.log("notification state:", n.get("state"));
+    const ok = d.items.length === 1 && d.items[0].type === "meal" && d.routineStatus.meal === "done" && d.deviceSync === "synced"
+      && n.get("state") === "resolved";
     console.log(ok ? "SMOKE OK" : "SMOKE FAILED");
     process.exit(ok ? 0 : 1);
   }

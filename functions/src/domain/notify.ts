@@ -78,3 +78,36 @@ export function planNotifications(input: PlanInput): PlannedNotification[] {
 
   return planned;
 }
+
+/** notifications の state。resolved は「通知後に該当の記録が届いた／端末と連絡が取れた」 */
+export type NotificationState = "pending" | "sent" | "failed" | "resolved";
+
+export interface StoredNotification {
+  id: string;
+  kind: NotificationKind;
+  routineId: string;
+  state: NotificationState;
+}
+
+/**
+ * 解消してよい通知の ID を返す（F-08）。
+ * - routine_unconfirmed: その予定が done になった
+ * - sync_unconfirmed:    端末と連絡が取れた（deviceSync が synced）
+ * pending / resolved は対象外。再送はしない（dedupeKey は変わらない）。
+ */
+export function pickResolvable(
+  notifications: readonly StoredNotification[],
+  routineStatus: Partial<Record<string, string>>,
+  deviceSync: string,
+): string[] {
+  const ids: string[] = [];
+  for (const n of notifications) {
+    if (n.state !== "sent" && n.state !== "failed") continue;
+    if (n.kind === "routine_unconfirmed" && routineStatus[n.routineId] === "done") {
+      ids.push(n.id);
+    } else if (n.kind === "sync_unconfirmed" && deviceSync === "synced") {
+      ids.push(n.id);
+    }
+  }
+  return ids;
+}
