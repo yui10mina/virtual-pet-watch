@@ -179,7 +179,8 @@ groups/{groupId}/notifications/{dedupeKey}      # Functions のみ書込
   sentAt, resolvedAt?, recipientCount
   message                          # 実際に送った文言（柔らかい事実）
 
-groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（本人のみ書込）
+groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが自分の分だけ加算。読取はAdminのみ）
+  uid, localDate                   # ドキュメントIDと同じ値をフィールドにも持つ（範囲検索とルール検証のため）
   appOpens, timelineViews, promptsShown, promptsTapped, updatedAt
 ```
 
@@ -244,7 +245,8 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（本人のみ書
 
 - アプリ側：`usage/{localDate}_{uid}`に`FieldValue.increment`で加算するだけ（起動、タイムライン表示、おねがい表示・反応）。
 - `careEvents.triggerSource`で自発行動率・ペット反応後行動率、`notifications`で確認通知数・重複数（dedupeにより常に0が期待値）、`dailySummaries.routineStatus`で予定達成率（補助）。
-- `scripts/export-evaluation.ts`（Admin SDK、PMの端末でのみ実行）：`participantId`と`uid`の対応表はリポジトリ外のファイルで管理し、出力CSVは`participantId, date, eventType, occurredAt, createdAt, triggerSource, notificationCount, appOpens, timelineViews`。
+- `functions/scripts/export-evaluation.mjs`（Admin SDK、PMの端末でのみ実行）：`participantId`と`uid`の対応表（`participants.json`）はリポジトリ外で管理する。出力は4つのCSV：`events.csv`（participantId, date, eventType, occurredAt, createdAt, syncDelaySec, triggerSource）、`daily.csv`（participantId, date, role, appOpens, timelineViews, promptsShown, promptsTapped）、`summaries.csv`（participantId, date, completedCount, unconfirmedCount, wake, meal, walk, sleep, deviceSync）、`notifications.csv`（participantId, date, kind, routineId, state, recipientCount, createdAt, sentAt）。メールアドレス・表示名・通知本文・生のuidは出さない。
+- 指標の出し方（evaluation.md §3）：起動継続率＝`daily.csv`で`appOpens>0`の日数÷期間日数、行動記録数・自発行動率・ペット反応後の行動率＝`events.csv`の`triggerSource`集計、記録継続日数＝`events.csv`の日付の種類数、予定達成率＝`summaries.csv`の`done`÷（`done`＋`unconfirmed`）、催促反応率＝`daily.csv`の`promptsTapped`÷`promptsShown`、家族タイムライン閲覧数＝`timelineViews`合計、確認通知数＝`notifications.csv`の行数、重複通知数＝同じ`(participantId, date, routineId, kind)`の重複（dedupeにより0が期待値）。
 - 実験終了後：`export`→参加者への削除案内→`groups/{g}`配下をAdminスクリプトで削除。
 
 ## 11. ビルド・CI・配布
