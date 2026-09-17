@@ -235,9 +235,15 @@ service cloud.firestore {
         // 評価ログ（architecture-v2.md §10）。メンバーが自分の日次カウンタに加算するだけ。
         // 読み取りは Admin（エクスポート）だけで、アプリは読まない。
         allow read: if false;
-        allow create, update: if isGroupMember(groupId)
+        allow create: if isGroupMember(groupId)
           && usageId == request.resource.data.localDate + '_' + request.auth.uid
           && validUsage();
+        // 更新は加算のみ（既存の値より小さくできない）。改造クライアントによるリセットを防ぐ
+        allow update: if isGroupMember(groupId)
+          && usageId == request.resource.data.localDate + '_' + request.auth.uid
+          && validUsage()
+          && nonDecreasing('appOpens') && nonDecreasing('timelineViews')
+          && nonDecreasing('promptsShown') && nonDecreasing('promptsTapped');
         allow delete: if false;
       }
 
@@ -245,6 +251,12 @@ service cloud.firestore {
         allow read: if isGroupMember(groupId);
         allow write: if false;
       }
+    }
+
+    /** update 時: 既存にある counter は減らせない（無ければ制約なし） */
+    function nonDecreasing(field) {
+      return !(field in resource.data)
+        || (field in request.resource.data && request.resource.data[field] >= resource.data[field]);
     }
 
     function validUsage() {
@@ -282,7 +294,9 @@ service cloud.firestore {
         && request.resource.data.localDate is string
         // 保存期間（90 日）。TTL ポリシーが ttlAt を見て削除する（security.md §8）
         && request.resource.data.ttlAt is timestamp
-        && request.resource.data.ttlAt > request.resource.data.occurredAt;
+        && request.resource.data.ttlAt > request.resource.data.occurredAt
+        // 上限も縛る（アプリは +90 日。時計ずれの余裕で 91 日まで）。ルールが保存期間の最後の防衛線
+        && request.resource.data.ttlAt <= request.resource.data.occurredAt + duration.value(91, 'd');
     }
   }
 }

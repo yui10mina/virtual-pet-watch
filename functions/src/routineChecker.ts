@@ -18,7 +18,10 @@ import { localDateString, localMinutes } from "./domain/time";
 import { readElderLastSeen, readEventsOn, readFamilyTokens, readRoutines, timeZoneOf } from "./readers";
 import { recomputeDailySummary } from "./summaryWriter";
 
-/** notifications の保存日数（Firestore TTL ポリシー: ttlAt） */
+/**
+ * notifications の保存日数（Firestore TTL ポリシー: ttlAt）。
+ * app の FirestoreFields.RETENTION_DAYS、docs/security.md §8 と同時に変えること。
+ */
 const RETENTION_DAYS = 90;
 
 export interface CheckResult {

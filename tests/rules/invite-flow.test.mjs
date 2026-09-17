@@ -128,10 +128,12 @@ await check("クライアントが syncState / syncedAt を書こうとすると
   await assertFails(setDoc(eventRef(asElder, "wake"), { ...careEvent("wake"), syncState: "synced" }));
   await assertFails(setDoc(eventRef(asElder, "wake"), { ...careEvent("wake"), syncedAt: serverTimestamp() }));
 });
-await check("ttlAt が無い、または occurredAt より前の careEvent は拒否される", async () => {
+await check("ttlAt が無い、occurredAt より前、または 91 日より先の careEvent は拒否される", async () => {
   const { ttlAt, ...noTtl } = careEvent("walk");
   await assertFails(setDoc(eventRef(asElder, "walk"), noTtl));
   await assertFails(setDoc(eventRef(asElder, "walk"), { ...careEvent("walk"), ttlAt: Timestamp.fromMillis(0) }));
+  await assertFails(setDoc(eventRef(asElder, "walk"),
+    { ...careEvent("walk"), ttlAt: Timestamp.fromMillis(Date.now() + 100 * 24 * 60 * 60 * 1000) }));
 });
 await check("未ログインは careEvents を読めない", async () => {
   await assertFails(getDoc(eventRef(asAnon, "meal")));
@@ -323,6 +325,12 @@ await check("他人の usage ドキュメントには書けない", async () => 
 await check("usage の未知のフィールドや負の値は拒否される", async () => {
   await assertFails(setDoc(usageRef(asElder, ELDER), usage(ELDER, { note: "x" }), { merge: true }));
   await assertFails(setDoc(usageRef(asElder, ELDER), usage(ELDER, { appOpens: -1 }), { merge: true }));
+});
+await check("usage の counter は減らせない（加算のみ）", async () => {
+  // elder の appOpens は上で 2 回 increment 済み（=2）。1 に戻す・消すは拒否、同値以上は許可
+  await assertFails(setDoc(usageRef(asElder, ELDER), usage(ELDER, { appOpens: 1 }), { merge: true }));
+  await assertFails(setDoc(usageRef(asElder, ELDER), { uid: ELDER, localDate: TODAY, updatedAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(usageRef(asElder, ELDER), usage(ELDER, { appOpens: 5 }), { merge: true }));
 });
 await check("usage は誰も読めない（Admin エクスポートのみ）", async () => {
   await assertFails(getDoc(usageRef(asElder, ELDER)));

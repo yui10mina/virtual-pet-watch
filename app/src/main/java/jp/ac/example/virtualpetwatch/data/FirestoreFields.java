@@ -124,6 +124,10 @@ public final class FirestoreFields {
     public static final String SOURCE_ELDER_APP = "elder_app";
     public static final String INVITE_STATUS_ACTIVE = "active";
     public static final String INVITE_STATUS_CLAIMED = "claimed";
-    /** careEvents / notifications の保存日数（TTL） */
+    /**
+     * careEvents / notifications の保存日数（TTL）。
+     * functions/src/routineChecker.ts の RETENTION_DAYS、firestore.rules の上限（91 日）、
+     * docs/security.md §8 と同時に変えること。
+     */
     public static final int RETENTION_DAYS = 90;
 }
