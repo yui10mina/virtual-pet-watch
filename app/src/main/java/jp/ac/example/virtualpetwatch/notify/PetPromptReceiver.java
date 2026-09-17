@@ -62,6 +62,11 @@ public class PetPromptReceiver extends BroadcastReceiver {
             return;
         }
         final PendingResult pending = goAsync();
+        if (pending == null) {
+            // システム経由でない呼び出し（テストや直接呼び出し）では延命できない。書込だけ投げる
+            usage.promptShown(usage.getUid());
+            return;
+        }
         final boolean[] finished = {false};
         Runnable finish = () -> {
             if (!finished[0]) {

@@ -19,6 +19,7 @@ public class DebugPromptReceiver extends BroadcastReceiver {
         Intent forwarded = new Intent(context, PetPromptReceiver.class)
                 .setAction(PetPromptReceiver.ACTION_PROMPT)
                 .putExtra(PetPromptReceiver.EXTRA_TYPE, intent.getStringExtra(PetPromptReceiver.EXTRA_TYPE));
-        new PetPromptReceiver().onReceive(context, forwarded);
+        // システムに配送させる（goAsync が使える本番と同じ経路にする）
+        context.sendBroadcast(forwarded);
     }
 }
