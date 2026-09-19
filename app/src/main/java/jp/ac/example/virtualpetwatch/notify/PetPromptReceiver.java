@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -32,6 +33,7 @@ public class PetPromptReceiver extends BroadcastReceiver {
     public static final String ACTION_PROMPT = "jp.ac.example.virtualpetwatch.PET_PROMPT";
     public static final String EXTRA_TYPE = "type";
     private static final int REQUEST_BASE_OPEN = 4000;
+    private static final String TAG = "PetPrompt";
     /** goAsync の猶予は約 10 秒。評価ログの書込がローカル永続化に届くまで受信処理を延ばす上限 */
     private static final long ASYNC_LIMIT_MS = 8_000L;
 
@@ -62,6 +64,12 @@ public class PetPromptReceiver extends BroadcastReceiver {
             return;
         }
         final PendingResult pending = goAsync();
+        if (pending == null) {
+            // システム経由でない呼び出し（テストや直接呼び出し）では延命できない。書込だけ投げる
+            usage.promptShown(usage.getUid())
+                    .addOnFailureListener(e -> Log.w(TAG, "おねがい表示ログを保存できませんでした", e));
+            return;
+        }
         final boolean[] finished = {false};
         Runnable finish = () -> {
             if (!finished[0]) {
@@ -69,7 +77,12 @@ public class PetPromptReceiver extends BroadcastReceiver {
                 pending.finish();
             }
         };
-        usage.promptShown(usage.getUid()).addOnCompleteListener(task -> finish.run());
+        usage.promptShown(usage.getUid()).addOnCompleteListener(task -> {
+            if (!task.isSuccessful()) {
+                Log.w(TAG, "おねがい表示ログを保存できませんでした", task.getException());
+            }
+            finish.run();
+        });
         new Handler(Looper.getMainLooper()).postDelayed(finish, ASYNC_LIMIT_MS);
     }
 
