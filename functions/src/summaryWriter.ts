@@ -79,6 +79,8 @@ async function resolveNotifications(
   routineStatus: Partial<Record<string, string>>,
   deviceSync: string,
 ): Promise<number> {
+  // 等価条件のみ（== と in）なので複合インデックスは不要。要約更新のたびに 1 クエリ増える
+  // （通知が無い日は空結果 = 読取 1 件分）。15 分 × グループ数でも無料枠に対して十分小さい
   const snap = await groupRef.collection("notifications")
     .where("localDate", "==", localDate)
     .where("state", "in", ["sent", "failed"])

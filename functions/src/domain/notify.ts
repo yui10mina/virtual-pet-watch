@@ -94,6 +94,8 @@ export interface StoredNotification {
  * - routine_unconfirmed: その予定が done になった
  * - sync_unconfirmed:    端末と連絡が取れた（deviceSync が synced）
  * pending / resolved は対象外。再送はしない（dedupeKey は変わらない）。
+ * resolved から戻すことはしない。careEvents はルール上削除できず（TTL のみ）、記録が「無かったこと」に
+ * なるのは再タップで時刻が変わる場合だけなので、解消は一方向でよい。
  */
 export function pickResolvable(
   notifications: readonly StoredNotification[],
