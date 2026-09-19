@@ -15,6 +15,15 @@ val keystoreProperties = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 val hasReleaseKey = keystoreProperties.getProperty("storeFile") != null
+if (hasReleaseKey) {
+    // 4 項目そろっていないと assembleRelease が分かりにくい null エラーで落ちるので、先に確かめる
+    val missing = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+        .filter { keystoreProperties.getProperty(it).isNullOrBlank() }
+    require(missing.isEmpty()) { "keystore.properties に ${missing.joinToString()} がありません（docs/release.md §3）" }
+    require(rootProject.file(keystoreProperties.getProperty("storeFile")).exists()) {
+        "keystore.properties の storeFile が見つかりません: ${keystoreProperties.getProperty("storeFile")}"
+    }
+}
 
 // google-services.json is project-specific and is supplied locally after Firebase setup.
 // Keeping this conditional lets the prototype build before Firebase is configured.

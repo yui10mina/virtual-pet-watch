@@ -47,7 +47,7 @@ firebase appdistribution:distribute app/build/outputs/apk/debug/app-debug.apk --
 
 鍵はリポジトリ外に 1 名が保管し、パスワードはチームのパスワード管理へ（architecture-v2.md §11）。
 
-鍵の作成（1 回だけ。JDK の keytool。Android Studio 同梱なら `"C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"`）:
+鍵の作成（1 回だけ。JDK の `keytool`。PATH に無ければ Android Studio 同梱のものを使う: Windows は `"C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"`、macOS は `/Applications/Android\ Studio.app/Contents/jbr/Contents/Home/bin/keytool`、Linux は `<Android Studio>/jbr/bin/keytool`）:
 
 ```bash
 keytool -genkeypair -v -keystore C:/keys/vpw-release.jks -alias vpw -keyalg RSA -keysize 2048 -validity 10000
@@ -68,7 +68,9 @@ keyPassword=（鍵のパスワード）
 ./gradlew :app:assembleRelease
 ```
 
-`keystore.properties` が無い環境（CI など）では release も debug 鍵で署名される。**参加者に配るのは必ず release 鍵で署名したもの**にする（鍵が変わると上書きインストールできない）。RC は `versionName` を `0.9.0`、タグ `v0.9.0`。
+`keystore.properties` が無い環境（CI など）では release も debug 鍵で署名される。4 項目のどれかが欠けていると、ビルド開始時に欠けている項目名を出して止まる。**参加者に配るのは必ず release 鍵で署名したもの**にする（鍵が変わると上書きインストールできない）。
+
+RC を作るときは `app/build.gradle.kts` で **`versionCode` を上げ**（配布のたびに +1）、`versionName` を `0.9.0` にし、タグ `v0.9.0` を打つ。
 
 ## 4. 配布の記録
 
