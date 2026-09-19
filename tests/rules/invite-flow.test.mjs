@@ -283,7 +283,7 @@ await check("outsider は生活リズムを読めない", async () => {
   await assertFails(getDoc(routineRef(asOutsider, "wake")));
 });
 
-console.log("\n[6] devices（ハートビート）");
+console.log("\n[6a] devices（ハートビート）");
 const deviceRef = (db, uid, install) => doc(db, "devices", `${uid}_${install}`);
 const device = (uid, role) => ({
   uid, groupId: ELDER, role, platform: "android", appVersion: "0.1.0",
@@ -307,7 +307,7 @@ await check("許可されていないフィールドは拒否される", async (
   await assertFails(setDoc(deviceRef(asElder, ELDER, "inst-3"), { ...device(ELDER, "elder"), password: "x" }));
 });
 
-console.log("\n[6] usage（評価ログ。メンバーが自分の日次カウンタに加算するだけ）");
+console.log("\n[6b] usage（評価ログ。メンバーが自分の日次カウンタに加算するだけ）");
 const usageRef = (db, uid, date = TODAY) => doc(db, "groups", ELDER, "usage", `${date}_${uid}`);
 const usage = (uid, extra = {}) => ({
   uid, localDate: TODAY, appOpens: increment(1), updatedAt: serverTimestamp(), ...extra,
@@ -373,7 +373,7 @@ await check("家族は careEvents を更新・削除できない", async () => {
 await check("家族はグループ本体（name / timezone）を更新できない（管理者のみ）", async () => {
   await assertFails(updateDoc(groupRef(asFamily), { name: "家族が変更" }));
 });
-await check("家族は自分の role を elder に変えられず、他人を members に追加できない", async () => {
+await check("家族は自分の members ドキュメントを更新できず（role 変更も不可）、他人を members に追加できない", async () => {
   await assertFails(updateDoc(memberRef(asFamily, FAMILY), { role: "elder" }));
   await assertFails(setDoc(memberRef(asFamily, OUTSIDER), {
     role: "family", isAdmin: false, displayName: "友人", joinedAt: serverTimestamp(),
@@ -394,7 +394,16 @@ await check("家族は本人の users プロフィールを読めない", async 
   await assertFails(getDoc(profileRef(asFamily, ELDER)));
 });
 
+await check("outsider は usage / 他人の devices を読めない", async () => {
+  await assertFails(getDoc(usageRef(asOutsider, ELDER)));
+  await assertFails(getDoc(doc(asOutsider, "devices", `${ELDER}_inst-1`)));
+});
+
 // ── 本人（elder）でも越えられない線 ──
+await check("本人は dailySummaries / notifications を読める（家族と同じ）", async () => {
+  await assertSucceeds(getDoc(summaryRef(asElder)));
+  await assertSucceeds(getDoc(notificationRef(asElder)));
+});
 await check("本人でも careEvents を削除できない（記録は消さない。TTL で期限切れ）", async () => {
   await assertFails(deleteDoc(eventRef(asElder, "meal")));
 });

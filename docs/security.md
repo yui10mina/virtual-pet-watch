@@ -122,8 +122,8 @@ AndroidのFirebase設定ファイルをリポジトリに含める場合も、�
 
 | 項目 | 確認方法 | 状態（2026-09-18） |
 | --- | --- | --- |
-| Firestoreルールをエミュレータで確認したか | `tests/rules/invite-flow.test.mjs`（63件）。CI で毎 PR 実行 | ○ |
-| グループ外ユーザーが他人のデータを読めないか | 同テスト §[5]〜[7]: outsider は groups / members / careEvents / dailySummaries / notifications / routines / usage / devices / users を読めない | ○ |
+| Firestoreルールをエミュレータで確認したか | `tests/rules/invite-flow.test.mjs`（65件）。CI で毎 PR 実行 | ○ |
+| グループ外ユーザーが他人のデータを読めないか | 同テスト §[5]〜[7]: outsider は groups / members / careEvents / dailySummaries / notifications / routines / usage / devices / users を読めない（usage と devices は §[7] で outsider 視点も検証） | ○ |
 | 家族が高齢者のイベントを勝手に変更できないか | 同テスト §[5][7]: 家族は careEvents の作成・更新・削除、dailySummaries / notifications の書込、グループ本体の更新、role の変更、招待の発行・削除ができない | ○ |
 | 未ログインで何も読めない・書けないか | 同テスト §[7] | ○ |
 | 本人でも記録を消せない（TTL のみ）・要約や通知を書けないか | 同テスト §[7] | ○ |
