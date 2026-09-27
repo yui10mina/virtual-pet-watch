@@ -34,3 +34,7 @@ firebase-debug.log
 # Cloud Functions
 functions/node_modules/
 functions/lib/
+
+# Experiment data (participant mapping and exported CSV must stay outside the repo)
+participants*.json
+export/
