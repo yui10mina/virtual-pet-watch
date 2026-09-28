@@ -17,6 +17,7 @@
 - [配布と障害把握](release.md)：Crashlytics、App Distribution、リリース署名
 - [受け入れ条件チェックリスト](acceptance-checklist.md)：requirements.md §6 の確認手順と結果
 - [電池・通知・オフライン試験](test-battery-notification.md)：放置試験、通知到達、オフライン復帰
+- [ドッグフーディング](dogfooding.md)：実験前 3 日間の班内試用、観点、不具合の重大度
 - [実験キット](experiment-kit/README.md)：参加者向け説明書、同意書のひな形、セットアップ手順、サポート窓口、運用手順
 
 ## 推奨する読み方
