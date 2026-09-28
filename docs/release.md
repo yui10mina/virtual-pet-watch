@@ -101,10 +101,10 @@ RC を作るときは `app/build.gradle.kts` で **`versionCode` を上げ**（�
 "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -printcert -jarfile app/build/outputs/apk/release/app-release.apk
 ```
 
-4. main の該当コミットにタグを打つ
+4. main の該当コミットに、`versionName` と同じ名前のタグを打つ（`0.9.0` なら `v0.9.0`、修正版の `0.9.1` なら `v0.9.1`）
 
 ```bash
-git tag -a v0.9.0 -m "実験用 RC"
+git tag -a v0.9.0 -m "実験用 RC 0.9.0"
 ```
 
 ```bash
@@ -112,5 +112,7 @@ git push origin v0.9.0
 ```
 
 5. App Distribution に release APK を配布し、§4 の表に 1 行足す
+
+前提: 実験キット（`docs/experiment-kit/`）とドッグフーディング計画（`docs/dogfooding.md`）が main に入っていること。
 6. 参加者の端末に入れた版を、セットアップ記録表に書く
 

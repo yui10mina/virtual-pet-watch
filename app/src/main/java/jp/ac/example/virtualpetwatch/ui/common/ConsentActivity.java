@@ -66,7 +66,7 @@ public class ConsentActivity extends AppCompatActivity {
         try {
             PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
             version.setText(getString(R.string.app_version_format,
-                    info.versionName, (int) PackageInfoCompat.getLongVersionCode(info)));
+                    info.versionName, PackageInfoCompat.getLongVersionCode(info)));
         } catch (PackageManager.NameNotFoundException e) {
             version.setVisibility(View.GONE);
         }
