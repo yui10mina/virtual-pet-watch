@@ -56,11 +56,7 @@
     <string name="status_not_logged_in">ログインしていません</string>
     <string name="status_logged_in">ログイン中: %1$s</string>
     <string name="action_invite_family">家族を招待</string>
-    <!-- ペットの表情と一言。状態は当日の記録と時刻から決める（健康の推測ではない） -->
-    <string name="pet_face_normal">🐶</string>
-    <string name="pet_face_happy">🐶💕</string>
-    <string name="pet_face_hungry">🐶🍚</string>
-    <string name="pet_face_sleeping">😴</string>
+    <!-- ペットの一言。表情は drawable/pet_*.xml。状態は当日の記録と時刻から決める（健康の推測ではない） -->
     <string name="pet_waiting">元気に待ってるよ</string>
     <string name="pet_hungry">おなかがすいたよ。ごはん、まだかな？</string>
     <string name="pet_sleeping">すやすや…おやすみなさい</string>

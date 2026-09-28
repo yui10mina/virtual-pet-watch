@@ -22,7 +22,7 @@
     <dimen name="text_header_title">20sp</dimen>
     <dimen name="text_role_button">20sp</dimen>
     <dimen name="text_login_title">28sp</dimen>
-    <dimen name="text_pet_face">64sp</dimen>
+    <dimen name="pet_face_size">120dp</dimen>
     <dimen name="text_pet">24sp</dimen>
     <dimen name="text_status">20sp</dimen>
     <dimen name="text_timeline">18sp</dimen>

@@ -57,13 +57,12 @@
         android:gravity="center"
         android:orientation="vertical">
 
-        <TextView
+        <ImageView
             android:id="@+id/pet_face"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="@dimen/pet_face_size"
+            android:layout_height="@dimen/pet_face_size"
             android:importantForAccessibility="no"
-            android:text="@string/pet_face_normal"
-            android:textSize="@dimen/text_pet_face" />
+            android:src="@drawable/pet_normal" />
 
         <TextView
             android:id="@+id/pet_text"

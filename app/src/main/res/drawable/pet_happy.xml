@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- うれしい（記録の直後 3 秒）。コードで描いた自前の絵（ライセンスの心配なし）。D6 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="200" android:viewportHeight="200">
+    <group android:rotation="35" android:pivotX="58" android:pivotY="65">
+    <path android:fillColor="#8C5A3C" android:pathData="M38,65A20,30 0 1,0 78,65A20,30 0 1,0 38,65Z"/>
+    </group>
+    <group android:rotation="-35" android:pivotX="142" android:pivotY="65">
+    <path android:fillColor="#8C5A3C" android:pathData="M122,65A20,30 0 1,0 162,65A20,30 0 1,0 122,65Z"/>
+    </group>
+    <path android:fillColor="#E8B77E" android:pathData="M42,105A58,52 0 1,0 158,105A58,52 0 1,0 42,105Z"/>
+    <path android:fillColor="#F7E1C2" android:pathData="M70,123A30,22 0 1,0 130,123A30,22 0 1,0 70,123Z"/>
+    <path android:fillColor="#3A2A22" android:pathData="M92,117A8,6 0 1,0 108,117A8,6 0 1,0 92,117Z"/>
+    <path android:fillColor="#F4A6A0" android:pathData="M57,119A9,9 0 1,0 75,119A9,9 0 1,0 57,119Z"/>
+    <path android:fillColor="#F4A6A0" android:pathData="M125,119A9,9 0 1,0 143,119A9,9 0 1,0 125,119Z"/>
+    <path android:strokeColor="#2B2B2B" android:strokeWidth="4" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M72,97Q80,87 88,97"/>
+    <path android:strokeColor="#2B2B2B" android:strokeWidth="4" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M112,97Q120,87 128,97"/>
+    <path android:fillColor="#D9534F" android:pathData="M84,127Q100,145 116,127Z"/>
+    <path android:fillColor="#F4A6A0" android:pathData="M92,135Q100,141 108,135Z"/>
+    <path android:fillColor="#F0B429" android:pathData="M38,32L42,39L38,46L34,39Z"/>
+    <path android:fillColor="#F0B429" android:pathData="M162,28L166,35L162,42L158,35Z"/>
+    <path android:fillColor="#F0B429" android:pathData="M174,58L178,65L174,72L170,65Z"/>
+</vector>

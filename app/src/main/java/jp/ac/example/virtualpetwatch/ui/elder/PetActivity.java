@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
@@ -66,7 +67,7 @@ public class PetActivity extends AppCompatActivity {
     private static final int REQUEST_NOTIFICATIONS = 1;
 
     private TextView statusText;
-    private TextView petFace;
+    private ImageView petFace;
     private TextView petText;
     private TextView timelineText;
     private View petPanel;
@@ -313,7 +314,7 @@ public class PetActivity extends AppCompatActivity {
     private void showThanks(String label) {
         handler.removeCallbacks(clearThanks);
         showingThanks = true;
-        petFace.setText(R.string.pet_face_happy);
+        petFace.setImageResource(R.drawable.pet_happy);
         petText.setText(getString(R.string.pet_thanks, label));
         handler.postDelayed(clearThanks, THANKS_DURATION_MS);
     }
@@ -332,16 +333,16 @@ public class PetActivity extends AppCompatActivity {
         PetState state = petStateCalculator.calculate(now, recordedToday);
         switch (state) {
             case HUNGRY:
-                petFace.setText(R.string.pet_face_hungry);
+                petFace.setImageResource(R.drawable.pet_hungry);
                 petText.setText(R.string.pet_hungry);
                 break;
             case SLEEPING:
-                petFace.setText(R.string.pet_face_sleeping);
+                petFace.setImageResource(R.drawable.pet_sleeping);
                 petText.setText(R.string.pet_sleeping);
                 break;
             case NORMAL:
             default:
-                petFace.setText(R.string.pet_face_normal);
+                petFace.setImageResource(R.drawable.pet_normal);
                 petText.setText(R.string.pet_waiting);
                 break;
         }
