@@ -16,6 +16,7 @@ body:
         - ドッグフーディング
         - 実験（参加者からの問い合わせ）
         - 開発中
+        - その他（レビュー・コードを読んで気づいた など）
     validations:
       required: true
   - type: dropdown
