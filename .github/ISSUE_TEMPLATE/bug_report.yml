@@ -1,0 +1,79 @@
+name: 不具合報告（ドッグフーディング・実験）
+description: アプリや通知の不具合を報告する。参加者の名前・連絡先・体調などの個人情報は書かないこと
+title: "[不具合] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        参加者に関する報告は **参加者番号（P01 など）だけ** で書いてください。名前・電話番号・体調・スクリーンショット内の個人情報は載せないでください。
+        重大度の決め方は `docs/dogfooding.md` §4 を参照。
+  - type: dropdown
+    id: source
+    attributes:
+      label: 見つけた場面
+      options:
+        - ドッグフーディング
+        - 実験（参加者からの問い合わせ）
+        - 開発中
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 重大度
+      options:
+        - 致命的（記録できない・消える・他人のデータが見える・通知が繰り返し届く・起動しない）
+        - 重大（通知が届かない・おねがいが出ない・誤解を招く表示）
+        - 軽微（文言・見た目）
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: どちらの画面か
+      options:
+        - 本人（ペット画面・おねがい通知）
+        - 家族（ホーム・お知らせ・生活リズム）
+        - ログイン・同意・役割選択
+        - サーバー（確認のお知らせの判定・送信）
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 端末とアプリの版
+      description: 機種・Android の版・アプリの版（本人画面の「説明」の一番下に表示）
+      placeholder: "Pixel 7 / Android 15 / 0.9.0 (2)"
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: 起きた日時（日本時間）
+      description: Crashlytics や Functions のログと照らし合わせるため、分まで
+      placeholder: "2026-10-20 08:14"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: やったこと
+      placeholder: |
+        1. 家族の生活リズムで「ごはん」を 8:00・待つ時間 30 分にした
+        2. 本人は記録しないまま 8:45 まで待った
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待したこと
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 実際に起きたこと
+      description: 画面の写真やログがあれば貼る（個人情報は消す）
+    validations:
+      required: true
