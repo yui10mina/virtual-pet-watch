@@ -89,10 +89,18 @@ async function planMember(uid) {
   if (memberSnap.exists && memberSnap.get("role") !== "family") {
     fail(`${uid} は家族ではありません（role=${memberSnap.get("role")}）。本人はペアごと削除します`);
   }
+  // 別のペアの人を誤って指定したときに消さないよう、このグループの人であることを確かめる
+  const userSnap = await db.collection("users").doc(uid).get();
+  const belongs = memberSnap.exists || (userSnap.exists && userSnap.get("groupId") === groupId);
+  if (!belongs) {
+    fail(`${uid} はグループ ${groupId} のメンバーではありません。uid を確認してください（何も消していません）`);
+  }
   const usage = (await groupRef.collection("usage").get()).docs.filter((d) => d.id.endsWith(`_${uid}`)).map((d) => d.ref);
-  const devices = (await db.collection("devices").where("uid", "==", uid).get()).docs.map((d) => d.ref);
-  const invites = (await db.collection("invites").where("claimedBy", "==", uid).get()).docs.map((d) => d.ref);
-  const users = await existingRefs([db.collection("users").doc(uid)]);
+  const devices = (await db.collection("devices").where("uid", "==", uid).get()).docs
+    .filter((d) => d.get("groupId") === undefined || d.get("groupId") === groupId).map((d) => d.ref);
+  const invites = (await db.collection("invites").where("claimedBy", "==", uid).get()).docs
+    .filter((d) => d.get("groupId") === groupId).map((d) => d.ref);
+  const users = userSnap.exists ? [userSnap.ref] : [];
   const members = memberSnap.exists ? [memberRef] : [];
 
   return {

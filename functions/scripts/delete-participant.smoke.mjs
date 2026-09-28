@@ -78,6 +78,13 @@ try { run("--group", "p01", "--member", "p01", "--execute"); } catch { refused =
 expect("拒否される", refused, true);
 expect("groups/p01 は残る", await exists("groups/p01"), true);
 
+console.log("[3b] 別のペアの家族を --member に指定すると拒否される");
+let refusedOther = false;
+try { run("--group", "p01", "--member", "p02-f1", "--execute"); } catch { refusedOther = true; }
+expect("拒否される", refusedOther, true);
+expect("users/p02-f1 は残る", await exists("users/p02-f1"), true);
+expect("devices/p02-f1_inst は残る", await exists("devices/p02-f1_inst"), true);
+
 console.log("[4] ペアごと（p01）削除");
 run("--group", "p01", "--execute", "--delete-auth");
 for (const path of ["groups/p01", `groups/p01/careEvents/meal_${DATE}`, "groups/p01/routines/wake",
