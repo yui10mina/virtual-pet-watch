@@ -48,10 +48,11 @@ uid は Firebase Console → Authentication のユーザー一覧で、ログイ
 
 ## 5. 開始前チェック
 
+- [ ] 削除スクリプト（`functions/scripts/delete-participant.mjs`）が main にあり、担当者がエミュレータの確認（`delete-participant.smoke.mjs`）を一度流している。**揃うまで実験を始めない**（同意書で約束した削除依頼に応えられないため）
 - [ ] 同意書が全ペアぶん揃っている（本人・家族それぞれ）
 - [ ] 全端末でセットアップ記録表の確認項目が○（[04-setup.md](04-setup.md) §4）
 - [ ] `participants.json` に全員の uid が入っている
-- [ ] 配った APK が release 鍵で署名された RC（`v0.9.0` 以降）である
+- [ ] 配った APK が release 鍵で署名された RC（`v0.9.0` 以降）である。説明画面の保存期間の文言が同意書 §5 と一致している
 - [ ] Firebase の予算アラートが有効（`docs/security.md` §9）
 - [ ] 問い合わせ当番の表が班内で共有されている（[05-support.md](05-support.md) §2）
 - [ ] テスト用アカウント（eldertest など）で通知が参加者に飛ばないことを確認（テスト用グループは参加者のグループと別なので通常は起きない）
