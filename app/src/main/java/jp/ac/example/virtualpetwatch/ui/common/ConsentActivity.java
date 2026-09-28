@@ -2,10 +2,14 @@ package jp.ac.example.virtualpetwatch.ui.common;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.pm.PackageInfoCompat;
 
 import jp.ac.example.virtualpetwatch.R;
 
@@ -28,6 +32,7 @@ public class ConsentActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_consent);
 
+        showVersion();
         ConsentStore store = new ConsentStore(this);
         boolean readOnly = getIntent().getBooleanExtra(EXTRA_READ_ONLY, false);
 
@@ -53,5 +58,17 @@ public class ConsentActivity extends AppCompatActivity {
                 .setPositiveButton(R.string.consent_decline_confirm_ok, (d, w) -> finishAffinity())
                 .setNegativeButton(R.string.consent_decline_confirm_cancel, null)
                 .show());
+    }
+
+    /** 一番下に版を出す。問い合わせや不具合報告で「どの版か」を聞けるようにする */
+    private void showVersion() {
+        TextView version = findViewById(R.id.version_text);
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            version.setText(getString(R.string.app_version_format,
+                    info.versionName, PackageInfoCompat.getLongVersionCode(info)));
+        } catch (PackageManager.NameNotFoundException e) {
+            version.setVisibility(View.GONE);
+        }
     }
 }

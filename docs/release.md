@@ -77,5 +77,42 @@ RC を作るときは `app/build.gradle.kts` で **`versionCode` を上げ**（�
 | 日付 | バージョン | 配布先 | 内容 |
 | --- | --- | --- | --- |
 | 2026-09-16 | 0.1.0 (1) debug | team | W5 確認用ビルド: 利用ログ・同意画面・Crashlytics |
+| （未） | 0.9.0 (2) release | team → participants | 実験用 RC。ドッグフーディング後にタグ `v0.9.0` |
 
 `versionCode` は配布のたびに `app/build.gradle.kts` で上げる（同じ versionCode は App Distribution 上で上書きされる）。
+
+## 5. フィーチャーフリーズと RC（Q-06）
+
+`0.9.0` からフィーチャーフリーズ。実験が終わるまで、main に入れてよいのは次だけ。
+
+- 不具合の修正（`docs/dogfooding.md` §4 の致命的・重大）
+- 文言の修正（誤解を招く表現、読みにくさ）
+- 実験の運用に必要なスクリプトと文書
+
+新しい機能・画面・データ項目は `1.0.0` 以降に回す。Firestore のルールとデータ構造も、参加者の端末に入った版と食い違わないよう、実験中は互換性を壊す変更をしない。
+
+### RC を作る手順
+
+1. ドッグフーディング（Q-04）で致命的 0 件を確認する
+2. `app/build.gradle.kts` の `versionCode` を上げ、`CHANGELOG.md` に項目を足す（修正のたびに `0.9.1`, `0.9.2` …）
+3. リリース鍵で `./gradlew :app:assembleRelease`（§3）。署名を確認する
+
+```bash
+"C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -printcert -jarfile app/build/outputs/apk/release/app-release.apk
+```
+
+4. main の該当コミットに、`versionName` と同じ名前のタグを打つ（`0.9.0` なら `v0.9.0`、修正版の `0.9.1` なら `v0.9.1`）
+
+```bash
+git tag -a v0.9.0 -m "実験用 RC 0.9.0"
+```
+
+```bash
+git push origin v0.9.0
+```
+
+5. App Distribution に release APK を配布し、§4 の表に 1 行足す
+
+前提: 実験キット（`docs/experiment-kit/`）とドッグフーディング計画（`docs/dogfooding.md`）が main に入っていること。
+6. 参加者の端末に入れた版を、セットアップ記録表に書く
+

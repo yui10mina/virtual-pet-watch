@@ -74,6 +74,15 @@
             <TextView
                 style="@style/ConsentBody"
                 android:text="@string/consent_b_withdraw" />
+
+            <!-- 問い合わせ・不具合報告で版を聞くため（Q-06） -->
+            <TextView
+                android:id="@+id/version_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/space_large"
+                android:textColor="@color/muted"
+                android:textSize="@dimen/text_caption" />
         </LinearLayout>
     </ScrollView>
 
