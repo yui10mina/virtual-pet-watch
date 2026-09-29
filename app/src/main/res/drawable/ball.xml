@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ボール。コードで描いた自前の絵（案A あたたかい部屋） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp" android:height="44dp"
+    android:viewportWidth="44" android:viewportHeight="44">
+    <path android:fillColor="#D9534F" android:pathData="M2,22A20,20 0 1,0 42,22A20,20 0 1,0 2,22Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M3,16 Q22,34 41,16 L41,28 Q22,46 3,28 Z"/>
+</vector>

@@ -3,36 +3,44 @@ package jp.ac.example.virtualpetwatch.ui.elder;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.firebase.Timestamp;
-import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.ListenerRegistration;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 import jp.ac.example.virtualpetwatch.R;
-import jp.ac.example.virtualpetwatch.data.AuthRepository;
 import jp.ac.example.virtualpetwatch.data.CareEventRepository;
 import jp.ac.example.virtualpetwatch.data.DeviceRepository;
 import jp.ac.example.virtualpetwatch.data.FirestoreFields;
@@ -42,38 +50,49 @@ import jp.ac.example.virtualpetwatch.domain.CareType;
 import jp.ac.example.virtualpetwatch.domain.PetState;
 import jp.ac.example.virtualpetwatch.domain.PetStateCalculator;
 import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
-import jp.ac.example.virtualpetwatch.domain.SyncStatus;
 import jp.ac.example.virtualpetwatch.domain.TimeOfDay;
 import jp.ac.example.virtualpetwatch.notify.PetPromptScheduler;
 import jp.ac.example.virtualpetwatch.notify.PromptStore;
-import jp.ac.example.virtualpetwatch.ui.common.AppRouter;
 import jp.ac.example.virtualpetwatch.ui.common.ConsentActivity;
 
 /**
- * 高齢者向けのペット画面。ペット・今日のお世話件数・4 つの行動ボタン・今日の記録。
+ * 本人のペット画面（案A「あたたかい部屋」）。
  *
  * <ul>
- *   <li>当日の記録は Firestore の購読で表示する。ボタンを押すとローカル書込が即座に
- *       反映され（送信待ち）、サーバーに届くと同期済みに変わる。オフラインを失敗と表示しない</li>
- *   <li>ペットの状態（空腹・通常・就寝）は当日の記録と時刻から決定的に決める。健康の推測ではない</li>
- *   <li>記録済みのボタンには ✓ を付け、色だけに頼らず状態を伝える</li>
+ *   <li>ペットを部屋のシーンに置き、吹き出し・器・ボール・毛布が当日の記録と時刻に反応する。
+ *       ペットの状態は {@link PetStateCalculator} が記録と時刻から決定的に決める（健康の推測ではない）</li>
+ *   <li>4 つのボタンはペットへの声かけ（おはよう／ごはん／おさんぽ／おやすみ）。1 タップで記録し、
+ *       記録済みは白地になって右上に時刻だけを添える</li>
+ *   <li>記録の一覧は「ポチの日記」。ペット目線の一文で、同期状態・件数・家族への言及は出さない
+ *       （監視されている感覚を戻さないため。同期はサーバーと家族画面が扱う）</li>
+ *   <li>「家族を招待」「ログアウト」は日常では使わないので「説明」画面の下に置く</li>
  * </ul>
  */
 public class PetActivity extends AppCompatActivity {
 
-    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("H:mm");
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("M月d日（E）", Locale.JAPANESE);
     private static final long THANKS_DURATION_MS = 3_000L;
     private static final long CLOCK_TICK_MS = 60_000L;
     private static final int REQUEST_NOTIFICATIONS = 1;
+    private static final CareType[] DIARY_ORDER = {CareType.WAKE, CareType.MEAL, CareType.WALK, CareType.SLEEP};
 
-    private TextView statusText;
-    private ImageView petFace;
-    private TextView petText;
-    private TextView timelineText;
+    private TextView dateText;
     private View petPanel;
-    private final Map<CareType, Button> careButtons = new EnumMap<>(CareType.class);
+    private View roomFloor;
+    private View roomRug;
+    private ImageView roomWindow;
+    private ImageView roomBowl;
+    private ImageView roomBall;
+    private ImageView petFace;
+    private ImageView petBlanket;
+    private TextView petText;
+    private TextView diaryTitle;
+    private TextView diaryEmpty;
+    private LinearLayout diaryRows;
+    private final Map<CareType, MaterialButton> careButtons = new EnumMap<>(CareType.class);
+    private final Map<CareType, TextView> careTimes = new EnumMap<>(CareType.class);
 
-    private AuthRepository authRepository;
     private CareEventRepository careEventRepository;
     private DeviceRepository deviceRepository;
     private RoutineRepository routineRepository;
@@ -95,47 +114,53 @@ public class PetActivity extends AppCompatActivity {
 
     /** 当日に記録済みの種別（購読結果、またはデモモードの端末内記録） */
     private final Set<CareType> recordedToday = EnumSet.noneOf(CareType.class);
-    /** デモモード（Firebase 未設定）用の端末内記録。 */
-    private final Map<CareType, String> demoTimes = new EnumMap<>(CareType.class);
-    private int currentCount = 0;
+    /** 当日の記録の時刻（表示用）。デモモードでは端末内の値 */
+    private final Map<CareType, String> recordedTimes = new EnumMap<>(CareType.class);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_pet);
 
-        authRepository = AuthRepository.create(this);
         careEventRepository = CareEventRepository.create(this);
         deviceRepository = DeviceRepository.create(this);
         routineRepository = RoutineRepository.create(this);
+        usageLogRepository = UsageLogRepository.create(this);
         promptStore = new PromptStore(this);
         promptScheduler = new PetPromptScheduler(this);
 
-        TextView accountStatus = findViewById(R.id.account_status);
-        statusText = findViewById(R.id.status_text);
-        petFace = findViewById(R.id.pet_face);
-        petText = findViewById(R.id.pet_text);
+        dateText = findViewById(R.id.date_text);
         petPanel = findViewById(R.id.pet_panel);
-        timelineText = findViewById(R.id.timeline_text);
+        roomFloor = findViewById(R.id.room_floor);
+        roomRug = findViewById(R.id.room_rug);
+        roomWindow = findViewById(R.id.room_window);
+        roomBowl = findViewById(R.id.room_bowl);
+        roomBall = findViewById(R.id.room_ball);
+        petFace = findViewById(R.id.pet_face);
+        petBlanket = findViewById(R.id.pet_blanket);
+        petText = findViewById(R.id.pet_text);
+        diaryTitle = findViewById(R.id.diary_title);
+        diaryEmpty = findViewById(R.id.diary_empty);
+        diaryRows = findViewById(R.id.diary_rows);
 
-        Button accountButton = findViewById(R.id.account_button);
-        accountButton.setText(authRepository == null ? R.string.action_setup_guide : R.string.action_logout);
-        accountButton.setOnClickListener(view -> handleAccountAction());
+        String petName = getString(R.string.pet_name);
+        diaryTitle.setText(getString(R.string.diary_title, petName));
+        ((TextView) findViewById(R.id.diary_caption)).setText(getString(R.string.diary_caption, petName));
+        diaryEmpty.setText(getString(R.string.diary_empty, petName));
+        dateText.setText(LocalDate.now().format(DATE_FORMAT));
 
-        Button inviteButton = findViewById(R.id.family_group_button);
-        inviteButton.setEnabled(careEventRepository != null);
-        inviteButton.setOnClickListener(view -> startActivity(new Intent(this, InviteActivity.class)));
         findViewById(R.id.about_button).setOnClickListener(view ->
                 startActivity(new Intent(this, ConsentActivity.class)
-                        .putExtra(ConsentActivity.EXTRA_READ_ONLY, true)));
+                        .putExtra(ConsentActivity.EXTRA_READ_ONLY, true)
+                        .putExtra(ConsentActivity.EXTRA_ELDER_TOOLS, true)));
 
-        bindCareButton(R.id.care_wake_button, CareType.WAKE);
-        bindCareButton(R.id.care_meal_button, CareType.MEAL);
-        bindCareButton(R.id.care_walk_button, CareType.WALK);
-        bindCareButton(R.id.care_sleep_button, CareType.SLEEP);
+        bindCareButton(R.id.care_wake, CareType.WAKE, R.drawable.ic_sun);
+        bindCareButton(R.id.care_meal, CareType.MEAL, R.drawable.ic_bowl);
+        bindCareButton(R.id.care_walk, CareType.WALK, R.drawable.ic_paw);
+        bindCareButton(R.id.care_sleep, CareType.SLEEP, R.drawable.ic_moon);
 
-        accountStatus.setText(accountStatusText());
-        renderTimeline(List.of());
+        renderDiary();
+        renderButtons();
         renderPet();
         requestNotificationPermissionIfNeeded();
         // 設定の写しから登録しておく（初回起動や設定未取得でも既定時刻でお願いが出る）
@@ -215,12 +240,12 @@ public class PetActivity extends AppCompatActivity {
         todayListener = careEventRepository.listenToday(new CareEventRepository.Listener() {
             @Override
             public void onChanged(List<CareEventRepository.CareEvent> events) {
-                renderTimeline(events);
+                applyEvents(events);
             }
 
             @Override
             public void onError(Exception error) {
-                statusText.setText(R.string.care_count_load_failed);
+                Toast.makeText(PetActivity.this, R.string.diary_load_failed, Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -228,6 +253,7 @@ public class PetActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        dateText.setText(LocalDate.now().format(DATE_FORMAT));
         heartbeat();
         renderPet();
     }
@@ -248,46 +274,32 @@ public class PetActivity extends AppCompatActivity {
         super.onStop();
     }
 
-    private void bindCareButton(int id, CareType type) {
-        Button button = findViewById(id);
-        careButtons.put(type, button);
+    private void bindCareButton(int includeId, CareType type, @DrawableRes int icon) {
+        View cell = findViewById(includeId);
+        MaterialButton button = cell.findViewById(R.id.care_button);
+        TextView time = cell.findViewById(R.id.care_time);
+        button.setText(labelFor(type));
+        button.setIconResource(icon);
         button.setOnClickListener(view -> recordCare(type));
-    }
-
-    private String accountStatusText() {
-        if (authRepository == null) {
-            return getString(R.string.status_demo_mode);
-        }
-        FirebaseUser user = authRepository.getCurrentUser();
-        if (user == null) {
-            return getString(R.string.status_not_logged_in);
-        }
-        return getString(R.string.status_logged_in, user.getEmail());
-    }
-
-    private void handleAccountAction() {
-        if (authRepository != null) {
-            authRepository.signOut();
-        }
-        AppRouter.routeAndFinish(this);
+        careButtons.put(type, button);
+        careTimes.put(type, time);
     }
 
     private void recordCare(CareType type) {
-        String label = labelFor(type);
-        showThanks(label);
+        showThanks(type);
 
         if (careEventRepository == null) {
             // デモモード: 端末内だけで表示する
-            demoTimes.put(type, LocalTime.now().format(TIME_FORMAT));
             recordedToday.add(type);
-            renderDemoTimeline();
+            recordedTimes.put(type, LocalTime.now().format(TIME_FORMAT));
+            renderDiary();
             renderButtons();
             return;
         }
 
-        // 表示の更新は購読側（listenToday）が行う。ここでは本当の失敗だけを扱う。
-        careEventRepository.saveCareEvent(type, label).addOnFailureListener(this, error ->
-                statusText.setText(getString(R.string.care_count_sync_failed, currentCount)));
+        // 表示の更新は購読側（listenToday）が行う。ここでは本当の失敗だけを知らせる
+        careEventRepository.saveCareEvent(type, labelFor(type)).addOnFailureListener(this, error ->
+                Toast.makeText(this, R.string.diary_save_failed, Toast.LENGTH_LONG).show());
         heartbeat();
     }
 
@@ -302,20 +314,29 @@ public class PetActivity extends AppCompatActivity {
         // 0 時をまたいだら前日の記録で判定し続けないよう、当日分を購読し直す
         if (subscribedDate != null && !LocalDate.now().equals(subscribedDate)) {
             recordedToday.clear();
+            recordedTimes.clear();
+            dateText.setText(LocalDate.now().format(DATE_FORMAT));
             subscribeToday();
         }
         renderPet();
         handler.postDelayed(clockTick, CLOCK_TICK_MS);
     }
 
-    // ── ペット表示 ──
+    // ── ペットと部屋 ──
 
-    /** お世話直後の「ありがとう」。数秒後に通常の状態表示へ戻す。 */
-    private void showThanks(String label) {
+    /** お世話直後の「ありがとう」。行動ごとの言葉で、数秒後に通常の状態表示へ戻す。 */
+    private void showThanks(CareType type) {
         handler.removeCallbacks(clearThanks);
         showingThanks = true;
-        petFace.setImageResource(R.drawable.pet_happy);
-        petText.setText(getString(R.string.pet_thanks, label));
+        if (type == CareType.SLEEP) {
+            // おやすみは「うれしい」ではなく、眠り表情のまま毛布をかける
+            petFace.setImageResource(R.drawable.pet_sleeping);
+            petBlanket.setVisibility(View.VISIBLE);
+        } else {
+            petFace.setImageResource(R.drawable.pet_happy);
+            petBlanket.setVisibility(View.INVISIBLE);
+        }
+        petText.setText(thanksFor(type));
         handler.postDelayed(clearThanks, THANKS_DURATION_MS);
     }
 
@@ -324,102 +345,166 @@ public class PetActivity extends AppCompatActivity {
         renderPet();
     }
 
-    /** 記録と時刻からペットの状態と背景（時間帯）を決めて描く。 */
+    /** 記録と時刻からペットの状態と部屋（時間帯・小物）を決めて描く。 */
     private void renderPet() {
+        LocalTime now = LocalTime.now();
+        renderRoom(TimeOfDay.from(now));
+        roomBowl.setImageResource(recordedToday.contains(CareType.MEAL) ? R.drawable.bowl_full : R.drawable.bowl_empty);
+        roomBall.setVisibility(recordedToday.contains(CareType.WALK) ? View.VISIBLE : View.INVISIBLE);
         if (showingThanks) {
             return;
         }
-        LocalTime now = LocalTime.now();
         PetState state = petStateCalculator.calculate(now, recordedToday);
         switch (state) {
             case HUNGRY:
                 petFace.setImageResource(R.drawable.pet_hungry);
+                petBlanket.setVisibility(View.INVISIBLE);
                 petText.setText(R.string.pet_hungry);
                 break;
             case SLEEPING:
                 petFace.setImageResource(R.drawable.pet_sleeping);
+                petBlanket.setVisibility(View.VISIBLE);
                 petText.setText(R.string.pet_sleeping);
                 break;
             case NORMAL:
             default:
                 petFace.setImageResource(R.drawable.pet_normal);
+                petBlanket.setVisibility(View.INVISIBLE);
                 petText.setText(R.string.pet_waiting);
                 break;
         }
-        petPanel.setBackgroundColor(ContextCompat.getColor(this, panelColorFor(TimeOfDay.from(now))));
     }
 
-    private static int panelColorFor(TimeOfDay timeOfDay) {
+    /** 壁・床・敷物・窓を時間帯に合わせる。 */
+    private void renderRoom(TimeOfDay timeOfDay) {
+        @ColorRes int wall;
+        @ColorRes int floor;
+        @ColorRes int rug;
+        @DrawableRes int window;
         switch (timeOfDay) {
             case MORNING:
-                return R.color.panel_morning;
+                wall = R.color.panel_morning; floor = R.color.floor_morning; rug = R.color.rug_morning;
+                window = R.drawable.window_morning;
+                break;
             case EVENING:
-                return R.color.panel_evening;
+                wall = R.color.panel_evening; floor = R.color.floor_evening; rug = R.color.rug_evening;
+                window = R.drawable.window_evening;
+                break;
             case NIGHT:
-                return R.color.panel_night;
+                wall = R.color.panel_night; floor = R.color.floor_night; rug = R.color.rug_night;
+                window = R.drawable.window_night;
+                break;
             case DAY:
             default:
-                return R.color.panel_day;
+                wall = R.color.panel_day; floor = R.color.floor_day; rug = R.color.rug_day;
+                window = R.drawable.window_day;
+                break;
+        }
+        tint(petPanel, wall);
+        tint(roomFloor, floor);
+        tint(roomRug, rug);
+        roomWindow.setImageResource(window);
+    }
+
+    /** shape drawable の色だけを差し替える（角丸などの形は XML のまま）。 */
+    private void tint(View view, @ColorRes int color) {
+        if (view.getBackground() instanceof GradientDrawable) {
+            ((GradientDrawable) view.getBackground().mutate()).setColor(ContextCompat.getColor(this, color));
         }
     }
 
     // ── 記録の表示 ──
 
-    private void renderTimeline(List<CareEventRepository.CareEvent> events) {
-        boolean anyPending = false;
+    /** 購読結果を取り込み、日記・ボタン・ペットを描き直す。同期状態は本人には見せない。 */
+    private void applyEvents(List<CareEventRepository.CareEvent> events) {
         recordedToday.clear();
-        StringBuilder text = new StringBuilder(getString(R.string.timeline_header));
+        recordedTimes.clear();
         for (CareEventRepository.CareEvent event : events) {
             recordedToday.add(event.getType());
-            SyncStatus status = SyncStatus.forElder(event.isPendingWrite());
-            anyPending |= status == SyncStatus.PENDING;
-            text.append("\n")
-                    .append(formatEventTime(event.getOccurredAt()))
-                    .append("  ")
-                    .append(event.getLabel())
-                    .append("  ")
-                    .append(getString(status == SyncStatus.PENDING ? R.string.sync_pending : R.string.sync_done));
+            recordedTimes.put(event.getType(), formatEventTime(event.getOccurredAt()));
         }
-        timelineText.setText(text.toString());
-        if (careEventRepository != null) {
-            // アラーム受信時に「今日は記録済みか」を判断するための写し
-            promptStore.saveRecordedToday(recordedToday);
-        }
-
-        currentCount = events.size();
-        if (events.isEmpty()) {
-            statusText.setText(getString(R.string.care_count_today, 0));
-        } else if (anyPending) {
-            statusText.setText(getString(R.string.care_count_pending, currentCount));
-        } else {
-            statusText.setText(getString(R.string.care_count_synced, currentCount));
-        }
+        // アラーム受信時に「今日は記録済みか」を判断するための写し
+        promptStore.saveRecordedToday(recordedToday);
+        renderDiary();
         renderButtons();
         renderPet();
     }
 
-    /** 記録済みのボタンに ✓ を付ける（色に頼らない状態表示）。 */
+    /** 記録済みのボタンは白地・紺の縁にし、右上に時刻を添える（色だけに頼らない）。 */
     private void renderButtons() {
-        for (Map.Entry<CareType, Button> entry : careButtons.entrySet()) {
-            CareType type = entry.getKey();
+        int ink = ContextCompat.getColor(this, R.color.ink);
+        int white = ContextCompat.getColor(this, R.color.white);
+        for (CareType type : CareType.values()) {
+            MaterialButton button = careButtons.get(type);
+            TextView time = careTimes.get(type);
+            if (button == null || time == null) {
+                continue;
+            }
+            boolean done = recordedToday.contains(type);
+            button.setBackgroundTintList(ColorStateList.valueOf(done ? white : ink));
+            button.setTextColor(done ? ink : white);
+            button.setIconTint(ColorStateList.valueOf(done ? ink : white));
             String label = labelFor(type);
-            entry.getValue().setText(recordedToday.contains(type)
-                    ? getString(R.string.care_done_format, label)
+            String at = recordedTimes.get(type);
+            button.setContentDescription(done && at != null
+                    ? getString(R.string.care_button_done_description, label, at)
                     : label);
+            time.setText(at == null ? "" : at);
+            time.setVisibility(done && at != null ? View.VISIBLE : View.GONE);
         }
     }
 
-    private void renderDemoTimeline() {
-        StringBuilder text = new StringBuilder(getString(R.string.timeline_header));
-        for (Map.Entry<CareType, String> entry : demoTimes.entrySet()) {
-            text.append("\n").append(entry.getValue()).append("  ")
-                    .append(labelFor(entry.getKey())).append("  ")
-                    .append(getString(R.string.sync_local));
+    /** 「ポチの日記」。記録を時刻順に、ペット目線の一文で並べる。 */
+    private void renderDiary() {
+        diaryRows.removeAllViews();
+        List<CareType> types = new ArrayList<>();
+        for (CareType type : DIARY_ORDER) {
+            if (recordedToday.contains(type)) {
+                types.add(type);
+            }
         }
-        timelineText.setText(text.toString());
-        statusText.setText(getString(R.string.care_count_today, demoTimes.size()));
+        types.sort((a, b) -> compareTimes(recordedTimes.get(a), recordedTimes.get(b)));
+        diaryEmpty.setVisibility(types.isEmpty() ? View.VISIBLE : View.GONE);
+
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (CareType type : types) {
+            View row = inflater.inflate(R.layout.item_diary_row, diaryRows, false);
+            TextView time = row.findViewById(R.id.row_time);
+            ImageView icon = row.findViewById(R.id.row_icon);
+            TextView text = row.findViewById(R.id.row_text);
+            String at = recordedTimes.get(type);
+            time.setText(at == null ? getString(R.string.time_unknown) : at);
+            icon.setImageResource(iconFor(type));
+            icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ink)));
+            tint(icon, tintFor(type));
+            text.setText(diaryFor(type));
+            diaryRows.addView(row);
+        }
     }
 
+    /** "H:mm" 同士を分で比べる。取れない時刻は末尾にする */
+    private static int compareTimes(String a, String b) {
+        return Integer.compare(minutesOf(a), minutesOf(b));
+    }
+
+    private static int minutesOf(String hhmm) {
+        if (hhmm == null) {
+            return Integer.MAX_VALUE;
+        }
+        String[] parts = hhmm.split(":");
+        if (parts.length != 2) {
+            return Integer.MAX_VALUE;
+        }
+        try {
+            return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
+        } catch (NumberFormatException e) {
+            return Integer.MAX_VALUE;
+        }
+    }
+
+    // ── 種別ごとの文言・絵 ──
+
+    /** ボタンの文言はペットへの声かけ。CareType の id（wake など）は変えない */
     private String labelFor(CareType type) {
         switch (type) {
             case WAKE:
@@ -434,9 +519,65 @@ public class PetActivity extends AppCompatActivity {
         }
     }
 
+    private @StringRes int thanksFor(CareType type) {
+        switch (type) {
+            case WAKE:
+                return R.string.thanks_wake;
+            case MEAL:
+                return R.string.thanks_meal;
+            case WALK:
+                return R.string.thanks_walk;
+            case SLEEP:
+            default:
+                return R.string.thanks_sleep;
+        }
+    }
+
+    private @StringRes int diaryFor(CareType type) {
+        switch (type) {
+            case WAKE:
+                return R.string.diary_wake;
+            case MEAL:
+                return R.string.diary_meal;
+            case WALK:
+                return R.string.diary_walk;
+            case SLEEP:
+            default:
+                return R.string.diary_sleep;
+        }
+    }
+
+    private static @DrawableRes int iconFor(CareType type) {
+        switch (type) {
+            case WAKE:
+                return R.drawable.ic_sun;
+            case MEAL:
+                return R.drawable.ic_bowl;
+            case WALK:
+                return R.drawable.ic_paw;
+            case SLEEP:
+            default:
+                return R.drawable.ic_moon;
+        }
+    }
+
+    private static @ColorRes int tintFor(CareType type) {
+        switch (type) {
+            case WAKE:
+                return R.color.tint_wake;
+            case MEAL:
+                return R.color.tint_meal;
+            case WALK:
+                return R.color.tint_walk;
+            case SLEEP:
+            default:
+                return R.color.tint_sleep;
+        }
+    }
+
     private String formatEventTime(Timestamp occurredAt) {
         if (occurredAt == null) {
-            return getString(R.string.time_unknown);
+            return null;
         }
         return occurredAt.toDate().toInstant()
                 .atZone(ZoneId.systemDefault())

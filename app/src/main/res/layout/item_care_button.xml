@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    お世話ボタン 1 つ。文言は全部 1 行（おはよう／ごはん／おさんぽ／おやすみ）。
+    記録済みは白地・紺の縁になり、右上に時刻だけを小さく添える（「できたよ」の 2 行目は付けない）。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/care_button"
+        style="@style/CareButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:icon="@drawable/ic_sun"
+        app:iconGravity="textStart"
+        app:iconPadding="10dp"
+        app:iconSize="28dp" />
+
+    <TextView
+        android:id="@+id/care_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="7dp"
+        android:layout_marginEnd="12dp"
+        android:importantForAccessibility="no"
+        android:textColor="@color/ink"
+        android:textSize="@dimen/text_body_small"
+        android:visibility="gone" />
+</FrameLayout>

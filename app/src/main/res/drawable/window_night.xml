@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 夜の窓（月と星）。コードで描いた自前の絵（案A あたたかい部屋） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp" android:height="90dp"
+    android:viewportWidth="100" android:viewportHeight="90">
+    <path android:fillColor="#FFFFFF" android:pathData="M14,0H86A14,14 0 0 1 100,14V76A14,14 0 0 1 86,90H14A14,14 0 0 1 0,76V14A14,14 0 0 1 14,0Z"/>
+    <path android:fillColor="#2F3A5F" android:pathData="M15,6H85A9,9 0 0 1 94,15V75A9,9 0 0 1 85,84H15A9,9 0 0 1 6,75V15A9,9 0 0 1 15,6Z"/>
+    <path android:fillColor="#F5F0D8" android:pathData="M58,26A14,14 0 1,0 86,26A14,14 0 1,0 58,26Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M20,22A2,2 0 1,0 24,22A2,2 0 1,0 20,22Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M38.5,46A1.5,1.5 0 1,0 41.5,46A1.5,1.5 0 1,0 38.5,46Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M76,60A2,2 0 1,0 80,60A2,2 0 1,0 76,60Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M62.5,26A1.5,1.5 0 1,0 65.5,26A1.5,1.5 0 1,0 62.5,26Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M47.6,6H52.4A0.1,0.1 0 0 1 52.5,6.1V83.9A0.1,0.1 0 0 1 52.4,84H47.6A0.1,0.1 0 0 1 47.5,83.9V6.1A0.1,0.1 0 0 1 47.6,6Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M6.1,42.5H93.9A0.1,0.1 0 0 1 94,42.6V47.4A0.1,0.1 0 0 1 93.9,47.5H6.1A0.1,0.1 0 0 1 6,47.4V42.6A0.1,0.1 0 0 1 6.1,42.5Z"/>
+</vector>

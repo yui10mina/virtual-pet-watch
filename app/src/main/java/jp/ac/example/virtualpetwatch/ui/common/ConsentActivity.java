@@ -12,6 +12,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.pm.PackageInfoCompat;
 
 import jp.ac.example.virtualpetwatch.R;
+import jp.ac.example.virtualpetwatch.data.AuthRepository;
+import jp.ac.example.virtualpetwatch.ui.elder.InviteActivity;
 
 /**
  * 初回起動の説明・同意画面（E-04）。
@@ -26,6 +28,8 @@ public class ConsentActivity extends AppCompatActivity {
 
     /** 既に同意済みでも説明を読み直すために開くとき true */
     public static final String EXTRA_READ_ONLY = "read_only";
+    /** 本人画面から開いたとき true。「家族を招待」「ログアウト」を一番下に出す */
+    public static final String EXTRA_ELDER_TOOLS = "elder_tools";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +45,9 @@ public class ConsentActivity extends AppCompatActivity {
             findViewById(R.id.decline_button).setVisibility(View.GONE);
             findViewById(R.id.close_button).setVisibility(View.VISIBLE);
             findViewById(R.id.close_button).setOnClickListener(view -> finish());
+            if (getIntent().getBooleanExtra(EXTRA_ELDER_TOOLS, false)) {
+                showElderTools();
+            }
             return;
         }
 
@@ -58,6 +65,20 @@ public class ConsentActivity extends AppCompatActivity {
                 .setPositiveButton(R.string.consent_decline_confirm_ok, (d, w) -> finishAffinity())
                 .setNegativeButton(R.string.consent_decline_confirm_cancel, null)
                 .show());
+    }
+
+    /** 本人画面のヘッダーから外した「家族を招待」「ログアウト」。セットアップ時に班員が使う */
+    private void showElderTools() {
+        findViewById(R.id.elder_tools).setVisibility(View.VISIBLE);
+        findViewById(R.id.invite_button).setOnClickListener(view ->
+                startActivity(new Intent(this, InviteActivity.class)));
+        findViewById(R.id.logout_button).setOnClickListener(view -> {
+            AuthRepository auth = AuthRepository.create(this);
+            if (auth != null) {
+                auth.signOut();
+            }
+            AppRouter.routeAndFinish(this);
+        });
     }
 
     /** 一番下に版を出す。問い合わせや不具合報告で「どの版か」を聞けるようにする */
