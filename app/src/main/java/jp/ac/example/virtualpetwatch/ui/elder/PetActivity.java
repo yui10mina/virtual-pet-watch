@@ -2,6 +2,7 @@ package jp.ac.example.virtualpetwatch.ui.elder;
 
 import android.Manifest;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
@@ -75,6 +76,9 @@ public class PetActivity extends AppCompatActivity {
     private static final long CLOCK_TICK_MS = 60_000L;
     private static final int REQUEST_NOTIFICATIONS = 1;
     private static final CareType[] DIARY_ORDER = {CareType.WAKE, CareType.MEAL, CareType.WALK, CareType.SLEEP};
+    /** デバッグビルドだけ: 時刻を固定して部屋の見え方を確かめる（DebugSceneReceiver から渡す） */
+    public static final String EXTRA_DEBUG_TIME = "debug_time";
+    private LocalTime debugTime;
 
     private TextView dateText;
     private View petPanel;
@@ -121,6 +125,9 @@ public class PetActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_pet);
 
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            debugTime = RoutineSchedule.parseTime(getIntent().getStringExtra(EXTRA_DEBUG_TIME));
+        }
         careEventRepository = CareEventRepository.create(this);
         deviceRepository = DeviceRepository.create(this);
         routineRepository = RoutineRepository.create(this);
@@ -259,6 +266,17 @@ public class PetActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        // デバッグの固定時刻を差し替えて描き直す（既に開いている画面に届いたとき）
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            debugTime = RoutineSchedule.parseTime(intent.getStringExtra(EXTRA_DEBUG_TIME));
+            renderPet();
+        }
+    }
+
+    @Override
     protected void onStop() {
         if (todayListener != null) {
             todayListener.remove();
@@ -354,9 +372,14 @@ public class PetActivity extends AppCompatActivity {
         renderPet();
     }
 
+    /** 表示に使う現在時刻。デバッグの固定時刻があればそれ */
+    private LocalTime now() {
+        return debugTime != null ? debugTime : LocalTime.now();
+    }
+
     /** 記録と時刻からペットの状態と部屋（時間帯・小物）を決めて描く。 */
     private void renderPet() {
-        LocalTime now = LocalTime.now();
+        LocalTime now = now();
         renderRoom(TimeOfDay.from(now));
         roomBowl.setImageResource(recordedToday.contains(CareType.MEAL) ? R.drawable.bowl_full : R.drawable.bowl_empty);
         roomBall.setVisibility(recordedToday.contains(CareType.WALK) ? View.VISIBLE : View.INVISIBLE);

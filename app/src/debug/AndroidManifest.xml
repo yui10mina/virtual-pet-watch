@@ -6,6 +6,10 @@
         <receiver
             android:name=".notify.DebugPromptReceiver"
             android:exported="true" />
+        <!-- デバッグビルド限定: 時刻を指定して本人画面を開き、部屋の朝・昼・夕・夜を確かめる -->
+        <receiver
+            android:name=".notify.DebugSceneReceiver"
+            android:exported="true" />
         <!-- デバッグビルド限定: Crashlytics の到達確認用に意図的にクラッシュさせる -->
         <receiver
             android:name=".notify.DebugCrashReceiver"

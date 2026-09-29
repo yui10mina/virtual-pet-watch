@@ -125,33 +125,40 @@
             android:src="@drawable/pet_blanket"
             android:visibility="invisible" />
 
-        <!-- 吹き出し: 左 14・下 196。しっぽは 14dp の白い正方形を 45° 回転（左 60・下 189） -->
-        <View
-            android:layout_width="14dp"
-            android:layout_height="14dp"
-            android:layout_gravity="bottom|start"
-            android:layout_marginStart="60dp"
-            android:layout_marginBottom="189dp"
-            android:background="@drawable/bg_bubble_tail"
-            android:rotation="45" />
-
-        <TextView
-            android:id="@+id/pet_text"
+        <!-- 吹き出し: 左 14、上 8。2 行になっても上で切れないよう上端に寄せ、しっぽ（14dp の白い正方形を 45° 回転）は
+             吹き出しの下端に 7dp 重ねて付ける（資料の「左 60・下 189」相当） -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom|start"
+            android:layout_gravity="top|start"
             android:layout_marginStart="14dp"
+            android:layout_marginTop="8dp"
             android:layout_marginEnd="14dp"
-            android:layout_marginBottom="196dp"
-            android:background="@drawable/bg_bubble"
-            android:lineSpacingMultiplier="1.35"
-            android:maxWidth="322dp"
-            android:paddingHorizontal="15dp"
-            android:paddingVertical="11dp"
-            android:text="@string/pet_waiting"
-            android:textColor="@color/ink"
-            android:textSize="@dimen/text_timeline"
-            android:textStyle="bold" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/pet_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_bubble"
+                android:elevation="1dp"
+                android:lineSpacingMultiplier="1.25"
+                android:maxWidth="322dp"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="11dp"
+                android:text="@string/pet_waiting"
+                android:textColor="@color/ink"
+                android:textSize="@dimen/text_timeline"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginStart="46dp"
+                android:layout_marginTop="-7dp"
+                android:background="@drawable/bg_bubble_tail"
+                android:rotation="45" />
+        </LinearLayout>
     </FrameLayout>
 
     <!-- 4 ボタン: 2 列、88dp 以上、間隔 24dp。記録済みは白地になり右上に時刻だけ添える -->
