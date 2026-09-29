@@ -2,18 +2,19 @@
 <!--
     家族のタイムラインの 1 行（資料 §6）。時刻／縦線でつないだ丸アイコン／本文＋注記。
     丸は記録済み（塗り＋紺の縁）、確認待ち（破線・黄）、予定（破線・灰）の 3 種類をコードで切り替える。
+    横並びの LinearLayout にしているのは、縦線の枠（match_parent）を行の高さに揃えるため。
 -->
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="66dp">
+    android:baselineAligned="false"
+    android:minHeight="66dp"
+    android:orientation="horizontal">
 
     <TextView
         android:id="@+id/row_time"
         android:layout_width="46dp"
         android:layout_height="wrap_content"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentTop="true"
         android:paddingTop="8dp"
         android:textColor="@color/ink"
         android:textSize="17sp" />
@@ -22,10 +23,7 @@
         android:id="@+id/row_rail"
         android:layout_width="36dp"
         android:layout_height="match_parent"
-        android:layout_alignParentBottom="true"
-        android:layout_alignParentTop="true"
-        android:layout_marginStart="12dp"
-        android:layout_toEndOf="@id/row_time">
+        android:layout_marginStart="12dp">
 
         <View
             android:id="@+id/line_top"
@@ -55,10 +53,10 @@
     </FrameLayout>
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:layout_toEndOf="@id/row_rail"
+        android:layout_weight="1"
         android:orientation="vertical"
         android:paddingTop="8dp"
         android:paddingBottom="12dp">
@@ -80,4 +78,4 @@
             android:textSize="13sp"
             android:visibility="gone" />
     </LinearLayout>
-</RelativeLayout>
+</LinearLayout>
