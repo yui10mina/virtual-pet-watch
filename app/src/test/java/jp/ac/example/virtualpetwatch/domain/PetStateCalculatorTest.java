@@ -20,8 +20,16 @@ public class PetStateCalculatorTest {
     }
 
     @Test
-    public void sleepingBeforeWakeTimeWithoutWakeRecord() {
-        assertEquals(PetState.SLEEPING, calculator.calculate(LocalTime.of(6, 0), done()));
+    public void wakingInTheMorningWithoutWakeRecord() {
+        // 朝は起床予定の前でも後でも「おはよう！起きたかな？」（資料 §3.3）
+        assertEquals(PetState.WAKING, calculator.calculate(LocalTime.of(6, 0), done()));
+        assertEquals(PetState.WAKING, calculator.calculate(LocalTime.of(9, 59), done()));
+    }
+
+    @Test
+    public void sleepingBeforeWakeTimeOutsideMorning() {
+        // 深夜は起床予定より前なので寝ている
+        assertEquals(PetState.SLEEPING, calculator.calculate(LocalTime.of(3, 0), done()));
     }
 
     @Test
@@ -42,9 +50,9 @@ public class PetStateCalculatorTest {
     }
 
     @Test
-    public void hungryEvenIfWakeNotRecordedAfterWakeTime() {
-        // 起床を押し忘れても、起床予定を過ぎていれば寝ている扱いにはしない
-        assertEquals(PetState.HUNGRY, calculator.calculate(LocalTime.of(9, 0), done()));
+    public void hungryEvenIfWakeNotRecordedAfterMorning() {
+        // 起床を押し忘れても、朝を過ぎれば寝ている扱いにはしない（ごはん予定を過ぎていれば空腹）
+        assertEquals(PetState.HUNGRY, calculator.calculate(LocalTime.of(10, 0), done()));
     }
 
     @Test
@@ -72,6 +80,7 @@ public class PetStateCalculatorTest {
     @Test
     public void missingCustomRoutinesFallBackToDefaults() {
         PetStateCalculator custom = new PetStateCalculator(new EnumMap<>(CareType.class));
-        assertEquals(PetState.SLEEPING, custom.calculate(LocalTime.of(6, 0), done()));
+        assertEquals(PetState.SLEEPING, custom.calculate(LocalTime.of(3, 0), done()));
+        assertEquals(PetState.HUNGRY, custom.calculate(LocalTime.of(10, 0), done(CareType.WAKE)));
     }
 }

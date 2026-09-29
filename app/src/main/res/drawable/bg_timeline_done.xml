@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 記録済みの丸。地色は種別ごとにコードで差し替える -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/tint_wake" />
+    <stroke android:width="2dp" android:color="@color/ink" />
+</shape>

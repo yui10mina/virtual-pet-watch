@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    本人のペット画面（案A「あたたかい部屋」）。
+    本人のペット画面（案A「あたたかい部屋」。docs/ui-proposal §3）。
     ペットを部屋のシーンに置き、吹き出しと小物（器・ボール・毛布）が記録に反応する。
     同期状態・件数・家族に関する表示は出さない（監視されている感覚を戻さないため）。
+    寸法は資料 §2・§3.1 の値（dp）。
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/pet_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -71,17 +71,17 @@
             android:layout_width="100dp"
             android:layout_height="90dp"
             android:layout_gravity="top|end"
-            android:layout_marginTop="80dp"
+            android:layout_marginTop="90dp"
             android:layout_marginEnd="14dp"
             android:importantForAccessibility="no"
             android:src="@drawable/window_day" />
 
         <View
             android:id="@+id/room_rug"
-            android:layout_width="210dp"
+            android:layout_width="200dp"
             android:layout_height="40dp"
             android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="12dp"
             android:background="@drawable/bg_rug" />
 
         <ImageView
@@ -90,7 +90,7 @@
             android:layout_height="56dp"
             android:layout_gravity="bottom|start"
             android:layout_marginStart="16dp"
-            android:layout_marginBottom="28dp"
+            android:layout_marginBottom="30dp"
             android:importantForAccessibility="no"
             android:src="@drawable/bowl_empty" />
 
@@ -100,42 +100,54 @@
             android:layout_height="44dp"
             android:layout_gravity="bottom|end"
             android:layout_marginEnd="22dp"
-            android:layout_marginBottom="34dp"
+            android:layout_marginBottom="36dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ball"
             android:visibility="invisible" />
 
+        <!-- ペット部品 200×262 を 160×210 で表示（資料の 0.7 倍相当）。毛布は同じ枠に重ねる -->
         <ImageView
             android:id="@+id/pet_face"
-            android:layout_width="@dimen/pet_face_size"
-            android:layout_height="@dimen/pet_face_size"
+            android:layout_width="@dimen/pet_width"
+            android:layout_height="@dimen/pet_height"
             android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="14dp"
+            android:layout_marginBottom="18dp"
             android:importantForAccessibility="no"
             android:src="@drawable/pet_normal" />
 
         <ImageView
             android:id="@+id/pet_blanket"
-            android:layout_width="@dimen/pet_face_size"
-            android:layout_height="@dimen/pet_face_size"
+            android:layout_width="@dimen/pet_width"
+            android:layout_height="@dimen/pet_height"
             android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="14dp"
+            android:layout_marginBottom="18dp"
             android:importantForAccessibility="no"
             android:src="@drawable/pet_blanket"
             android:visibility="invisible" />
+
+        <!-- 吹き出し: 左 14・下 196。しっぽは 14dp の白い正方形を 45° 回転（左 60・下 189） -->
+        <View
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="60dp"
+            android:layout_marginBottom="189dp"
+            android:background="@drawable/bg_bubble_tail"
+            android:rotation="45" />
 
         <TextView
             android:id="@+id/pet_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="top|start"
+            android:layout_gravity="bottom|start"
             android:layout_marginStart="14dp"
-            android:layout_marginTop="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="196dp"
             android:background="@drawable/bg_bubble"
-            android:lineSpacingMultiplier="1.2"
-            android:maxWidth="250dp"
+            android:lineSpacingMultiplier="1.35"
+            android:maxWidth="322dp"
             android:paddingHorizontal="15dp"
-            android:paddingVertical="10dp"
+            android:paddingVertical="11dp"
             android:text="@string/pet_waiting"
             android:textColor="@color/ink"
             android:textSize="@dimen/text_timeline"
@@ -146,7 +158,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_medium"
+        android:layout_marginTop="10dp"
         android:orientation="horizontal">
 
         <include
@@ -193,7 +205,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_medium"
+        android:layout_marginTop="14dp"
         android:gravity="bottom"
         android:orientation="horizontal">
 

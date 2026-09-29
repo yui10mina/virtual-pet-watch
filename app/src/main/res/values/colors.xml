@@ -30,6 +30,12 @@
     <!-- 罫線 -->
     <color name="line">#DCE4EC</color>
     <color name="line_strong">#B7C4D1</color>
+    <!-- 家族画面: 確認待ちの文字・破線、予定（まだ先）の灰色、未読バッジ -->
+    <color name="warn_ink">#7A5A12</color>
+    <color name="planned_ink">#6B7A88</color>
+    <color name="planned_line">#8A98A6</color>
+    <color name="badge">#B23A2E</color>
+    <color name="sync_ok_ink">#1E5E42</color>
     <!-- 状態チップ。色だけに頼らず文字も併記する -->
     <color name="chip_ok_bg">#DFF1E7</color>
     <color name="chip_warn_bg">#FBF0D4</color>

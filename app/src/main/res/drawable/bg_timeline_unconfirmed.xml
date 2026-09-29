@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 確認待ちの丸（破線） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/chip_warn_bg" />
+    <stroke android:width="2dp" android:color="@color/warn_ink" android:dashWidth="5dp" android:dashGap="3dp" />
+</shape>

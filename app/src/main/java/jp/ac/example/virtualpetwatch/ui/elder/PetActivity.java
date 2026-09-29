@@ -14,7 +14,6 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
@@ -245,7 +244,8 @@ public class PetActivity extends AppCompatActivity {
 
             @Override
             public void onError(Exception error) {
-                Toast.makeText(PetActivity.this, R.string.diary_load_failed, Toast.LENGTH_LONG).show();
+                // 読み込めないときもエラー表示にせず、ペットの言葉で（再購読は次回の onStart で）
+                showRetryWords();
             }
         });
     }
@@ -298,8 +298,7 @@ public class PetActivity extends AppCompatActivity {
         }
 
         // 表示の更新は購読側（listenToday）が行う。ここでは本当の失敗だけを知らせる
-        careEventRepository.saveCareEvent(type, labelFor(type)).addOnFailureListener(this, error ->
-                Toast.makeText(this, R.string.diary_save_failed, Toast.LENGTH_LONG).show());
+        careEventRepository.saveCareEvent(type, labelFor(type)).addOnFailureListener(this, error -> showRetryWords());
         heartbeat();
     }
 
@@ -333,10 +332,20 @@ public class PetActivity extends AppCompatActivity {
             petFace.setImageResource(R.drawable.pet_sleeping);
             petBlanket.setVisibility(View.VISIBLE);
         } else {
-            petFace.setImageResource(R.drawable.pet_happy);
+            petFace.setImageResource(type == CareType.WALK ? R.drawable.pet_walk : R.drawable.pet_happy);
             petBlanket.setVisibility(View.INVISIBLE);
         }
         petText.setText(thanksFor(type));
+        handler.postDelayed(clearThanks, THANKS_DURATION_MS);
+    }
+
+    /** 保存できなかったときもエラー表示ではなく、ペットの言葉で伝える（再送はアプリが黙って行う）。 */
+    private void showRetryWords() {
+        handler.removeCallbacks(clearThanks);
+        showingThanks = true;
+        petFace.setImageResource(R.drawable.pet_normal);
+        petBlanket.setVisibility(View.INVISIBLE);
+        petText.setText(R.string.pet_retry);
         handler.postDelayed(clearThanks, THANKS_DURATION_MS);
     }
 
@@ -365,6 +374,11 @@ public class PetActivity extends AppCompatActivity {
                 petFace.setImageResource(R.drawable.pet_sleeping);
                 petBlanket.setVisibility(View.VISIBLE);
                 petText.setText(R.string.pet_sleeping);
+                break;
+            case WAKING:
+                petFace.setImageResource(R.drawable.pet_wake);
+                petBlanket.setVisibility(View.INVISIBLE);
+                petText.setText(R.string.pet_wake);
                 break;
             case NORMAL:
             default:

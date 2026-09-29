@@ -1,114 +1,245 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    家族の見守り画面（docs/ui-proposal §6）。
+    事実だけを縦のタイムラインに。確認待ちは文字＋アイコン＋色の 3 つで示す。健康や安否の推測は書かない。
+    家族側には同期状態を見せる（未同期と未確認を区別する方針のまま）。
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ground"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/screen_padding_horizontal"
-    android:paddingVertical="@dimen/screen_padding_vertical">
+    android:paddingHorizontal="20dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
+        android:minHeight="44dp"
         android:orientation="horizontal">
 
-        <TextView
+        <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="@dimen/header_height"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:text="@string/family_home_title"
-            android:textColor="@color/ink"
-            android:textSize="@dimen/text_header_title" />
+            android:orientation="vertical">
 
-        <Button
-            android:id="@+id/notifications_button"
-            style="@style/HeaderTextButton"
-            android:text="@string/action_notifications" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/family_home_title"
+                android:textColor="@color/ink"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/date_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/muted"
+                android:textSize="@dimen/text_caption" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/notifications_button"
+                style="@style/HeaderPillButton"
+                android:paddingStart="12dp"
+                android:text="@string/action_notifications"
+                app:icon="@drawable/ic_bell"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="18dp"
+                app:iconTint="@color/ink" />
+
+            <TextView
+                android:id="@+id/notifications_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="2dp"
+                android:layout_marginEnd="2dp"
+                android:background="@drawable/bg_badge"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:minWidth="20dp"
+                android:paddingHorizontal="6dp"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <Button
             android:id="@+id/routine_button"
-            style="@style/HeaderTextButton"
+            style="@style/HeaderPillButton"
+            android:layout_marginStart="8dp"
             android:text="@string/action_routine_settings" />
-
-        <Button
-            android:id="@+id/logout_button"
-            style="@style/HeaderTextButton"
-            android:text="@string/action_logout" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/account_status"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/muted"
-        android:textSize="@dimen/text_caption" />
-
-    <TextView
-        android:id="@+id/date_text"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingTop="@dimen/space_medium"
-        android:textColor="@color/ink"
-        android:textSize="@dimen/text_status" />
-
+    <!-- きょうの様子カード -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingVertical="@dimen/space_small">
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="14dp">
 
-        <TextView
-            android:id="@+id/sync_chip"
-            style="@style/Chip"
-            android:background="@drawable/bg_chip_ok"
-            android:visibility="gone" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:background="@drawable/bg_pet_face_circle"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                android:src="@drawable/pet_face" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/family_today_caption"
+                    android:textColor="@color/muted"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/summary_headline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/family_summary_none"
+                    android:textColor="@color/ink"
+                    android:textSize="@dimen/text_timeline"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/sync_chip"
+                style="@style/Chip"
+                android:background="@drawable/bg_chip_ok"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_check"
+                app:drawableTint="@color/sync_ok_ink" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/pending_chip"
             style="@style/Chip"
-            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_chip_warn"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_clock"
+            app:drawableTint="@color/warn_ink" />
+
+        <TextView
+            android:id="@+id/empty_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_body_small"
             android:visibility="gone" />
     </LinearLayout>
 
+    <!-- きょうの記録カード（縦のタイムライン。予定の行も出す） -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="14dp"
         android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="8dp">
 
-            <TextView
-                android:id="@+id/empty_text"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/pet_panel"
-                android:gravity="center"
-                android:padding="@dimen/space_large"
-                android:text="@string/family_no_records_yet"
-                android:textColor="@color/ink"
-                android:textSize="@dimen/text_body" />
+                android:gravity="bottom"
+                android:orientation="horizontal"
+                android:paddingBottom="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/family_timeline_title"
+                    android:textColor="@color/ink"
+                    android:textSize="@dimen/text_body"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/family_timeline_caption"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/timeline_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/timeline_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="8dp"
+                android:text="@string/family_no_records_yet"
+                android:textColor="@color/muted"
+                android:textSize="@dimen/text_body_small"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 
+    <!-- 免責。タップで説明画面（ログアウトはその一番下） -->
     <TextView
         android:id="@+id/disclaimer_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/selectableItemBackground"
-        android:paddingTop="@dimen/space_small"
+        android:drawablePadding="8dp"
+        android:gravity="center_vertical"
+        android:lineSpacingMultiplier="1.3"
+        android:paddingTop="8dp"
         android:text="@string/family_disclaimer_link"
         android:textColor="@color/muted"
-        android:textSize="12sp" />
+        android:textSize="13sp"
+        app:drawableStartCompat="@drawable/ic_info"
+        app:drawableTint="@color/muted" />
 </LinearLayout>

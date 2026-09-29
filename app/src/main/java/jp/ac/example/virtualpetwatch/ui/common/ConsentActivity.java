@@ -30,6 +30,8 @@ public class ConsentActivity extends AppCompatActivity {
     public static final String EXTRA_READ_ONLY = "read_only";
     /** 本人画面から開いたとき true。「家族を招待」「ログアウト」を一番下に出す */
     public static final String EXTRA_ELDER_TOOLS = "elder_tools";
+    /** 家族ホームから開いたとき true。「ログアウト」だけを一番下に出す */
+    public static final String EXTRA_FAMILY_TOOLS = "family_tools";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,7 +48,9 @@ public class ConsentActivity extends AppCompatActivity {
             findViewById(R.id.close_button).setVisibility(View.VISIBLE);
             findViewById(R.id.close_button).setOnClickListener(view -> finish());
             if (getIntent().getBooleanExtra(EXTRA_ELDER_TOOLS, false)) {
-                showElderTools();
+                showTools(true);
+            } else if (getIntent().getBooleanExtra(EXTRA_FAMILY_TOOLS, false)) {
+                showTools(false);
             }
             return;
         }
@@ -67,9 +71,10 @@ public class ConsentActivity extends AppCompatActivity {
                 .show());
     }
 
-    /** 本人画面のヘッダーから外した「家族を招待」「ログアウト」。セットアップ時に班員が使う */
-    private void showElderTools() {
+    /** ヘッダーから外した「家族を招待」（本人だけ）と「ログアウト」。セットアップ時に班員が使う */
+    private void showTools(boolean elder) {
         findViewById(R.id.elder_tools).setVisibility(View.VISIBLE);
+        findViewById(R.id.invite_button).setVisibility(elder ? View.VISIBLE : View.GONE);
         findViewById(R.id.invite_button).setOnClickListener(view ->
                 startActivity(new Intent(this, InviteActivity.class)));
         findViewById(R.id.logout_button).setOnClickListener(view -> {
