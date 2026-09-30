@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 毛布（ねむりのとき重ねる）。docs/ui-proposal/src/Pet.dc.html を写した自前の絵 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp" android:height="210dp"
+    android:viewportWidth="200" android:viewportHeight="262">
+    <path android:fillColor="#B9C6E4" android:pathData="M38,196 Q100,178 162,196 L168,252 Q100,266 32,252 Z"/>
+</vector>

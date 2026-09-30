@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- おさんぽ（記録直後）。docs/ui-proposal/src/Pet.dc.html を写した自前の絵 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp" android:height="210dp"
+    android:viewportWidth="200" android:viewportHeight="262">
+    <group android:rotation="-38" android:pivotX="146" android:pivotY="206">
+    <path android:strokeColor="#8C5A3C" android:strokeWidth="12" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M146,206 Q182,196 176,160"/>
+    </group>
+    <path android:fillColor="#E8B77E" android:pathData="M50,200A50,46 0 1,0 150,200A50,46 0 1,0 50,200Z"/>
+    <path android:fillColor="#F7E1C2" android:pathData="M70,212A30,26 0 1,0 130,212A30,26 0 1,0 70,212Z"/>
+    <path android:fillColor="#E8B77E" android:pathData="M53,241A17,10 0 1,0 87,241A17,10 0 1,0 53,241Z"/>
+    <path android:fillColor="#E8B77E" android:pathData="M113,241A17,10 0 1,0 147,241A17,10 0 1,0 113,241Z"/>
+    <group android:rotation="48" android:pivotX="58" android:pivotY="63">
+    <path android:fillColor="#8C5A3C" android:pathData="M38,63A20,30 0 1,0 78,63A20,30 0 1,0 38,63Z"/>
+    </group>
+    <group android:rotation="-48" android:pivotX="142" android:pivotY="63">
+    <path android:fillColor="#8C5A3C" android:pathData="M122,63A20,30 0 1,0 162,63A20,30 0 1,0 122,63Z"/>
+    </group>
+    <path android:fillColor="#E8B77E" android:pathData="M42,105A58,52 0 1,0 158,105A58,52 0 1,0 42,105Z"/>
+    <path android:fillColor="#F7E1C2" android:pathData="M70,123A30,22 0 1,0 130,123A30,22 0 1,0 70,123Z"/>
+    <path android:fillColor="#3A2A22" android:pathData="M92,117A8,6 0 1,0 108,117A8,6 0 1,0 92,117Z"/>
+    <path android:fillColor="#F4A6A0" android:pathData="M58,119A8,8 0 1,0 74,119A8,8 0 1,0 58,119Z"/>
+    <path android:fillColor="#F4A6A0" android:pathData="M126,119A8,8 0 1,0 142,119A8,8 0 1,0 126,119Z"/>
+    <path android:fillColor="#2B2B2B" android:pathData="M74,97A6,6 0 1,0 86,97A6,6 0 1,0 74,97Z M114,97A6,6 0 1,0 126,97A6,6 0 1,0 114,97Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M80,95A2,2 0 1,0 84,95A2,2 0 1,0 80,95Z M120,95A2,2 0 1,0 124,95A2,2 0 1,0 120,95Z"/>
+    <path android:fillColor="#D9534F" android:pathData="M84,127Q100,145 116,127Z"/>
+    <path android:fillColor="#F4A6A0" android:pathData="M92,135Q100,141 108,135Z"/>
+    <path android:strokeColor="#D9534F" android:strokeWidth="9" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M58,150 Q100,178 142,150"/>
+    <path android:fillColor="#F0B429" android:pathData="M93,167A7,7 0 1,0 107,167A7,7 0 1,0 93,167Z"/>
+</vector>

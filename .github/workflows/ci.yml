@@ -27,6 +27,12 @@ jobs:
       - name: Build, lint, unit test
         run: ./gradlew :app:assembleDebug :app:lintDebug :app:testDebugUnitTest --console=plain --no-daemon
 
+      - name: Debug-only receivers must not be in the release manifest
+        run: |
+          ./gradlew :app:processReleaseManifest --console=plain --no-daemon
+          if grep -q "Debug[A-Za-z]*Receiver" app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml; then
+            echo "release manifest contains a debug receiver"; exit 1; fi
+
       - name: Upload lint report
         if: always()
         uses: actions/upload-artifact@v4

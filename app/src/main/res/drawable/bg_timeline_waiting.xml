@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 予定（まだ先）の丸（破線） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/white" />
+    <stroke android:width="2dp" android:color="@color/planned_line" android:dashWidth="5dp" android:dashGap="3dp" />
+</shape>

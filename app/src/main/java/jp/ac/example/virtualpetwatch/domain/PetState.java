@@ -5,6 +5,8 @@ package jp.ac.example.virtualpetwatch.domain;
  * 健康状態の推測値ではない。
  */
 public enum PetState {
+    /** 朝で、まだ「おはよう」をもらっていない（起床予定の前後を問わない） */
+    WAKING,
     /** お世話（主にごはん）を待っている */
     HUNGRY,
     /** お世話済みで元気 */

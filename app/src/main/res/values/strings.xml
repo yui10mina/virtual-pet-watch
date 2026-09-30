@@ -23,6 +23,9 @@
     <string name="consent_decline_confirm_ok">閉じる</string>
     <string name="consent_decline_confirm_cancel">やめる</string>
     <string name="action_about">説明</string>
+    <string name="elder_tools_title">設定（ご家族・班員向け）</string>
+    <string name="logout_confirm_title">ログアウトしますか？</string>
+    <string name="logout_confirm_message">もう一度使うには、ログイン ID とパスワードの入力が必要です。</string>
     <string name="app_version_format">アプリの版: %1$s (%2$d)</string>
 
     <!-- ログイン -->
@@ -56,16 +59,29 @@
     <string name="status_not_logged_in">ログインしていません</string>
     <string name="status_logged_in">ログイン中: %1$s</string>
     <string name="action_invite_family">家族を招待</string>
-    <!-- ペットの表情と一言。状態は当日の記録と時刻から決める（健康の推測ではない） -->
-    <string name="pet_face_normal">🐶</string>
-    <string name="pet_face_happy">🐶💕</string>
-    <string name="pet_face_hungry">🐶🍚</string>
-    <string name="pet_face_sleeping">😴</string>
+    <!-- ペットの一言。表情は drawable/pet_*.xml。状態は当日の記録と時刻から決める（健康の推測ではない） -->
+    <string name="pet_name">ポチ</string>
     <string name="pet_waiting">元気に待ってるよ</string>
-    <string name="pet_hungry">おなかがすいたよ。ごはん、まだかな？</string>
+    <!-- 空腹の吹き出しは 2 行。仕組みは「本人が食べるとペットも食べる」 -->
+    <string name="pet_hungry">おなかがすいたよ…\nいっしょにごはんが食べたいな</string>
     <string name="pet_sleeping">すやすや…おやすみなさい</string>
-    <string name="pet_thanks">「%1$s」ありがとう！</string>
-    <string name="care_done_format">%1$s ✓</string>
+    <string name="pet_wake">おはよう！起きたかな？</string>
+    <!-- 保存できなかったとき。エラーではなくペットの言葉にする（資料 §4） -->
+    <string name="pet_retry">あとでもう一回おしえてね</string>
+    <!-- 記録直後の言葉（行動ごと。3 秒だけ表示） -->
+    <string name="thanks_wake">おはよう！\nきょうも いっしょだね</string>
+    <string name="thanks_meal">ごはんはおいしい！ありがとう</string>
+    <string name="thanks_walk">おさんぽ たのしかった！\nありがとう</string>
+    <string name="thanks_sleep">おやすみなさい…\nまた あしたね</string>
+    <string name="care_button_done_description">%1$s（%2$s に記録済み）</string>
+    <!-- ポチの日記（ペット目線の一文。同期状態は本人に見せない） -->
+    <string name="diary_title">%1$sの日記</string>
+    <string name="diary_caption">%1$sが書きました</string>
+    <string name="diary_empty">きょうはまだ何も書いていないよ。\nボタンを押すと%1$sが書くよ。</string>
+    <string name="diary_wake">おはようって言ってもらった</string>
+    <string name="diary_meal">いっしょにごはんを食べた</string>
+    <string name="diary_walk">いっしょにおさんぽした</string>
+    <string name="diary_sleep">おやすみって言ってもらった</string>
 
     <!-- ペットのおねがい通知（本人向け。義務ではなくお願い。健康・安否の語は使わない） -->
     <string name="channel_pet_prompt_name">ペットのおねがい</string>
@@ -81,22 +97,11 @@
     <string name="notification_rationale_message">ごはんやおさんぽの時間になると、ペットがお願いのお知らせを出します。お知らせが無くても、この画面でのお世話はいつでもできます。</string>
     <string name="notification_rationale_ok">お知らせを使う</string>
     <string name="notification_rationale_later">今はやめておく</string>
-    <string name="care_count_today">今日のお世話: %1$d件</string>
-    <string name="care_count_synced">今日のお世話: %1$d件（同期済み）</string>
-    <string name="care_count_pending">今日のお世話: %1$d件（送信待ち）</string>
-    <string name="care_count_sync_failed">今日のお世話: %1$d件（保存できませんでした）</string>
-    <string name="care_count_load_failed">今日のお世話: 取得失敗</string>
-    <string name="care_wake">起床</string>
+    <string name="care_wake">おはよう</string>
     <string name="care_meal">ごはん</string>
     <string name="care_walk">おさんぽ</string>
     <string name="care_sleep">おやすみ</string>
-    <string name="timeline_header">今日の記録</string>
-    <string name="sync_local">○</string>
-    <string name="sync_pending">送信待ち</string>
-    <string name="sync_done">同期済み</string>
-    <string name="sync_failed">保存できませんでした</string>
     <string name="time_unknown">--:--</string>
-    <string name="family_timeline_placeholder">家族タイムラインは次の実装で追加します</string>
 
     <!-- 家族グループ（招待） -->
     <string name="invite_title">家族グループ</string>
@@ -158,11 +163,25 @@
     <string name="family_load_failed">情報を読み込めませんでした。通信状態を確認してください。</string>
     <string name="family_sync_ok">同期済み</string>
     <string name="family_sync_unknown">未同期（端末と連絡が取れていません）</string>
-    <string name="family_item_late_sync">あとから届きました</string>
-    <string name="family_phrase_wake">起きたよ ☀</string>
-    <string name="family_phrase_meal">ごはんを食べたよ 🍚</string>
-    <string name="family_phrase_walk">お散歩したよ 🐕</string>
-    <string name="family_phrase_sleep">おやすみしたよ 🌙</string>
+    <!-- 絵文字は使わず線アイコンを添える（資料 §6） -->
+    <string name="family_phrase_wake">起きたよ</string>
+    <string name="family_phrase_meal">ごはんを食べたよ</string>
+    <string name="family_phrase_walk">お散歩したよ</string>
+    <string name="family_phrase_sleep">おやすみしたよ</string>
+    <!-- きょうの様子カードとタイムライン -->
+    <string name="family_today_caption">きょうの様子（本人が押した記録）</string>
+    <string name="family_summary_none">記録はまだありません</string>
+    <string name="family_summary_format">記録 %1$d件 ・ 最後の記録 %2$s</string>
+    <string name="family_timeline_title">きょうの記録</string>
+    <string name="family_timeline_caption">本人の端末の時刻</string>
+    <string name="family_label_wake">起床</string>
+    <string name="family_planned_format">%1$s（予定）</string>
+    <string name="family_note_late_sync">あとから届きました（端末の操作は %1$s、同期は %2$s）</string>
+    <string name="family_note_unconfirmed_notified">まだ記録がありません。確認待ち（%1$d分待ってお知らせ済み）</string>
+    <string name="family_note_unconfirmed_waiting">まだ記録がありません。確認待ち（%1$d分待ちました）</string>
+    <string name="family_note_planned_later">予定時刻はまだ先です</string>
+    <string name="family_note_planned_grace">%1$s まで待ってからお知らせします</string>
+    <string name="notifications_unread_description">お知らせ（未読 %1$d件）</string>
     <string name="family_disclaimer_link">この画面は本人が記録した事実を表示します。健康状態や安否の判定、緊急通報の代わりにはなりません。（タップで説明を読む）</string>
     <plurals name="family_unconfirmed">
         <item quantity="one">確認待ち %d件（予定時刻を過ぎています）</item>

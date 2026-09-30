@@ -9,6 +9,12 @@
 
     <dimen name="header_height">52dp</dimen>
     <dimen name="pet_panel_height">200dp</dimen>
+    <!-- 部屋（案A）: 高さ、床の高さ、ペットの大きさ -->
+    <dimen name="room_height">270dp</dimen>
+    <dimen name="room_floor_height">78dp</dimen>
+    <!-- ペット部品 200×262 を 0.7 倍相当で -->
+    <dimen name="pet_width">160dp</dimen>
+    <dimen name="pet_height">210dp</dimen>
 
     <!-- 高齢者向けの行動ボタン（requirements.md §4: 80dp 以上・間隔 24dp 以上・22sp 以上） -->
     <dimen name="care_button_min_height">88dp</dimen>
@@ -22,7 +28,7 @@
     <dimen name="text_header_title">20sp</dimen>
     <dimen name="text_role_button">20sp</dimen>
     <dimen name="text_login_title">28sp</dimen>
-    <dimen name="text_pet_face">64sp</dimen>
+    <dimen name="pet_face_size">120dp</dimen>
     <dimen name="text_pet">24sp</dimen>
     <dimen name="text_status">20sp</dimen>
     <dimen name="text_timeline">18sp</dimen>

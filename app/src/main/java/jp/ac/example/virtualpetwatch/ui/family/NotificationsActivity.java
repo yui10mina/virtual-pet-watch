@@ -1,5 +1,7 @@
 package jp.ac.example.virtualpetwatch.ui.family;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,6 +23,15 @@ import jp.ac.example.virtualpetwatch.data.NotificationRepository;
 
 /** 家族向けの確認通知の履歴（新しい順に 20 件）。 */
 public class NotificationsActivity extends AppCompatActivity {
+
+    private static final String PREFS = "family";
+    private static final String KEY_SEEN_AT = "notifications_seen_at";
+
+    /** お知らせ画面を最後に開いたときの、いちばん新しいお知らせの時刻（ミリ秒）。未読バッジに使う */
+    static long seenAtMillis(Context context) {
+        return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getLong(KEY_SEEN_AT, 0L);
+    }
 
     private static final DateTimeFormatter WHEN_FORMAT =
             DateTimeFormatter.ofPattern("M/d H:mm", Locale.JAPANESE);
@@ -95,6 +106,7 @@ public class NotificationsActivity extends AppCompatActivity {
     }
 
     private void render(List<NotificationRepository.Item> items) {
+        markSeen(this, items);
         container.removeAllViews();
         if (items.isEmpty()) {
             emptyText.setText(R.string.notifications_empty);
@@ -114,6 +126,18 @@ public class NotificationsActivity extends AppCompatActivity {
             state.setText(stateLabel(item.state));
             container.addView(row);
         }
+    }
+
+    /** いま届いているお知らせまでを既読にする（画面を開いている間に届いたものも含む） */
+    static void markSeen(Context context, List<NotificationRepository.Item> items) {
+        long latest = seenAtMillis(context);
+        for (NotificationRepository.Item item : items) {
+            if (item.createdAt != null) {
+                latest = Math.max(latest, item.createdAt.toDate().getTime());
+            }
+        }
+        SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        prefs.edit().putLong(KEY_SEEN_AT, latest).apply();
     }
 
     private String stateLabel(String state) {

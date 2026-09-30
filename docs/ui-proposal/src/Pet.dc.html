@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ペット部品</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:transparent}
+</style>
+</helmet>
+<div style="width: 240px; height: 300px; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: center">
+  <svg viewBox="{{viewBox}}" width="240" height="300" style="display: block; overflow: visible" aria-hidden="true">
+    <g opacity="{{bodyOpacity}}">
+      <path d="M146,206 Q182,196 176,160" fill="none" stroke="#8C5A3C" stroke-width="12" stroke-linecap="round" transform="{{tailT}}"/>
+      <ellipse cx="100" cy="200" rx="50" ry="46" fill="#E8B77E"/>
+      <ellipse cx="100" cy="212" rx="30" ry="26" fill="#F7E1C2"/>
+      <ellipse cx="70" cy="241" rx="17" ry="10" fill="#E8B77E"/>
+      <ellipse cx="130" cy="241" rx="17" ry="10" fill="#E8B77E"/>
+      <path d="{{blanketD}}" fill="#B9C6E4"/>
+    </g>
+    <ellipse cx="58" cy="{{earY}}" rx="20" ry="30" fill="#8C5A3C" transform="{{earLT}}"/>
+    <ellipse cx="142" cy="{{earY}}" rx="20" ry="30" fill="#8C5A3C" transform="{{earRT}}"/>
+    <ellipse cx="100" cy="105" rx="58" ry="52" fill="#E8B77E"/>
+    <ellipse cx="100" cy="123" rx="30" ry="22" fill="#F7E1C2"/>
+    <ellipse cx="100" cy="117" rx="8" ry="6" fill="#3A2A22"/>
+    <circle cx="66" cy="119" r="8" fill="#F4A6A0"/>
+    <circle cx="134" cy="119" r="8" fill="#F4A6A0"/>
+    <path d="{{eyeD}}" fill="{{eyeFill}}" stroke="{{eyeStroke}}" stroke-width="4" stroke-linecap="round"/>
+    <path d="{{hiD}}" fill="#FFFFFF"/>
+    <path d="{{browD}}" fill="none" stroke="#3A2A22" stroke-width="3" stroke-linecap="round"/>
+    <path d="{{mouthD}}" fill="{{mouthFill}}" stroke="{{mouthStroke}}" stroke-width="3" stroke-linecap="round"/>
+    <path d="{{tongueD}}" fill="#F4A6A0"/>
+    <path d="{{droolD}}" fill="#7FB3E6"/>
+    <g opacity="{{bodyOpacity}}">
+      <path d="M58,150 Q100,178 142,150" fill="none" stroke="{{collar}}" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="100" cy="167" r="7" fill="#F0B429"/>
+    </g>
+    <path d="{{sparkD}}" fill="#F0B429"/>
+    <path d="{{zD}}" fill="none" stroke="#6B7A99" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="{{acc1D}}" fill="{{acc1F}}"/>
+    <path d="{{acc2D}}" fill="{{acc2F}}"/>
+    <path d="{{acc3D}}" fill="{{acc3F}}"/>
+  </svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pose":{"editor":"enum","options":["normal","happy","hungry","sleeping","wake","walk"],"default":"normal","section":"ペット"},"accessory":{"editor":"enum","options":["none","bowl","bowl-full","ball","nightcap","scarf","blanket"],"default":"none","section":"ペット"},"collar":{"editor":"color","default":"#D9534F","options":["#D9534F","#3E8E6E","#4A78C2","#F0B429"],"section":"ペット"},"faceOnly":{"editor":"boolean","default":false,"section":"ペット"},"$preview":{"width":240,"height":300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pose = this.props.pose || 'normal';
+    const acc = this.props.accessory || 'none';
+    const collar = this.props.collar || '#D9534F';
+    const faceOnly = !!this.props.faceOnly;
+
+    const EYES = 'M74,97A6,6 0 1,0 86,97A6,6 0 1,0 74,97Z M114,97A6,6 0 1,0 126,97A6,6 0 1,0 114,97Z';
+    const HI = 'M80,95A2,2 0 1,0 84,95A2,2 0 1,0 80,95Z M120,95A2,2 0 1,0 124,95A2,2 0 1,0 120,95Z';
+    const SMILE = 'M88,129Q100,137 112,129';
+    const OPEN = 'M84,127Q100,145 116,127Z';
+    const TONGUE = 'M92,135Q100,141 108,135Z';
+
+    const base = {
+      earY: 71, earA: 20, tailA: 0,
+      eyeD: EYES, eyeFill: '#2B2B2B', eyeStroke: 'none', hiD: HI, browD: '',
+      mouthD: SMILE, mouthFill: 'none', mouthStroke: '#3A2A22',
+      tongueD: '', sparkD: '', zD: '', droolD: ''
+    };
+    const POSES = {
+      normal: {},
+      happy: {
+        earY: 65, earA: 35, tailA: -25,
+        eyeD: 'M72,97Q80,87 88,97 M112,97Q120,87 128,97', eyeFill: 'none', eyeStroke: '#2B2B2B', hiD: '',
+        mouthD: OPEN, mouthFill: '#D9534F', mouthStroke: 'none', tongueD: TONGUE,
+        sparkD: 'M38,32L42,39L38,46L34,39Z M162,28L166,35L162,42L158,35Z M174,58L178,65L174,72L170,65Z'
+      },
+      hungry: {
+        earY: 81, earA: 5, tailA: 15,
+        eyeD: 'M73,99A7,7 0 1,0 87,99A7,7 0 1,0 73,99Z M113,99A7,7 0 1,0 127,99A7,7 0 1,0 113,99Z',
+        hiD: 'M80,97A2,2 0 1,0 84,97A2,2 0 1,0 80,97Z M120,97A2,2 0 1,0 124,97A2,2 0 1,0 120,97Z',
+        browD: 'M70,85L88,89 M130,85L112,89',
+        mouthD: 'M90,135Q100,127 110,135',
+        droolD: 'M99,139A5,7 0 1,0 109,139A5,7 0 1,0 99,139Z'
+      },
+      sleeping: {
+        earY: 85, earA: -5, tailA: 20,
+        eyeD: 'M72,99Q80,105 88,99 M112,99Q120,105 128,99', eyeFill: 'none', eyeStroke: '#2B2B2B', hiD: '',
+        mouthD: 'M92,131Q100,135 108,131',
+        zD: 'M144,47L152,47L144,55L152,55 M158,29L169,29L158,40L169,40'
+      },
+      wake: {
+        earY: 74, earA: 10, tailA: 5,
+        eyeD: 'M72,98Q80,102 88,98 M112,98Q120,102 128,98', eyeFill: 'none', eyeStroke: '#2B2B2B', hiD: '',
+        mouthD: 'M92,130A8,9 0 1,0 108,130A8,9 0 1,0 92,130Z', mouthFill: '#3A2A22', mouthStroke: 'none',
+        sparkD: 'M22,44L30,50L22,56Z M36,26L44,31L36,36Z M14,70L22,74L14,78Z'
+      },
+      walk: {
+        earY: 63, earA: 48, tailA: -38,
+        mouthD: OPEN, mouthFill: '#D9534F', mouthStroke: 'none', tongueD: TONGUE
+      }
+    };
+    const p = Object.assign({}, base, POSES[pose] || {});
+
+    const BOWL = {
+      acc1D: 'M6,238 Q6,262 30,262 L60,262 Q84,262 84,238 Z', acc1F: '#4A78C2',
+      acc2D: 'M2,232 L88,232 L88,240 L2,240 Z', acc2F: '#2F5FA3'
+    };
+    const ACCS = {
+      none: {},
+      bowl: BOWL,
+      'bowl-full': Object.assign({}, BOWL, { acc3D: 'M12,232 Q45,208 78,232 Z', acc3F: '#FFFFFF' }),
+      ball: {
+        acc1D: 'M148,238A20,20 0 1,0 188,238A20,20 0 1,0 148,238Z', acc1F: '#D9534F',
+        acc2D: 'M149,232 Q168,250 187,232 L188,242 Q168,262 148,242 Z', acc2F: '#FFFFFF'
+      },
+      nightcap: {
+        acc1D: 'M60,64 L104,4 L144,58 Z', acc1F: '#6B7A99',
+        acc2D: 'M54,62 Q100,42 150,58 L152,72 Q100,58 52,78 Z', acc2F: '#FFFFFF',
+        acc3D: 'M95,6A9,9 0 1,0 113,6A9,9 0 1,0 95,6Z', acc3F: '#FFFFFF'
+      },
+      scarf: {
+        acc1D: 'M54,150 Q100,184 146,150 L150,168 Q100,204 50,168 Z', acc1F: '#D9534F',
+        acc2D: 'M118,176 L136,222 L108,214 Z', acc2F: '#D9534F',
+        acc3D: 'M114,190 L130,196 L128,206 L112,200 Z', acc3F: '#FFFFFF'
+      },
+      blanket: { blanketD: 'M38,196 Q100,178 162,196 L168,252 Q100,266 32,252 Z' }
+    };
+    const a = Object.assign({ acc1D: '', acc1F: 'none', acc2D: '', acc2F: 'none', acc3D: '', acc3F: 'none', blanketD: '' }, ACCS[acc] || {});
+
+    return Object.assign({}, p, a, {
+      collar: collar,
+      viewBox: faceOnly ? '0 0 200 200' : '0 0 200 262',
+      bodyOpacity: faceOnly ? 0 : 1,
+      earLT: 'rotate(' + p.earA + ' 58 ' + p.earY + ')',
+      earRT: 'rotate(' + (-p.earA) + ' 142 ' + p.earY + ')',
+      tailT: 'rotate(' + p.tailA + ' 146 206)'
+    });
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 昼の窓。コードで描いた自前の絵（案A あたたかい部屋） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp" android:height="90dp"
+    android:viewportWidth="100" android:viewportHeight="90">
+    <path android:fillColor="#FFFFFF" android:pathData="M14,0H86A14,14 0 0 1 100,14V76A14,14 0 0 1 86,90H14A14,14 0 0 1 0,76V14A14,14 0 0 1 14,0Z"/>
+    <path android:fillColor="#B9DDF5" android:pathData="M15,6H85A9,9 0 0 1 94,15V75A9,9 0 0 1 85,84H15A9,9 0 0 1 6,75V15A9,9 0 0 1 15,6Z"/>
+    <path android:fillColor="#F7C948" android:pathData="M56,22A14,14 0 1,0 84,22A14,14 0 1,0 56,22Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M23,56H53A7,7 0 0 1 60,63V63A7,7 0 0 1 53,70H23A7,7 0 0 1 16,63V63A7,7 0 0 1 23,56Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M47.6,6H52.4A0.1,0.1 0 0 1 52.5,6.1V83.9A0.1,0.1 0 0 1 52.4,84H47.6A0.1,0.1 0 0 1 47.5,83.9V6.1A0.1,0.1 0 0 1 47.6,6Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M6.1,42.5H93.9A0.1,0.1 0 0 1 94,42.6V47.4A0.1,0.1 0 0 1 93.9,47.5H6.1A0.1,0.1 0 0 1 6,47.4V42.6A0.1,0.1 0 0 1 6.1,42.5Z"/>
+</vector>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ごはんの入った器（ごはんを記録すると出る）。コードで描いた自前の絵（案A あたたかい部屋） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="56dp"
+    android:viewportWidth="64" android:viewportHeight="56">
+    <path android:fillColor="#FFFFFF" android:pathData="M8,26 Q32,4 56,26 Z"/>
+    <path android:fillColor="#4A78C2" android:pathData="M4,26 Q4,50 26,50 L38,50 Q60,50 60,26 Z"/>
+    <path android:fillColor="#2F5FA3" android:pathData="M4,22H60A4,4 0 0 1 64,26V26A4,4 0 0 1 60,30H4A4,4 0 0 1 0,26V26A4,4 0 0 1 4,22Z"/>
+</vector>
