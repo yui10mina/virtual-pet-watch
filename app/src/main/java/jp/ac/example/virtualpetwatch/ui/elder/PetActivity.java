@@ -53,6 +53,7 @@ import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
 import jp.ac.example.virtualpetwatch.domain.TimeOfDay;
 import jp.ac.example.virtualpetwatch.notify.PetPromptScheduler;
 import jp.ac.example.virtualpetwatch.notify.PromptStore;
+import jp.ac.example.virtualpetwatch.ui.common.CareTypeUi;
 import jp.ac.example.virtualpetwatch.ui.common.ConsentActivity;
 
 /**
@@ -511,9 +512,9 @@ public class PetActivity extends AppCompatActivity {
             TextView text = row.findViewById(R.id.row_text);
             String at = recordedTimes.get(type);
             time.setText(at == null ? getString(R.string.time_unknown) : at);
-            icon.setImageResource(iconFor(type));
+            icon.setImageResource(CareTypeUi.iconFor(type));
             icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ink)));
-            tint(icon, tintFor(type));
+            tint(icon, CareTypeUi.tintFor(type));
             text.setText(diaryFor(type));
             diaryRows.addView(row);
         }
@@ -521,22 +522,7 @@ public class PetActivity extends AppCompatActivity {
 
     /** "H:mm" 同士を分で比べる。取れない時刻は末尾にする */
     private static int compareTimes(String a, String b) {
-        return Integer.compare(minutesOf(a), minutesOf(b));
-    }
-
-    private static int minutesOf(String hhmm) {
-        if (hhmm == null) {
-            return Integer.MAX_VALUE;
-        }
-        String[] parts = hhmm.split(":");
-        if (parts.length != 2) {
-            return Integer.MAX_VALUE;
-        }
-        try {
-            return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
-        } catch (NumberFormatException e) {
-            return Integer.MAX_VALUE;
-        }
+        return Integer.compare(CareTypeUi.minutesOf(a), CareTypeUi.minutesOf(b));
     }
 
     // ── 種別ごとの文言・絵 ──
@@ -581,34 +567,6 @@ public class PetActivity extends AppCompatActivity {
             case SLEEP:
             default:
                 return R.string.diary_sleep;
-        }
-    }
-
-    private static @DrawableRes int iconFor(CareType type) {
-        switch (type) {
-            case WAKE:
-                return R.drawable.ic_sun;
-            case MEAL:
-                return R.drawable.ic_bowl;
-            case WALK:
-                return R.drawable.ic_paw;
-            case SLEEP:
-            default:
-                return R.drawable.ic_moon;
-        }
-    }
-
-    private static @ColorRes int tintFor(CareType type) {
-        switch (type) {
-            case WAKE:
-                return R.color.tint_wake;
-            case MEAL:
-                return R.color.tint_meal;
-            case WALK:
-                return R.color.tint_walk;
-            case SLEEP:
-            default:
-                return R.color.tint_sleep;
         }
     }
 

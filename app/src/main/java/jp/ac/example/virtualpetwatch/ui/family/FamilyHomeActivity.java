@@ -11,7 +11,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.ColorRes;
-import androidx.annotation.DrawableRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -41,6 +40,7 @@ import jp.ac.example.virtualpetwatch.data.SummaryRepository;
 import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
 import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
+import jp.ac.example.virtualpetwatch.ui.common.CareTypeUi;
 import jp.ac.example.virtualpetwatch.ui.common.ConsentActivity;
 
 /**
@@ -271,7 +271,7 @@ public class FamilyHomeActivity extends AppCompatActivity {
             String last = null;
             for (SummaryRepository.Item item : items) {
                 String at = timeOf(item, zone);
-                if (last == null || minutesOf(at) > minutesOf(last)) {
+                if (last == null || CareTypeUi.minutesOf(at) > CareTypeUi.minutesOf(last)) {
                     last = at;
                 }
             }
@@ -342,7 +342,7 @@ public class FamilyHomeActivity extends AppCompatActivity {
             }
             rows.add(row);
         }
-        rows.sort((a, b) -> Integer.compare(minutesOf(a.time), minutesOf(b.time)));
+        rows.sort((a, b) -> Integer.compare(CareTypeUi.minutesOf(a.time), CareTypeUi.minutesOf(b.time)));
 
         timelineEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
         LayoutInflater inflater = LayoutInflater.from(this);
@@ -362,7 +362,7 @@ public class FamilyHomeActivity extends AppCompatActivity {
 
         time.setText(row.time);
         text.setText(row.text);
-        circle.setImageResource(iconFor(row.type));
+        circle.setImageResource(CareTypeUi.iconFor(row.type));
         @ColorRes int ink;
         switch (row.kind) {
             case DONE:
@@ -370,7 +370,7 @@ public class FamilyHomeActivity extends AppCompatActivity {
                 circle.setBackgroundResource(R.drawable.bg_timeline_done);
                 if (circle.getBackground() instanceof GradientDrawable) {
                     ((GradientDrawable) circle.getBackground().mutate())
-                            .setColor(ContextCompat.getColor(this, tintFor(row.type)));
+                            .setColor(ContextCompat.getColor(this, CareTypeUi.tintFor(row.type)));
                 }
                 time.setTextColor(ContextCompat.getColor(this, R.color.ink));
                 text.setTextColor(ContextCompat.getColor(this, R.color.ink));
@@ -401,6 +401,11 @@ public class FamilyHomeActivity extends AppCompatActivity {
     /** 未読のお知らせの数。お知らせ画面を開いた時刻より新しいものを数える。 */
     private void renderBadge() {
         long seenAt = NotificationsActivity.seenAtMillis(this);
+        if (seenAt == 0L && !notifications.isEmpty()) {
+            // 端末に入れた直後は過去のお知らせを未読にしない（いま届いている分までを既読扱い）
+            NotificationsActivity.markSeen(this, notifications);
+            seenAt = NotificationsActivity.seenAtMillis(this);
+        }
         int unread = 0;
         for (NotificationRepository.Item item : notifications) {
             if (item.createdAt != null && item.createdAt.toDate().getTime() > seenAt) {
@@ -458,18 +463,6 @@ public class FamilyHomeActivity extends AppCompatActivity {
         return item.occurredAt.toDate().toInstant().atZone(zone).toLocalTime().format(TIME_FORMAT);
     }
 
-    private static int minutesOf(String hhmm) {
-        if (hhmm == null) {
-            return Integer.MAX_VALUE;
-        }
-        String[] parts = hhmm.split(":");
-        try {
-            return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
-        } catch (RuntimeException e) {
-            return Integer.MAX_VALUE;
-        }
-    }
-
     private static ZoneId zoneOf(String timeZone) {
         if (timeZone == null) {
             return ZoneId.systemDefault();
@@ -510,31 +503,4 @@ public class FamilyHomeActivity extends AppCompatActivity {
         }
     }
 
-    private static @DrawableRes int iconFor(CareType type) {
-        switch (type) {
-            case WAKE:
-                return R.drawable.ic_sun;
-            case MEAL:
-                return R.drawable.ic_bowl;
-            case WALK:
-                return R.drawable.ic_paw;
-            case SLEEP:
-            default:
-                return R.drawable.ic_moon;
-        }
-    }
-
-    private static @ColorRes int tintFor(CareType type) {
-        switch (type) {
-            case WAKE:
-                return R.color.tint_wake;
-            case MEAL:
-                return R.color.tint_meal;
-            case WALK:
-                return R.color.tint_walk;
-            case SLEEP:
-            default:
-                return R.color.tint_sleep;
-        }
-    }
 }

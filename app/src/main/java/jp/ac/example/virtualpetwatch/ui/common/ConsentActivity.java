@@ -77,13 +77,19 @@ public class ConsentActivity extends AppCompatActivity {
         findViewById(R.id.invite_button).setVisibility(elder ? View.VISIBLE : View.GONE);
         findViewById(R.id.invite_button).setOnClickListener(view ->
                 startActivity(new Intent(this, InviteActivity.class)));
-        findViewById(R.id.logout_button).setOnClickListener(view -> {
-            AuthRepository auth = AuthRepository.create(this);
-            if (auth != null) {
-                auth.signOut();
-            }
-            AppRouter.routeAndFinish(this);
-        });
+        // 誤タップでログアウトすると本人にはやり直しが難しいので、一度だけ確認する
+        findViewById(R.id.logout_button).setOnClickListener(view -> new AlertDialog.Builder(this)
+                .setTitle(R.string.logout_confirm_title)
+                .setMessage(R.string.logout_confirm_message)
+                .setPositiveButton(R.string.action_logout, (d, w) -> {
+                    AuthRepository auth = AuthRepository.create(this);
+                    if (auth != null) {
+                        auth.signOut();
+                    }
+                    AppRouter.routeAndFinish(this);
+                })
+                .setNegativeButton(R.string.consent_decline_confirm_cancel, null)
+                .show());
     }
 
     /** 一番下に版を出す。問い合わせや不具合報告で「どの版か」を聞けるようにする */

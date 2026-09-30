@@ -106,7 +106,7 @@ public class NotificationsActivity extends AppCompatActivity {
     }
 
     private void render(List<NotificationRepository.Item> items) {
-        markSeen(items);
+        markSeen(this, items);
         container.removeAllViews();
         if (items.isEmpty()) {
             emptyText.setText(R.string.notifications_empty);
@@ -128,14 +128,15 @@ public class NotificationsActivity extends AppCompatActivity {
         }
     }
 
-    private void markSeen(List<NotificationRepository.Item> items) {
-        long latest = seenAtMillis(this);
+    /** いま届いているお知らせまでを既読にする（画面を開いている間に届いたものも含む） */
+    static void markSeen(Context context, List<NotificationRepository.Item> items) {
+        long latest = seenAtMillis(context);
         for (NotificationRepository.Item item : items) {
             if (item.createdAt != null) {
                 latest = Math.max(latest, item.createdAt.toDate().getTime());
             }
         }
-        SharedPreferences prefs = getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         prefs.edit().putLong(KEY_SEEN_AT, latest).apply();
     }
 
