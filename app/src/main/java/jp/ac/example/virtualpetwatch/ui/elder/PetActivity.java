@@ -44,6 +44,7 @@ import jp.ac.example.virtualpetwatch.R;
 import jp.ac.example.virtualpetwatch.data.CareEventRepository;
 import jp.ac.example.virtualpetwatch.data.DeviceRepository;
 import jp.ac.example.virtualpetwatch.data.FirestoreFields;
+import jp.ac.example.virtualpetwatch.data.GroupRepository;
 import jp.ac.example.virtualpetwatch.data.RoutineRepository;
 import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
@@ -209,6 +210,11 @@ public class PetActivity extends AppCompatActivity {
         handler.postDelayed(clockTick, CLOCK_TICK_MS);
         if (usageLogRepository != null && careEventRepository != null) {
             usageLogRepository.appOpened(careEventRepository.getGroupId());
+        }
+        // サーバーの確認判定が本人の端末と同じタイムゾーンで行われるようにする
+        GroupRepository groups = GroupRepository.create(this);
+        if (groups != null && careEventRepository != null) {
+            groups.syncPersonalGroupTimezone();
         }
     }
 

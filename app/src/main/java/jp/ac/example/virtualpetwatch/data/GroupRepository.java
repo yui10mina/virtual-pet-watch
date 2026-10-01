@@ -123,6 +123,30 @@ public final class GroupRepository {
         });
     }
 
+    /**
+     * 個人グループの timezone を、いまの本人端末のタイムゾーンに合わせる（違うときだけ書く）。
+     *
+     * サーバーの確認判定（予定時刻・通知の時間帯・「今日」の区切り）はグループの timezone で行う。
+     * 本人の端末は自分のタイムゾーンで記録するので、両者がずれると判定が数時間ずれる。
+     * 作成時の値のまま固定せず、本人画面を開くたびに確かめる（本人＝管理者だけが更新できる）。
+     */
+    public Task<Void> syncPersonalGroupTimezone() {
+        DocumentReference groupRef = groupRef(user.getUid());
+        String deviceZone = TimeZone.getDefault().getID();
+        return groupRef.get().continueWithTask(task -> {
+            if (!task.isSuccessful() || task.getResult() == null || !task.getResult().exists()) {
+                return Tasks.forResult(null);
+            }
+            if (deviceZone.equals(task.getResult().getString(GROUP_TIMEZONE))) {
+                return Tasks.forResult(null);
+            }
+            Map<String, Object> update = new HashMap<>();
+            update.put(GROUP_TIMEZONE, deviceZone);
+            update.put(GROUP_UPDATED_AT, FieldValue.serverTimestamp());
+            return groupRef.update(update);
+        });
+    }
+
     /** 既に別の役割（family）で登録済みのユーザーが本人として登録しようとした。 */
     public static final class RoleConflictException extends IllegalStateException {
         private final String existingRole;

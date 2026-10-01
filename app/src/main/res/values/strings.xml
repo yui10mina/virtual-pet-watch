@@ -181,6 +181,7 @@
     <string name="family_note_unconfirmed_waiting">まだ記録がありません。確認待ち（%1$d分待ちました）</string>
     <string name="family_note_planned_later">予定時刻はまだ先です</string>
     <string name="family_note_planned_grace">%1$s まで待ってからお知らせします</string>
+    <string name="family_note_planned_soon">待つ時間を過ぎました。まもなく確認します</string>
     <string name="notifications_unread_description">お知らせ（未読 %1$d件）</string>
     <string name="family_disclaimer_link">この画面は本人が記録した事実を表示します。健康状態や安否の判定、緊急通報の代わりにはなりません。（タップで説明を読む）</string>
     <plurals name="family_unconfirmed">
