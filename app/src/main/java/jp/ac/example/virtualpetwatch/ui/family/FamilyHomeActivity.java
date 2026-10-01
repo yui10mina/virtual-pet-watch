@@ -304,7 +304,8 @@ public class FamilyHomeActivity extends AppCompatActivity {
     private void renderTimeline(Map<CareType, SummaryRepository.Item> byType, ZoneId zone) {
         timelineContainer.removeAllViews();
         List<Row> rows = new ArrayList<>();
-        LocalTime now = LocalTime.now();
+        // 予定の時刻は本人側（グループ）のタイムゾーンの値なので、「いま」も同じタイムゾーンで比べる
+        LocalTime now = LocalTime.now(zone);
         Set<String> notified = notifiedRoutineIdsToday();
 
         for (CareType type : ORDER) {
@@ -337,6 +338,9 @@ public class FamilyHomeActivity extends AppCompatActivity {
                         : R.string.family_note_unconfirmed_waiting, routine.getGraceMinutes());
             } else if (now.isBefore(routine.getExpectedTime())) {
                 row.note = getString(R.string.family_note_planned_later);
+            } else if (routine.isOverdue(now)) {
+                // サーバーの確認は 15 分ごと。待つ時間を過ぎてから次の確認までのあいだ
+                row.note = getString(R.string.family_note_planned_soon);
             } else {
                 row.note = getString(R.string.family_note_planned_grace, routine.deadline().format(TIME_FORMAT));
             }

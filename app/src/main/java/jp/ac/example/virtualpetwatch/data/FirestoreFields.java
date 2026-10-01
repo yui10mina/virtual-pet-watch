@@ -34,6 +34,7 @@ public final class FirestoreFields {
     public static final String GROUP_NAME = "name";
     public static final String GROUP_TIMEZONE = "timezone";
     public static final String GROUP_CREATED_AT = "createdAt";
+    public static final String GROUP_UPDATED_AT = "updatedAt";
 
     // ── groups/{groupId}/members/{uid} ──
     public static final String MEMBER_ROLE = "role";

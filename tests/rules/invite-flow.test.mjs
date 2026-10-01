@@ -416,6 +416,11 @@ await check("本人は自分の users の role / groupId を変えられない�
   await assertFails(updateDoc(profileRef(asElder, ELDER), { groupId: "other-group" }));
   await assertSucceeds(updateDoc(profileRef(asElder, ELDER), { displayName: "新しい名前", updatedAt: serverTimestamp() }));
 });
+await check("本人（管理者）はグループの timezone を端末に合わせて更新できる（文字列のみ）", async () => {
+  await assertSucceeds(updateDoc(groupRef(asElder), { timezone: "Asia/Tokyo", updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(groupRef(asElder), { timezone: 9 }));
+  await assertFails(updateDoc(groupRef(asElder), { timezone: "Asia/Tokyo", createdAt: serverTimestamp() }));
+});
 await check("本人（管理者）は招待コードを削除できる", async () => {
   await assertSucceeds(deleteDoc(inviteRef(asElder)));
 });
