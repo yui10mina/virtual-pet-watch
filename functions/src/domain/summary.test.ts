@@ -4,8 +4,8 @@ import { buildDailySummary, deviceSyncOf, petStateOf, type CareEventInput } from
 const now = new Date("2026-09-04T03:00:00Z"); // 12:00 JST
 const at = (iso: string) => new Date(iso);
 
-function event(type: string, occurred: string, created = occurred, label?: string): CareEventInput {
-  return { type, label, occurredAt: at(occurred), createdAt: at(created) };
+function event(type: string, occurred: string, created = occurred, label?: string, routineId?: string): CareEventInput {
+  return { type, routineId, label, occurredAt: at(occurred), createdAt: at(created) };
 }
 
 describe("buildDailySummary", () => {
@@ -23,6 +23,7 @@ describe("buildDailySummary", () => {
     });
     expect(summary.items.map((i) => i.type)).toEqual(["wake", "meal"]);
     expect(summary.items[0].label).toBe("起床");
+    expect(summary.items[0].routineId).toBe("wake");
     expect(summary.items[0].syncDelaySec).toBe(15 * 60);
     expect(summary.items[1].syncDelaySec).toBe(5);
   });
@@ -41,23 +42,48 @@ describe("buildDailySummary", () => {
       meal: "unconfirmed",
       walk: "waiting",
       sleep: "disabled",
+      medicine: "disabled",
     });
     expect(summary.completedCount).toBe(1);
     expect(summary.unconfirmedCount).toBe(1);
     expect(summary.petState).toBe("hungry");
   });
 
-  it("uses group routines when present", () => {
+  it("uses group routines when present, with one status per slot", () => {
     const summary = buildDailySummary({
       localDate: "2026-09-04",
-      events: [],
-      routines: { meal: { type: "meal", expectedTime: "13:00", graceMinutes: 60, enabled: true } },
+      events: [event("meal", "2026-09-03T23:05:00Z", undefined, "ごはん", "meal")],
+      routines: {
+        meal: {
+          type: "meal",
+          slots: [
+            { expectedTime: "08:00", graceMinutes: 60, enabled: true },
+            { expectedTime: "13:00", graceMinutes: 60, enabled: true },
+          ],
+        },
+      },
       nowMinutes: 12 * 60,
       elderLastSeenAt: now,
       now,
     });
-    expect(summary.routineStatus.meal).toBe("waiting");
+    expect(summary.routineStatus.meal).toBe("done");
+    expect(summary.routineStatus.meal_1).toBe("waiting");
     expect(summary.petState).toBe("normal");
+  });
+
+  it("treats a legacy event without routineId, or with a mismatched one, as the first slot", () => {
+    const summary = buildDailySummary({
+      localDate: "2026-09-04",
+      events: [
+        event("walk", "2026-09-04T00:00:00Z"),
+        event("meal", "2026-09-03T23:05:00Z", undefined, undefined, "walk_1"),
+      ],
+      routines: {},
+      nowMinutes: 12 * 60,
+      elderLastSeenAt: now,
+      now,
+    });
+    expect(summary.items.map((i) => i.routineId)).toEqual(["meal", "walk"]);
   });
 
   it("ignores unknown types and events without occurredAt", () => {
@@ -83,7 +109,17 @@ describe("buildDailySummary", () => {
 });
 
 describe("petStateOf", () => {
-  const none = new Set<"wake" | "meal" | "walk" | "sleep">();
+  const none = new Set<string>();
+  const threeMeals = {
+    meal: {
+      type: "meal" as const,
+      slots: [
+        { expectedTime: "08:00", graceMinutes: 60, enabled: true },
+        { expectedTime: "12:00", graceMinutes: 60, enabled: true },
+        { expectedTime: "18:00", graceMinutes: 60, enabled: true },
+      ],
+    },
+  };
   it("sleeping before wake time", () => {
     expect(petStateOf(6 * 60, none, {})).toBe("sleeping");
   });
@@ -92,6 +128,11 @@ describe("petStateOf", () => {
   });
   it("hungry after meal time without meal", () => {
     expect(petStateOf(9 * 60, none, {})).toBe("hungry");
+  });
+  it("hungry again when a later meal slot is due and unrecorded", () => {
+    expect(petStateOf(11 * 60, new Set(["wake", "meal"]), threeMeals)).toBe("normal");
+    expect(petStateOf(12 * 60, new Set(["wake", "meal"]), threeMeals)).toBe("hungry");
+    expect(petStateOf(12 * 60, new Set(["wake", "meal", "meal_1"]), threeMeals)).toBe("normal");
   });
   it("sleeping once sleep recorded", () => {
     expect(petStateOf(10 * 60, new Set(["sleep"]), {})).toBe("sleeping");

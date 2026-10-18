@@ -4,13 +4,23 @@
  * 家族画面はこのドキュメントだけを読む（生の careEvents は読まない）。
  * 健康状態の推測値は含めず、「何時に何をしたか」「予定に対して待ち／未確認か」
  * 「端末と連絡が取れているか」だけを載せる（architecture-v2.md §5, §9）。
+ * routineStatus は枠（slotKey）ごと: { wake: "done", meal: "done", meal_1: "waiting", ... }
  */
 import { CARE_TYPES, isCareType, type CareType } from "./careType";
-import { evaluateRoutine, type Routine, type RoutineStatus } from "./routine";
+import {
+  evaluateRoutine,
+  parseSlotKey,
+  parseTimeToMinutes,
+  recordedType,
+  type Routine,
+  type RoutineStatus,
+} from "./routine";
 
 /** careEvents の 1 件（Firestore から読んだ後、Date に変換済み） */
 export interface CareEventInput {
   type: string;
+  /** 枠の識別子（"meal_1" など）。無ければ type と同じ（旧形式） */
+  routineId?: string;
   label?: string;
   occurredAt: Date | null;
   createdAt: Date | null;
@@ -18,6 +28,7 @@ export interface CareEventInput {
 
 export interface SummaryItem {
   type: CareType;
+  routineId: string;
   label: string;
   occurredAt: Date;
   /** サーバー到着が端末操作よりどれだけ遅れたか（秒）。10 分以上なら「あとから届いた」表示に使う */
@@ -30,19 +41,21 @@ export type DeviceSync = "synced" | "unknown";
 export interface DailySummary {
   localDate: string;
   items: SummaryItem[];
-  routineStatus: Record<CareType, RoutineStatus>;
+  /** 枠ごとの状態（キーは slotKey） */
+  routineStatus: Record<string, RoutineStatus>;
   petState: PetState;
   deviceSync: DeviceSync;
   completedCount: number;
   unconfirmedCount: number;
 }
 
-/** 決定待ちの既定値案（Android 側 RoutineSchedule.defaultFor と同じ） */
+/** 既定値（Android 側 RoutineSchedule.defaultFor と同じ）。おくすりは家族が設定するまで判定しない */
 export const DEFAULT_ROUTINES: Record<CareType, Routine> = {
-  wake: { type: "wake", expectedTime: "07:30", graceMinutes: 90, enabled: true },
-  meal: { type: "meal", expectedTime: "08:00", graceMinutes: 120, enabled: true },
-  walk: { type: "walk", expectedTime: "15:00", graceMinutes: 180, enabled: true },
-  sleep: { type: "sleep", expectedTime: "21:30", graceMinutes: 0, enabled: false },
+  wake: { type: "wake", slots: [{ expectedTime: "07:30", graceMinutes: 90, enabled: true, promptEnabled: true }] },
+  meal: { type: "meal", slots: [{ expectedTime: "08:00", graceMinutes: 120, enabled: true, promptEnabled: true }] },
+  walk: { type: "walk", slots: [{ expectedTime: "15:00", graceMinutes: 180, enabled: true, promptEnabled: true }] },
+  sleep: { type: "sleep", slots: [{ expectedTime: "21:30", graceMinutes: 0, enabled: false, promptEnabled: false }] },
+  medicine: { type: "medicine", slots: [{ expectedTime: "08:30", graceMinutes: 120, enabled: false, promptEnabled: false }] },
 };
 
 /** 端末と連絡が取れていないとみなす閾値（案: 6 時間） */
@@ -65,17 +78,18 @@ export interface BuildInput {
 
 export function buildDailySummary(input: BuildInput): DailySummary {
   const items = normalizeEvents(input.events);
-  const recorded = new Set<CareType>(items.map((item) => item.type));
+  const recorded = new Set<string>(items.map((item) => item.routineId));
 
-  const routineStatus = {} as Record<CareType, RoutineStatus>;
+  const routineStatus: Record<string, RoutineStatus> = {};
   let completedCount = 0;
   let unconfirmedCount = 0;
   for (const type of CARE_TYPES) {
     const routine = input.routines[type] ?? DEFAULT_ROUTINES[type];
-    const status = evaluateRoutine(routine, input.nowMinutes, recorded).status;
-    routineStatus[type] = status;
-    if (status === "done") completedCount += 1;
-    if (status === "unconfirmed") unconfirmedCount += 1;
+    for (const evaluation of evaluateRoutine(routine, input.nowMinutes, recorded)) {
+      routineStatus[evaluation.slotKey] = evaluation.status;
+      if (evaluation.status === "done") completedCount += 1;
+      if (evaluation.status === "unconfirmed") unconfirmedCount += 1;
+    }
   }
 
   return {
@@ -89,17 +103,24 @@ export function buildDailySummary(input: BuildInput): DailySummary {
   };
 }
 
-/** Android 側 PetStateCalculator と同じ規則 */
+/**
+ * Android 側 PetStateCalculator と同じ規則（朝の起床待ちは画面だけの表現なので含めない）。
+ * 空腹は「予定時刻を過ぎたごはんの枠のどれかが未記録」。
+ */
 export function petStateOf(
   nowMinutes: number,
-  recorded: ReadonlySet<CareType>,
+  recorded: ReadonlySet<string>,
   routines: Partial<Record<CareType, Routine>>,
 ): PetState {
-  if (recorded.has("sleep")) return "sleeping";
-  const wakeAt = minutesOf((routines.wake ?? DEFAULT_ROUTINES.wake).expectedTime);
-  if (!recorded.has("wake") && nowMinutes < wakeAt) return "sleeping";
-  const mealAt = minutesOf((routines.meal ?? DEFAULT_ROUTINES.meal).expectedTime);
-  if (!recorded.has("meal") && nowMinutes >= mealAt) return "hungry";
+  if (recordedType(recorded, "sleep")) return "sleeping";
+  const wakeAt = parseTimeToMinutes((routines.wake ?? DEFAULT_ROUTINES.wake).slots[0].expectedTime) ?? 0;
+  if (!recordedType(recorded, "wake") && nowMinutes < wakeAt) return "sleeping";
+  const meal = routines.meal ?? DEFAULT_ROUTINES.meal;
+  for (const [index, slot] of meal.slots.entries()) {
+    const mealAt = parseTimeToMinutes(slot.expectedTime);
+    const key = index === 0 ? "meal" : `meal_${index}`;
+    if (mealAt !== null && nowMinutes >= mealAt && !recorded.has(key)) return "hungry";
+  }
   return "normal";
 }
 
@@ -112,12 +133,15 @@ function normalizeEvents(events: CareEventInput[]): SummaryItem[] {
   const items: SummaryItem[] = [];
   for (const event of events) {
     if (!isCareType(event.type) || !event.occurredAt) continue;
+    const parsedKey = event.routineId ? parseSlotKey(event.routineId) : null;
+    const routineId = parsedKey && parsedKey.type === event.type ? event.routineId! : event.type;
     const delay =
       event.createdAt === null
         ? null
         : Math.max(0, Math.round((event.createdAt.getTime() - event.occurredAt.getTime()) / 1000));
     items.push({
       type: event.type,
+      routineId,
       label: event.label ?? event.type,
       occurredAt: event.occurredAt,
       syncDelaySec: delay,
@@ -125,9 +149,4 @@ function normalizeEvents(events: CareEventInput[]): SummaryItem[] {
   }
   items.sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime());
   return items;
-}
-
-function minutesOf(text: string): number {
-  const [h, m] = text.split(":").map(Number);
-  return h * 60 + m;
 }
