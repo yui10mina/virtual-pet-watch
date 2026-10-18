@@ -115,12 +115,18 @@ export function petStateOf(
   if (recordedType(recorded, "sleep")) return "sleeping";
   const wakeAt = parseTimeToMinutes((routines.wake ?? DEFAULT_ROUTINES.wake).slots[0].expectedTime) ?? 0;
   if (!recordedType(recorded, "wake") && nowMinutes < wakeAt) return "sleeping";
+  // 空腹は「いま一番近い過ぎたごはんの枠」だけで決める（過去の枠を飛ばしても次を食べれば満腹）。
+  // 本人端末の判定（PetStateCalculator）と、ボタンがどの枠に記録するか（Routines.targetSlot）と同じ規則
   const meal = routines.meal ?? DEFAULT_ROUTINES.meal;
+  let latestDue: { minutes: number; key: string } | null = null;
   for (const [index, slot] of meal.slots.entries()) {
     const mealAt = parseTimeToMinutes(slot.expectedTime);
-    const key = index === 0 ? "meal" : `meal_${index}`;
-    if (mealAt !== null && nowMinutes >= mealAt && !recorded.has(key)) return "hungry";
+    if (mealAt === null || nowMinutes < mealAt) continue;
+    if (latestDue === null || mealAt >= latestDue.minutes) {
+      latestDue = { minutes: mealAt, key: index === 0 ? "meal" : `meal_${index}` };
+    }
   }
+  if (latestDue !== null && !recorded.has(latestDue.key)) return "hungry";
   return "normal";
 }
 

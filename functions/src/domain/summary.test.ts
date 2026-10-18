@@ -134,6 +134,11 @@ describe("petStateOf", () => {
     expect(petStateOf(12 * 60, new Set(["wake", "meal"]), threeMeals)).toBe("hungry");
     expect(petStateOf(12 * 60, new Set(["wake", "meal", "meal_1"]), threeMeals)).toBe("normal");
   });
+  it("only the latest due meal slot matters (a skipped earlier slot does not keep the pet hungry)", () => {
+    expect(petStateOf(13 * 60, new Set(["wake", "meal_1"]), threeMeals)).toBe("normal");
+    expect(petStateOf(7 * 60, new Set(["wake"]), threeMeals)).toBe("normal");
+    expect(petStateOf(18 * 60, new Set(["wake", "meal", "meal_1"]), threeMeals)).toBe("hungry");
+  });
   it("sleeping once sleep recorded", () => {
     expect(petStateOf(10 * 60, new Set(["sleep"]), {})).toBe("sleeping");
   });
