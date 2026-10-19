@@ -10,11 +10,12 @@ import com.google.firebase.firestore.ListenerRegistration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import jp.ac.example.virtualpetwatch.domain.CareType;
+import jp.ac.example.virtualpetwatch.domain.SlotKey;
 
 import static jp.ac.example.virtualpetwatch.data.FirestoreFields.*;
 
@@ -73,18 +74,22 @@ public final class SummaryRepository {
                 Object delay = m.get(SUMMARY_ITEM_SYNC_DELAY_SEC);
                 long delaySec = delay instanceof Number ? ((Number) delay).longValue() : 0L;
                 Object label = m.get(SUMMARY_ITEM_LABEL);
-                items.add(new Item(type, label == null ? type.getId() : String.valueOf(label),
+                // 枠の識別子。無い・種別と食い違う古い要約は先頭の枠として扱う
+                Object rawId = m.get(SUMMARY_ITEM_ROUTINE_ID);
+                SlotKey key = rawId instanceof String ? SlotKey.parse((String) rawId) : null;
+                String routineId = key != null && key.getType() == type ? key.toString() : type.getId();
+                items.add(new Item(type, routineId, label == null ? type.getId() : String.valueOf(label),
                         (Timestamp) occurred, delaySec));
             }
         }
 
-        Map<CareType, RoutineStatus> routineStatus = new EnumMap<>(CareType.class);
+        // 枠の識別子（"meal", "meal_1" …）ごとの状態
+        Map<String, RoutineStatus> routineStatus = new LinkedHashMap<>();
         Object rawStatus = doc.get(SUMMARY_ROUTINE_STATUS);
         if (rawStatus instanceof Map) {
             for (Map.Entry<String, Object> e : ((Map<String, Object>) rawStatus).entrySet()) {
-                CareType type = CareType.fromId(e.getKey());
-                if (type != null) {
-                    routineStatus.put(type, RoutineStatus.from(String.valueOf(e.getValue())));
+                if (SlotKey.parse(e.getKey()) != null) {
+                    routineStatus.put(e.getKey(), RoutineStatus.from(String.valueOf(e.getValue())));
                 }
             }
         }
@@ -127,13 +132,16 @@ public final class SummaryRepository {
     /** タイムラインの 1 行 */
     public static final class Item {
         public final CareType type;
+        /** 時刻の枠の識別子（"meal", "meal_1" …） */
+        public final String routineId;
         public final String label;
         public final Timestamp occurredAt;
         /** サーバー到着が端末操作より遅れた秒数（10 分以上なら「あとから届いた」） */
         public final long syncDelaySec;
 
-        Item(CareType type, String label, Timestamp occurredAt, long syncDelaySec) {
+        Item(CareType type, String routineId, String label, Timestamp occurredAt, long syncDelaySec) {
             this.type = type;
+            this.routineId = routineId;
             this.label = label;
             this.occurredAt = occurredAt;
             this.syncDelaySec = syncDelaySec;
@@ -143,7 +151,8 @@ public final class SummaryRepository {
     public static final class DailySummary {
         public final String localDate;
         public final List<Item> items;
-        public final Map<CareType, RoutineStatus> routineStatus;
+        /** 枠の識別子ごとの状態（done / waiting / unconfirmed / disabled） */
+        public final Map<String, RoutineStatus> routineStatus;
         /** hungry / normal / sleeping。未設定なら null */
         public final String petState;
         /** 高齢者端末と一定時間内に連絡が取れているか（false は「未同期」。健康の話ではない） */
@@ -152,7 +161,7 @@ public final class SummaryRepository {
         public final String timeZone;
         public final Timestamp updatedAt;
 
-        DailySummary(String localDate, List<Item> items, Map<CareType, RoutineStatus> routineStatus,
+        DailySummary(String localDate, List<Item> items, Map<String, RoutineStatus> routineStatus,
                      String petState, boolean deviceSynced, String timeZone, Timestamp updatedAt) {
             this.localDate = localDate;
             this.items = items;

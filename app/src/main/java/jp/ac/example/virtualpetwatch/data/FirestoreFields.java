@@ -43,7 +43,8 @@ public final class FirestoreFields {
     public static final String MEMBER_JOINED_AT = "joinedAt";
     public static final String MEMBER_INVITE_CODE = "inviteCode";
 
-    // ── groups/{groupId}/careEvents/{type}_{localDate} ──
+    // ── groups/{groupId}/careEvents/{routineId}_{localDate} ──
+    /** 時刻の枠の識別子（"meal", "meal_1" …。domain.SlotKey） */
     public static final String EVENT_ROUTINE_ID = "routineId";
     public static final String EVENT_TYPE = "type";
     public static final String EVENT_ACTOR_UID = "actorUid";
@@ -80,6 +81,7 @@ public final class FirestoreFields {
     // ── groups/{groupId}/dailySummaries/{localDate}（Functions が書く） ──
     public static final String SUMMARY_ITEMS = "items";
     public static final String SUMMARY_ITEM_TYPE = "type";
+    public static final String SUMMARY_ITEM_ROUTINE_ID = "routineId";
     public static final String SUMMARY_ITEM_LABEL = "label";
     public static final String SUMMARY_ITEM_OCCURRED_AT = "occurredAt";
     public static final String SUMMARY_ITEM_SYNC_DELAY_SEC = "syncDelaySec";
@@ -92,6 +94,8 @@ public final class FirestoreFields {
 
     // ── groups/{groupId}/routines/{type}（家族が設定） ──
     public static final String ROUTINE_TYPE = "type";
+    /** 時刻の枠の配列（1〜4 件。各要素は expectedTime / graceMinutes / enabled / promptEnabled） */
+    public static final String ROUTINE_SLOTS = "slots";
     public static final String ROUTINE_EXPECTED_TIME = "expectedTime";
     public static final String ROUTINE_GRACE_MINUTES = "graceMinutes";
     public static final String ROUTINE_ENABLED = "enabled";

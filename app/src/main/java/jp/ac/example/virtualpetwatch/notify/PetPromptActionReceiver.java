@@ -15,12 +15,13 @@ import jp.ac.example.virtualpetwatch.data.CareEventRepository;
 import jp.ac.example.virtualpetwatch.data.FirestoreFields;
 import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
+import jp.ac.example.virtualpetwatch.domain.SlotKey;
 
 /**
  * おねがい通知のアクション。
  *
- * 「できたよ」→ {@code triggerSource=pet_prompt} で記録する（A-08）。
- * 「あとで」→ 30 分後にもう一度（1 日 2 回まで）。
+ * 「できたよ」→ {@code triggerSource=pet_prompt} でその枠に記録する（A-08）。
+ * 「あとで」→ 30 分後にもう一度（1 日・枠ごとに 2 回まで）。
  */
 public class PetPromptActionReceiver extends BroadcastReceiver {
 
@@ -34,15 +35,17 @@ public class PetPromptActionReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        CareType type = CareType.fromId(intent.getStringExtra(PetPromptReceiver.EXTRA_TYPE));
-        if (type == null) {
+        SlotKey key = PetPromptReceiver.slotKeyOf(intent);
+        if (key == null) {
             return;
         }
-        NotificationManagerCompat.from(context).cancel(PetPromptReceiver.notificationId(type));
+        CareType type = key.getType();
+        String slotKey = key.toString();
+        NotificationManagerCompat.from(context).cancel(PetPromptReceiver.notificationId(key));
         PromptStore store = new PromptStore(context);
 
         if (ACTION_DONE.equals(intent.getAction())) {
-            store.addRecordedToday(type);
+            store.addRecordedToday(slotKey);
             CareEventRepository repository = CareEventRepository.create(context);
             if (repository == null) {
                 Log.w(TAG, "できたよ: 未ログインのため記録できません");
@@ -60,10 +63,12 @@ public class PetPromptActionReceiver extends BroadcastReceiver {
             Runnable finish = () -> {
                 if (!finished[0]) {
                     finished[0] = true;
-                    pending.finish();
+                    if (pending != null) {
+                        pending.finish();
+                    }
                 }
             };
-            repository.saveCareEvent(type, context.getString(labelFor(type)),
+            repository.saveCareEvent(type, slotKey, context.getString(labelFor(type)),
                             FirestoreFields.TRIGGER_PET_PROMPT)
                     .addOnCompleteListener(task -> {
                         if (!task.isSuccessful()) {
@@ -73,19 +78,20 @@ public class PetPromptActionReceiver extends BroadcastReceiver {
                     });
             handler.postDelayed(finish, ASYNC_LIMIT_MS);
         } else if (ACTION_LATER.equals(intent.getAction())) {
-            if (store.snoozeCount(type) < PromptStore.MAX_SNOOZES_PER_DAY) {
-                store.incrementSnooze(type);
-                new PetPromptScheduler(context).scheduleSnooze(type, PetPromptScheduler.SNOOZE_MINUTES);
+            if (store.snoozeCount(slotKey) < PromptStore.MAX_SNOOZES_PER_DAY) {
+                store.incrementSnooze(slotKey);
+                new PetPromptScheduler(context).scheduleSnooze(slotKey, PetPromptScheduler.SNOOZE_MINUTES);
             }
         }
     }
 
-    static PendingIntent pendingIntent(Context context, String action, CareType type) {
+    static PendingIntent pendingIntent(Context context, String action, SlotKey key) {
         Intent intent = new Intent(context, PetPromptActionReceiver.class)
                 .setAction(action)
-                .putExtra(PetPromptReceiver.EXTRA_TYPE, type.getId());
+                .putExtra(PetPromptReceiver.EXTRA_TYPE, key.getType().getId())
+                .putExtra(PetPromptReceiver.EXTRA_SLOT, key.toString());
         int base = ACTION_DONE.equals(action) ? REQUEST_BASE_DONE : REQUEST_BASE_LATER;
-        return PendingIntent.getBroadcast(context, base + type.ordinal(), intent,
+        return PendingIntent.getBroadcast(context, base + PetPromptReceiver.offsetOf(key), intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
@@ -97,6 +103,8 @@ public class PetPromptActionReceiver extends BroadcastReceiver {
                 return R.string.care_meal;
             case WALK:
                 return R.string.care_walk;
+            case MEDICINE:
+                return R.string.care_medicine;
             case SLEEP:
             default:
                 return R.string.care_sleep;

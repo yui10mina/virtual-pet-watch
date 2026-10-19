@@ -5,11 +5,11 @@
     <!-- 説明・同意（初回起動。見守り・緊急通報の代替ではないことを最初に伝える） -->
     <string name="consent_title">はじめにお読みください</string>
     <string name="consent_h_what">このアプリでできること</string>
-    <string name="consent_b_what">画面のペットのお世話（起床・ごはん・おさんぽ・おやすみ）をボタンで記録します。招待した家族は「今日の記録」を見ることができます。</string>
+    <string name="consent_b_what">画面のペットのお世話（おはよう・ごはん・おさんぽ・おやすみ・おくすり）をボタンで記録します。招待した家族は「今日の記録」を見ることができます。</string>
     <string name="consent_h_not">できないこと（大切です）</string>
-    <string name="consent_b_not">このアプリは、見守りサービス・緊急通報・健康状態の判定の代わりにはなりません。体調が悪いときや急ぎの連絡は、電話などをお使いください。</string>
+    <string name="consent_b_not">このアプリは、見守りサービス・緊急通報・健康状態の判定・服薬管理（飲み忘れの確認）の代わりにはなりません。「おくすり」ボタンは押した時刻を記録するだけで、薬の種類や量は扱いません。体調が悪いときや急ぎの連絡は、電話などをお使いください。</string>
     <string name="consent_h_data">記録されるもの・されないもの</string>
-    <string name="consent_b_data">記録されるもの: ボタンを押した時刻と種類、押したきっかけ（自分から押したか、ペットのお願いから押したか）、アプリを開いた回数、ペットのお願い通知を表示した回数と押した回数、端末がアプリと通信できた時刻、アプリが異常終了したときの機種・OS・エラー内容（不具合の把握のため）。\n記録されないもの: 位置情報、歩数や脈拍などの身体のデータ、写真、通話や文章の内容。</string>
+    <string name="consent_b_data">記録されるもの: ボタンを押した時刻と種類（「おくすり」を押した時刻を含みます。薬の名前や量は記録しません）、押したきっかけ（自分から押したか、ペットのお願いから押したか）、アプリを開いた回数、ペットのお願い通知を表示した回数と押した回数、端末がアプリと通信できた時刻、アプリが異常終了したときの機種・OS・エラー内容（不具合の把握のため）。\n記録されないもの: 位置情報、歩数や脈拍などの身体のデータ、写真、通話や文章の内容。</string>
     <string name="consent_h_who">見ることができる人</string>
     <string name="consent_b_who">招待コードで参加した家族と、このアプリを研究している班の担当者だけです。研究の集計では、お名前を含まない形で扱います。</string>
     <string name="consent_h_retention">保存期間と削除</string>
@@ -68,11 +68,18 @@
     <string name="pet_wake">おはよう！起きたかな？</string>
     <!-- 保存できなかったとき。エラーではなくペットの言葉にする（資料 §4） -->
     <string name="pet_retry">あとでもう一回おしえてね</string>
+    <!-- 「とりけす」を押したとき -->
+    <string name="pet_undone">わかった。なかったことにするね</string>
     <!-- 記録直後の言葉（行動ごと。3 秒だけ表示） -->
     <string name="thanks_wake">おはよう！\nきょうも いっしょだね</string>
     <string name="thanks_meal">ごはんはおいしい！ありがとう</string>
     <string name="thanks_walk">おさんぽ たのしかった！\nありがとう</string>
     <string name="thanks_sleep">おやすみなさい…\nまた あしたね</string>
+    <!-- おくすり: 本人が飲むとペットも「元気のもと」を飲む（服薬管理ではない） -->
+    <string name="thanks_medicine">おくすり ありがとう！\nげんきが出てきたよ</string>
+    <!-- 押し間違いの取り消し（押してから 10 秒だけ吹き出しに出る） -->
+    <string name="action_undo">とりけす</string>
+    <string name="action_undo_description">いまの記録をとりけす</string>
     <string name="care_button_done_description">%1$s（%2$s に記録済み）</string>
     <!-- ポチの日記（ペット目線の一文。同期状態は本人に見せない） -->
     <string name="diary_title">%1$sの日記</string>
@@ -82,6 +89,7 @@
     <string name="diary_meal">いっしょにごはんを食べた</string>
     <string name="diary_walk">いっしょにおさんぽした</string>
     <string name="diary_sleep">おやすみって言ってもらった</string>
+    <string name="diary_medicine">いっしょにおくすりを飲んだ</string>
 
     <!-- ペットのおねがい通知（本人向け。義務ではなくお願い。健康・安否の語は使わない） -->
     <string name="channel_pet_prompt_name">ペットのおねがい</string>
@@ -90,6 +98,7 @@
     <string name="prompt_title_meal">おなかがすいたよ 🐶🍚</string>
     <string name="prompt_title_walk">おさんぽに行きたいな 🐕</string>
     <string name="prompt_title_sleep">そろそろおやすみ？ 🌙</string>
+    <string name="prompt_title_medicine">おくすり、のんだかな？ 💊</string>
     <string name="prompt_body">できたら「できたよ」を押してね。あとでもだいじょうぶ。</string>
     <string name="prompt_action_done">できたよ</string>
     <string name="prompt_action_later">あとで</string>
@@ -101,6 +110,7 @@
     <string name="care_meal">ごはん</string>
     <string name="care_walk">おさんぽ</string>
     <string name="care_sleep">おやすみ</string>
+    <string name="care_medicine">おくすり</string>
     <string name="time_unknown">--:--</string>
 
     <!-- 家族グループ（招待） -->
@@ -150,11 +160,16 @@
 
     <!-- 生活リズム設定（家族） -->
     <string name="routine_title">生活リズムの設定</string>
-    <string name="routine_description">目安の時刻です。予定時刻＋待つ時間を過ぎても記録が無いときだけ、確認のお知らせが届きます。本人には義務ではなく「ペットのお願い」として伝わります。</string>
+    <string name="routine_description">目安の時刻です。予定時刻＋待つ時間を過ぎても記録が無いときだけ、確認のお知らせが届きます。本人には義務ではなく「ペットのお願い」として伝わります。ごはん・おさんぽ・おくすりは時刻を 4 つまで追加できます。</string>
     <string name="routine_grace_label">この時間まで待つ</string>
     <string name="routine_grace_format">%1$d分</string>
     <string name="routine_enabled_label">記録が無いとき確認のお知らせを受け取る</string>
     <string name="routine_prompt_label">予定時刻にペットがお願いする</string>
+    <string name="routine_add_time">時刻を追加</string>
+    <string name="routine_remove_time">この時刻を削除</string>
+    <!-- 枠が 2 つ以上あるときの見出し（1回目・2回目…） -->
+    <string name="routine_slot_ordinal">%1$d回目</string>
+    <string name="routine_same_time">同じ時刻が 2 つあります。時刻を変えるか、片方を削除してください。</string>
     <string name="routine_saved">保存しました。</string>
     <string name="routine_remote_changed">ほかの家族が設定を変更しました。保存すると、この画面の内容で上書きされます。</string>
     <string name="routine_save_failed">保存できませんでした。通信状態を確認してください。</string>
@@ -168,6 +183,8 @@
     <string name="family_phrase_meal">ごはんを食べたよ</string>
     <string name="family_phrase_walk">お散歩したよ</string>
     <string name="family_phrase_sleep">おやすみしたよ</string>
+    <!-- 事実だけ（押した時刻）。飲み忘れの判定や薬の内容は扱わない -->
+    <string name="family_phrase_medicine">お薬を飲んだよ</string>
     <!-- きょうの様子カードとタイムライン -->
     <string name="family_today_caption">きょうの様子（本人が押した記録）</string>
     <string name="family_summary_none">記録はまだありません</string>
@@ -175,6 +192,7 @@
     <string name="family_timeline_title">きょうの記録</string>
     <string name="family_timeline_caption">本人の端末の時刻</string>
     <string name="family_label_wake">起床</string>
+    <string name="family_label_medicine">お薬</string>
     <string name="family_planned_format">%1$s（予定）</string>
     <string name="family_note_late_sync">あとから届きました（端末の操作は %1$s、同期は %2$s）</string>
     <string name="family_note_unconfirmed_notified">まだ記録がありません。確認待ち（%1$d分待ってお知らせ済み）</string>

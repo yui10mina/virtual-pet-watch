@@ -27,6 +27,7 @@
     <color name="tint_meal">#FBE3D0</color>
     <color name="tint_walk">#DFF1E7</color>
     <color name="tint_sleep">#D9DEEA</color>
+    <color name="tint_medicine">#E6E0F2</color>
     <!-- 罫線 -->
     <color name="line">#DCE4EC</color>
     <color name="line_strong">#B7C4D1</color>

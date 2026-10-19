@@ -1,7 +1,6 @@
 package jp.ac.example.virtualpetwatch.domain;
 
 import java.time.LocalTime;
-import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -12,57 +11,63 @@ import java.util.Set;
  *   おやすみ記録あり                        → SLEEPING
  *   朝（5:00〜9:59）で起床記録なし           → WAKING（起床予定の前後を問わない）
  *   朝以外で起床前（起床予定より早く、起床記録なし） → SLEEPING
- *   ごはん予定を過ぎて未記録                 → HUNGRY
+ *   直近の過ぎたごはんの枠が未記録            → HUNGRY
  *   それ以外                                → NORMAL
  * </pre>
  * 優先順は docs/ui-proposal §3.3（記録直後の表示は画面側で重ねる）。
+ * 空腹は「直近の過ぎた枠」だけで決める（{@link Routines#targetSlot} と同じ規則。
+ * 朝を飛ばして昼を記録しても一日中空腹のままにしない）。
  * 状態は「お世話を待っているか」だけを表し、健康状態の推測には使わない。
  */
 public final class PetStateCalculator {
 
-    private final Map<CareType, RoutineSchedule> routines;
+    private final Routines routines;
 
     /** 既定の生活リズムで計算する。 */
     public PetStateCalculator() {
-        this(defaultRoutines());
+        this(Routines.defaults());
     }
 
-    /** 家族が設定した生活リズムで計算する。無い種別は既定値で補う。 */
+    /** 家族が設定した生活リズムで計算する。 */
+    public PetStateCalculator(Routines routines) {
+        this.routines = routines == null ? Routines.defaults() : routines;
+    }
+
+    /** 1 枠だけの旧形式から（無い種別は既定値で補う）。 */
     public PetStateCalculator(Map<CareType, RoutineSchedule> routines) {
-        Map<CareType, RoutineSchedule> merged = defaultRoutines();
-        if (routines != null) {
-            for (Map.Entry<CareType, RoutineSchedule> entry : routines.entrySet()) {
-                if (entry.getValue() != null) {
-                    merged.put(entry.getKey(), entry.getValue());
-                }
-            }
-        }
-        this.routines = merged;
+        this(Routines.ofSingle(routines));
     }
 
-    public PetState calculate(LocalTime now, Set<CareType> recordedToday) {
-        if (recordedToday.contains(CareType.SLEEP)) {
+    /**
+     * @param recordedSlotKeys 当日に記録した枠の識別子（"wake", "meal", "meal_1" …）
+     */
+    public PetState calculate(LocalTime now, Set<String> recordedSlotKeys) {
+        if (recordedType(recordedSlotKeys, CareType.SLEEP)) {
             return PetState.SLEEPING;
         }
-        if (!recordedToday.contains(CareType.WAKE) && TimeOfDay.from(now) == TimeOfDay.MORNING) {
+        boolean woke = recordedType(recordedSlotKeys, CareType.WAKE);
+        if (!woke && TimeOfDay.from(now) == TimeOfDay.MORNING) {
             return PetState.WAKING;
         }
-        LocalTime wakeAt = routines.get(CareType.WAKE).getExpectedTime();
-        if (!recordedToday.contains(CareType.WAKE) && now.isBefore(wakeAt)) {
+        LocalTime wakeAt = routines.first(CareType.WAKE).getExpectedTime();
+        if (!woke && now.isBefore(wakeAt)) {
             return PetState.SLEEPING;
         }
-        LocalTime mealAt = routines.get(CareType.MEAL).getExpectedTime();
-        if (!recordedToday.contains(CareType.MEAL) && !now.isBefore(mealAt)) {
+        RoutineSchedule meal = routines.latestDue(CareType.MEAL, now);
+        if (meal != null && !recordedSlotKeys.contains(meal.slotKey())) {
             return PetState.HUNGRY;
         }
         return PetState.NORMAL;
     }
 
-    private static Map<CareType, RoutineSchedule> defaultRoutines() {
-        Map<CareType, RoutineSchedule> map = new EnumMap<>(CareType.class);
-        for (CareType type : CareType.values()) {
-            map.put(type, RoutineSchedule.defaultFor(type));
+    /** その種別のどの枠かが記録されているか。 */
+    public static boolean recordedType(Set<String> recordedSlotKeys, CareType type) {
+        for (String key : recordedSlotKeys) {
+            SlotKey parsed = SlotKey.parse(key);
+            if (parsed != null && parsed.getType() == type) {
+                return true;
+            }
         }
-        return map;
+        return false;
     }
 }

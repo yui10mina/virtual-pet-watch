@@ -76,11 +76,23 @@ public class RoutineScheduleTest {
     }
 
     @Test
+    public void slotKeyFollowsIndex() {
+        assertEquals("wake", wake.slotKey());
+        RoutineSchedule lunch = new RoutineSchedule(CareType.MEAL, 1, LocalTime.of(12, 0), 60, true, true);
+        assertEquals("meal_1", lunch.slotKey());
+        assertEquals(1, lunch.getIndex());
+        assertEquals("meal_2", lunch.withIndex(2).slotKey());
+        assertEquals(LocalTime.of(12, 0), lunch.withIndex(2).getExpectedTime());
+    }
+
+    @Test
     public void defaultsExistForEveryType() {
         for (CareType type : CareType.values()) {
             RoutineSchedule schedule = RoutineSchedule.defaultFor(type);
             assertEquals(type, schedule.getType());
         }
         assertFalse("おやすみは未確認判定の対象にしない", RoutineSchedule.defaultFor(CareType.SLEEP).isEnabled());
+        assertFalse("おくすりは家族が使うと決めるまで判定しない", RoutineSchedule.defaultFor(CareType.MEDICINE).isEnabled());
+        assertFalse(RoutineSchedule.defaultFor(CareType.MEDICINE).isPromptEnabled());
     }
 }

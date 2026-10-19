@@ -5,13 +5,18 @@ import android.content.SharedPreferences;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import jp.ac.example.virtualpetwatch.domain.CareType;
+import jp.ac.example.virtualpetwatch.domain.PetStateCalculator;
 import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
+import jp.ac.example.virtualpetwatch.domain.Routines;
+import jp.ac.example.virtualpetwatch.domain.SlotKey;
 
 /**
  * おねがい通知に必要な情報の端末内の写し。
@@ -19,18 +24,22 @@ import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
  * アプリが起動していないとき（アラーム受信時・再起動時）にも、生活リズムと
  * 「今日もう記録したか」を判断できるように SharedPreferences に持つ。
  * 正本は Firestore で、PetActivity が購読のたびに更新する。
+ *
+ * <p>キーは時刻の枠の識別子（{@link SlotKey}: "meal", "meal_1" …）。先頭の枠は種別 ID と
+ * 同じ文字列なので、1 枠だけだった頃の保存値もそのまま読める。
  */
 public final class PromptStore {
 
     private static final String PREFS = "prompts";
     private static final String KEY_TIME = "time_";
     private static final String KEY_PROMPT = "prompt_";
+    private static final String KEY_SLOT_COUNT = "slots_";
     private static final String KEY_RECORDED_DATE = "recorded_date";
     private static final String KEY_RECORDED_TYPES = "recorded_types";
     private static final String KEY_SNOOZE = "snooze_";
     private static final String KEY_NOTIFICATION_ASKED = "notification_asked";
 
-    /** 「あとで」を押せる回数（1 日・種別ごと） */
+    /** 「あとで」を押せる回数（1 日・枠ごと） */
     public static final int MAX_SNOOZES_PER_DAY = 2;
 
     private final SharedPreferences prefs;
@@ -41,38 +50,60 @@ public final class PromptStore {
 
     // ── 生活リズムの写し ──
 
-    public void saveRoutines(Map<CareType, RoutineSchedule> routines) {
+    public void saveRoutines(Routines routines) {
         SharedPreferences.Editor editor = prefs.edit();
-        for (Map.Entry<CareType, RoutineSchedule> e : routines.entrySet()) {
-            String id = e.getKey().getId();
-            editor.putString(KEY_TIME + id, e.getValue().expectedTimeText());
-            editor.putBoolean(KEY_PROMPT + id, e.getValue().isPromptEnabled());
+        for (CareType type : CareType.values()) {
+            List<RoutineSchedule> slots = routines.slotsOf(type);
+            editor.putInt(KEY_SLOT_COUNT + type.getId(), slots.size());
+            for (RoutineSchedule slot : slots) {
+                editor.putString(KEY_TIME + slot.slotKey(), slot.expectedTimeText());
+                editor.putBoolean(KEY_PROMPT + slot.slotKey(), slot.isPromptEnabled());
+            }
+            // 減った枠の残りを消す（古いアラームの登録解除は PetPromptScheduler.scheduleAll が行う）
+            for (int i = slots.size(); i < SlotKey.MAX_SLOTS; i++) {
+                editor.remove(KEY_TIME + SlotKey.of(type, i));
+                editor.remove(KEY_PROMPT + SlotKey.of(type, i));
+            }
         }
         editor.apply();
     }
 
     /** 保存が無い種別は既定値。 */
-    public Map<CareType, RoutineSchedule> loadRoutines() {
-        Map<CareType, RoutineSchedule> map = new EnumMap<>(CareType.class);
+    public Routines loadRoutines() {
+        Map<CareType, List<RoutineSchedule>> map = new EnumMap<>(CareType.class);
         for (CareType type : CareType.values()) {
             RoutineSchedule def = RoutineSchedule.defaultFor(type);
-            LocalTime time = RoutineSchedule.parseTime(prefs.getString(KEY_TIME + type.getId(), null));
-            boolean prompt = prefs.getBoolean(KEY_PROMPT + type.getId(), def.isPromptEnabled());
-            map.put(type, new RoutineSchedule(type, time == null ? def.getExpectedTime() : time,
-                    def.getGraceMinutes(), def.isEnabled(), prompt));
+            int count = Math.max(1, Math.min(SlotKey.maxSlotsFor(type),
+                    prefs.getInt(KEY_SLOT_COUNT + type.getId(), 1)));
+            List<RoutineSchedule> slots = new ArrayList<>();
+            for (int i = 0; i < count; i++) {
+                String key = SlotKey.of(type, i);
+                LocalTime time = RoutineSchedule.parseTime(prefs.getString(KEY_TIME + key, null));
+                if (time == null && i > 0) {
+                    continue;
+                }
+                boolean prompt = prefs.getBoolean(KEY_PROMPT + key, def.isPromptEnabled());
+                slots.add(new RoutineSchedule(type, slots.size(), time == null ? def.getExpectedTime() : time,
+                        def.getGraceMinutes(), def.isEnabled(), prompt));
+            }
+            map.put(type, slots);
         }
-        return map;
+        return Routines.of(map);
     }
 
     // ── 今日の記録の写し ──
 
-    public void saveRecordedToday(Set<CareType> types) {
+    /** @param slotKeys 当日に記録した枠の識別子 */
+    public void saveRecordedToday(Set<String> slotKeys) {
         StringBuilder csv = new StringBuilder();
-        for (CareType type : types) {
+        for (String key : slotKeys) {
+            if (SlotKey.parse(key) == null) {
+                continue;
+            }
             if (csv.length() > 0) {
                 csv.append(',');
             }
-            csv.append(type.getId());
+            csv.append(key);
         }
         prefs.edit()
                 .putString(KEY_RECORDED_DATE, LocalDate.now().toString())
@@ -80,30 +111,29 @@ public final class PromptStore {
                 .apply();
     }
 
-    public void addRecordedToday(CareType type) {
-        Set<CareType> types = recordedToday();
-        types.add(type);
-        saveRecordedToday(types);
+    public void addRecordedToday(String slotKey) {
+        Set<String> keys = recordedToday();
+        keys.add(slotKey);
+        saveRecordedToday(keys);
     }
 
-    public Set<CareType> recordedToday() {
-        Set<CareType> types = EnumSet.noneOf(CareType.class);
+    public Set<String> recordedToday() {
+        Set<String> keys = new HashSet<>();
         if (!LocalDate.now().toString().equals(prefs.getString(KEY_RECORDED_DATE, ""))) {
-            return types;
+            return keys;
         }
-        for (String id : prefs.getString(KEY_RECORDED_TYPES, "").split(",")) {
-            CareType type = CareType.fromId(id);
-            if (type != null) {
-                types.add(type);
+        for (String key : prefs.getString(KEY_RECORDED_TYPES, "").split(",")) {
+            if (SlotKey.parse(key) != null) {
+                keys.add(key);
             }
         }
-        return types;
+        return keys;
     }
 
-    /** 今日この種別を通知すべきか。記録済み、または「おやすみ」記録後は出さない。 */
-    public boolean shouldPromptToday(CareType type) {
-        Set<CareType> recorded = recordedToday();
-        return !recorded.contains(type) && !recorded.contains(CareType.SLEEP);
+    /** 今日この枠を通知すべきか。記録済み、または「おやすみ」記録後は出さない。 */
+    public boolean shouldPromptToday(String slotKey) {
+        Set<String> recorded = recordedToday();
+        return !recorded.contains(slotKey) && !PetStateCalculator.recordedType(recorded, CareType.SLEEP);
     }
 
     // ── 通知の許可を説明付きで求めたか（1 回だけ） ──
@@ -118,15 +148,15 @@ public final class PromptStore {
 
     // ── 「あとで」の回数 ──
 
-    public int snoozeCount(CareType type) {
-        return prefs.getInt(snoozeKey(type), 0);
+    public int snoozeCount(String slotKey) {
+        return prefs.getInt(snoozeKey(slotKey), 0);
     }
 
-    public void incrementSnooze(CareType type) {
-        prefs.edit().putInt(snoozeKey(type), snoozeCount(type) + 1).apply();
+    public void incrementSnooze(String slotKey) {
+        prefs.edit().putInt(snoozeKey(slotKey), snoozeCount(slotKey) + 1).apply();
     }
 
-    private static String snoozeKey(CareType type) {
-        return KEY_SNOOZE + type.getId() + "_" + LocalDate.now();
+    private static String snoozeKey(String slotKey) {
+        return KEY_SNOOZE + slotKey + "_" + LocalDate.now();
     }
 }
