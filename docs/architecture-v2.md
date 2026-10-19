@@ -70,9 +70,10 @@ flowchart TD
 
 ### 高齢者モード（PetActivity）
 
-- 1画面完結。上部にペット領域（3状態のGIF、時間帯で背景切替）、中央に短いメッセージ、下部に**4つの固定ボタン**（起床・ごはん・おさんぽ・おやすみ）。
+- 1画面完結。上部にペット領域（時間帯で背景切替）、中央に短いメッセージ、下部に**4枠の固定ボタン**（左上は15時を境に おはよう／おやすみ を切り替える1ボタン、ほかは ごはん・おさんぽ・おくすり）。種別は5つ（wake, meal, walk, sleep, medicine）。
 - ボタンは80dp以上、間隔24dp以上、フォント22sp以上。色だけで状態を伝えない（文字・記号を併記）。
-- 記録後：ペットが「ありがとう」を表示し、ボタンに「✓ 済」を出す。同じボタンを再度押しても件数は増えず時刻だけ更新（現行仕様を維持）。
+- 記録後：ペットが「ありがとう」を表示し、ボタンが白地になって時刻を出す。同じボタンを再度押しても件数は増えず時刻だけ更新。押してから10秒だけ吹き出しに「とりけす」（新しい記録は削除、時刻の更新は前の時刻に戻す）。
+- 時刻の枠が複数ある種別は「直近の過ぎた枠が未記録ならそこ、でなければ一番近い枠」に記録する（`Routines.targetSlot`）。ペットの空腹も同じ規則（端末・サーバー）。
 - 同期表示：`同期済み`／`送信待ち`の2語だけ。エラー語（失敗）は通信以外の例外時のみ。
 - 「家族を招待」ボタンは小さく、ヘッダー側に置く（主操作を邪魔しない）。
 - 説明・同意（初回のみ）：本アプリが見守り・緊急通報の代替ではないこと、記録される内容、削除方法。
@@ -145,15 +146,19 @@ groups/{groupId}                   # groupId == 高齢者の uid（正式仕様�
 groups/{groupId}/members/{uid}
   role: elder | family, isAdmin, displayName, joinedAt, inviteCode?
 
-groups/{groupId}/routines/{type}   # type == wake | meal | walk | sleep（1種別1件）
-  expectedTime: "07:30"            # グループの timezone で解釈
-  graceMinutes: 90
-  enabled: true
-  promptEnabled: true              # 高齢者端末のおねがい通知
+groups/{groupId}/routines/{type}   # type == wake | meal | walk | sleep | medicine（1種別1件）
+  slots: [                         # 時刻の枠 1〜4 件（wake / sleep は 1 件）。配列の位置が枠の識別子になる
+    { expectedTime: "07:30",       # グループの timezone で解釈
+      graceMinutes: 90,
+      enabled: true,
+      promptEnabled: true }        # 高齢者端末のおねがい通知
+  ]
+  expectedTime, graceMinutes, enabled, promptEnabled   # 先頭の枠の写し（旧形式の読み手のため）
   updatedBy, updatedAt
 
-groups/{groupId}/careEvents/{type}_{localDate}
-  routineId (== type), type, label
+groups/{groupId}/careEvents/{routineId}_{localDate}
+  routineId                        # 枠の識別子: 先頭の枠は type そのもの、2つ目以降は "{type}_1"〜"{type}_3"
+  type, label
   actorUid
   triggerSource: spontaneous | pet_prompt | family_prompt
   occurredAt                       # 端末時刻（ボタンを押した瞬間）
@@ -187,7 +192,7 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが
 変更理由：
 
 - `syncState`／`syncedAt`をクライアントから外す。端末が「同期済み」と自己申告する設計は矛盾するため、`createdAt - occurredAt`（同期遅延）と`devices.lastSeenAt`（端末と連絡が取れているか）から**サーバーが**派生させる。
-- `routines`のドキュメントIDを`type`にして「1種別1件」を保証し、`careEvents`の`routineId`と直接対応させる。
+- `routines`のドキュメントIDを`type`にして「1種別1件」を保証し、時刻の枠は`slots`配列で持つ。`careEvents`の`routineId`は枠の識別子（`meal`, `meal_1` …）で、`dailySummaries.routineStatus`のキーと`notifications.routineId`も同じ。
 - `notifications`のドキュメントIDを`dedupeKey`にして、トランザクションの「無ければ作る」だけで重複を防ぐ。
 - `usage`を追加し、`evaluation.md` §3の指標（起動継続率・閲覧数・催促反応率）をログから出せるようにする。
 - `ttlAt`でFirestore TTLポリシーを使い、保存期間の課題（README「次の設計課題」）を閉じる。
@@ -200,8 +205,8 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが
 | `invites/{code}` | 管理者として create／delete。listは不可 | 有効なコードだけ get、claimへの update | — |
 | `groups/{g}` | 自分のグループのみ create／read／update（name, timezone） | read | 全部 |
 | `members` | read。自分をelder管理者として初回create | read。招待claim時に自分をfamilyとしてcreate | 全部 |
-| `routines` | read | read／create／update（`type`一致、`expectedTime`形式、`graceMinutes`0〜240） | read |
-| `careEvents` | 自分のイベントを create／update（`actorUid==uid`、`occurredAt is timestamp`、`syncState`系フィールド禁止） | **不可** | read |
+| `routines` | read | read／create／update（`type`一致、`slots`1〜4件・wake/sleepは1件、各枠の`expectedTime`形式と`graceMinutes`0〜240） | read |
+| `careEvents` | 自分のイベントを create／update（`actorUid==uid`、`routineId`が`type`の枠、IDが`{routineId}_{localDate}`、`occurredAt is timestamp`、`syncState`系フィールド禁止）。delete は自分の記録を`createdAt`から10分以内だけ（押し間違いの取り消し） | **不可** | read |
 | `dailySummaries` | read | read | write |
 | `notifications` | read | read | write |
 | `devices/{id}` | 自分の端末のみ read／write | 同じ | read |
@@ -214,7 +219,7 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが
 | 関数 | トリガ | 処理 |
 | --- | --- | --- |
 | `onCareEventWritten` | `groups/{g}/careEvents/{e}` の onDocumentWritten | 当日の`careEvents`を全件読み、`dailySummaries/{localDate}`を**毎回再計算**（差分更新にしない。重複処理に強い）。`petState`と`routineStatus`も更新 |
-| `checkRoutines` | onSchedule 15分ごと（Cloud Scheduler、JST） | 全グループの`routines`を評価。`now > expectedTime + graceMinutes`かつ当日の`careEvents/{type}_{date}`が無い → `notifications/{date}_{type}_routine_unconfirmed`をトランザクションで作成（既存なら何もしない）→ 作成できた場合だけ家族の`devices.fcmToken`へ送信。`devices.lastSeenAt`が6時間より古く、かつ待ち中のroutineがある → `sync_unconfirmed`を同様に1回だけ。送信は08:00〜21:00に限定 |
+| `checkRoutines` | onSchedule 15分ごと（Cloud Scheduler、JST） | 全グループの`routines`を枠ごとに評価。`now > expectedTime + graceMinutes`かつ当日の`careEvents/{routineId}_{date}`が無い → `notifications/{date}_{routineId}_routine_unconfirmed`をトランザクションで作成（既存なら何もしない）→ 作成できた場合だけ家族の`devices.fcmToken`へ送信。`devices.lastSeenAt`が6時間より古く、かつ待ち中のroutineがある → `sync_unconfirmed`を同様に1回だけ。送信は08:00〜21:00に限定 |
 | `onInviteClaimed`（任意） | `invites/{code}` の onDocumentUpdated | 家族端末へ「参加できました」ローカル通知用の軽い書込。W4以降に余裕があれば |
 
 方針：
@@ -226,9 +231,9 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが
 
 ## 8. 高齢者端末の「おねがい」通知
 
-- `routines`で`promptEnabled`かつ`enabled`な種別ごとに、`PetPromptScheduler`が`AlarmManager.setAndAllowWhileIdle`（RTC_WAKEUP）で`expectedTime`に登録する。分単位の正確さは不要なので`SCHEDULE_EXACT_ALARM`は要求しない。
-- 通知は専用チャネル「ペットのおねがい」（重要度 高）。本文は「お腹がすいたよ 🐶」のように**ペットの一人称**。アクション：「できたよ」（`CareEventRepository.save(type, pet_prompt)`）／「あとで」（30分後に再登録、当日2回まで）。
-- 既に当日の記録がある種別は通知しない。就寝後（sleep記録後）は翌朝まで通知しない。
+- `routines`の`promptEnabled`な枠ごとに（request code は枠ごとに固定）、`PetPromptScheduler`が`AlarmManager.setAndAllowWhileIdle`（RTC_WAKEUP）で`expectedTime`に登録する。分単位の正確さは不要なので`SCHEDULE_EXACT_ALARM`は要求しない。
+- 通知は専用チャネル「ペットのおねがい」（重要度 高）。本文は「お腹がすいたよ 🐶」のように**ペットの一人称**。アクション：「できたよ」（`CareEventRepository.saveCareEvent(type, routineId, label, pet_prompt)`）／「あとで」（30分後に再登録、当日2回まで）。
+- 既に当日の記録がある枠は通知しない。就寝後（sleep記録後）は翌朝まで通知しない。
 - Android 13以上では`POST_NOTIFICATIONS`を役割選択後に説明付きで要求する。拒否時はアプリ内でペットが同じ文言を表示する（通知なしでも機能する）。
 - `BootReceiver`（`RECEIVE_BOOT_COMPLETED`）で再登録。`routines`変更時（家族が設定）は`PetActivity`が購読して再登録。
 - 表示・タップは`usage.promptsShown`／`promptsTapped`に加算する（催促反応率）。
