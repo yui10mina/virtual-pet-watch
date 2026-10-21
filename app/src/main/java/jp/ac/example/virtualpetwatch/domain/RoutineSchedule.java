@@ -5,6 +5,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * 生活リズムの時刻の枠 1 つ（起床 7:30、昼ごはん 12:00 など）。
@@ -48,9 +51,24 @@ public final class RoutineSchedule {
     }
 
     /**
-     * 既定値（1 種別 1 枠）: 起床 07:30/90 分、ごはん 08:00/120 分、おさんぽ 15:00/180 分、
+     * 既定の枠の並び。ごはんだけ朝・昼・晩の 3 枠（08:00 / 12:00 / 18:00。確認のお知らせは朝だけ、
+     * ペットのおねがいは 3 回とも）。ほかは 1 枠。functions/src/domain/summary.ts の DEFAULT_ROUTINES と同じ値。
+     * 家族が設定しなくても、本人はごはんを 1 日 3 回記録できる（班の要望 2026-10-21）。
+     */
+    public static List<RoutineSchedule> defaultsFor(CareType type) {
+        if (type == CareType.MEAL) {
+            return Collections.unmodifiableList(Arrays.asList(
+                    new RoutineSchedule(type, 0, LocalTime.of(8, 0), 120, true, true),
+                    new RoutineSchedule(type, 1, LocalTime.of(12, 0), 120, false, true),
+                    new RoutineSchedule(type, 2, LocalTime.of(18, 0), 120, false, true)));
+        }
+        return Collections.singletonList(defaultFor(type));
+    }
+
+    /**
+     * 既定値の先頭の枠: 起床 07:30/90 分、ごはん 08:00/120 分、おさんぽ 15:00/180 分、
      * おやすみ 21:30/判定なし、おくすり 08:30/120 分（家族が使うと決めるまで判定もお願いもなし）。
-     * functions/src/domain/summary.ts の DEFAULT_ROUTINES と同じ値。
+     * 枠の並び全体は {@link #defaultsFor}。
      */
     public static RoutineSchedule defaultFor(CareType type) {
         switch (type) {

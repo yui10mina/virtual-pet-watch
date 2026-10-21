@@ -40,6 +40,8 @@ describe("buildDailySummary", () => {
     expect(summary.routineStatus).toEqual({
       wake: "done",
       meal: "unconfirmed",
+      meal_1: "disabled",
+      meal_2: "disabled",
       walk: "waiting",
       sleep: "disabled",
       medicine: "disabled",
@@ -143,7 +145,8 @@ describe("petStateOf", () => {
     expect(petStateOf(10 * 60, new Set(["sleep"]), {})).toBe("sleeping");
   });
   it("wakes again after a nap when the latest wake/sleep record is a wake", () => {
-    expect(petStateOf(14 * 60 + 30, new Set(["wake", "meal", "sleep", "wake_1"]), {}, false)).toBe("normal");
+    // 既定のごはんは 3 枠なので、昼（meal_1）も記録済みにしておく
+    expect(petStateOf(14 * 60 + 30, new Set(["wake", "meal", "meal_1", "sleep", "wake_1"]), {}, false)).toBe("normal");
     expect(petStateOf(13 * 60, new Set(["wake", "meal", "sleep"]), {}, true)).toBe("sleeping");
   });
 });

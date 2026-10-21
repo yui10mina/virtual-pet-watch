@@ -29,7 +29,7 @@ public final class Routines {
         this.slots = slots;
     }
 
-    /** 全種別が既定の 1 枠。 */
+    /** 全種別が既定の枠（ごはんは朝・昼・晩の 3 枠、ほかは 1 枠）。 */
     public static Routines defaults() {
         return new Routines(defaultMap());
     }
@@ -67,7 +67,7 @@ public final class Routines {
     /** この種別の枠（1 つ以上、添字順）。 */
     public List<RoutineSchedule> slotsOf(CareType type) {
         List<RoutineSchedule> list = slots.get(type);
-        return list == null ? Collections.singletonList(RoutineSchedule.defaultFor(type)) : list;
+        return list == null ? RoutineSchedule.defaultsFor(type) : list;
     }
 
     /** 先頭の枠。 */
@@ -156,7 +156,7 @@ public final class Routines {
     private static Map<CareType, List<RoutineSchedule>> defaultMap() {
         Map<CareType, List<RoutineSchedule>> map = new EnumMap<>(CareType.class);
         for (CareType type : CareType.values()) {
-            map.put(type, Collections.singletonList(RoutineSchedule.defaultFor(type)));
+            map.put(type, RoutineSchedule.defaultsFor(type));
         }
         return map;
     }
@@ -174,7 +174,7 @@ public final class Routines {
             out.add(slot.withIndex(out.size()));
         }
         if (out.isEmpty()) {
-            out.add(RoutineSchedule.defaultFor(type));
+            return RoutineSchedule.defaultsFor(type);
         }
         return Collections.unmodifiableList(out);
     }

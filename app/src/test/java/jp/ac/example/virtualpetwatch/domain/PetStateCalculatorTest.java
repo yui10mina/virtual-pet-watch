@@ -58,7 +58,10 @@ public class PetStateCalculatorTest {
 
     @Test
     public void normalAfterMeal() {
-        assertEquals(PetState.NORMAL, calculator.calculate(LocalTime.of(12, 0), done("wake", "meal")));
+        // 既定はごはん 3 枠（8:00 / 12:00 / 18:00）。朝を記録すれば昼の予定までは平常
+        assertEquals(PetState.NORMAL, calculator.calculate(LocalTime.of(11, 59), done("wake", "meal")));
+        assertEquals(PetState.HUNGRY, calculator.calculate(LocalTime.of(12, 0), done("wake", "meal")));
+        assertEquals(PetState.NORMAL, calculator.calculate(LocalTime.of(12, 0), done("wake", "meal", "meal_1")));
     }
 
     @Test
@@ -114,7 +117,8 @@ public class PetStateCalculatorTest {
     public void napSleepsAndWakesAgain() {
         // 昼寝: おやすみを押したら寝て、おはようを押したら起きる（記録の有無ではなく最後に押した方で決める）
         assertEquals(PetState.SLEEPING, calculator.calculate(LocalTime.of(13, 0), done("wake", "meal", "sleep"), true));
-        assertEquals(PetState.NORMAL, calculator.calculate(LocalTime.of(14, 30), done("wake", "meal", "sleep", "wake_1"), false));
+        // 既定のごはんは 3 枠なので、昼（meal_1）も記録済みにしておく
+        assertEquals(PetState.NORMAL, calculator.calculate(LocalTime.of(14, 30), done("wake", "meal", "meal_1", "sleep", "wake_1"), false));
     }
 
     @Test

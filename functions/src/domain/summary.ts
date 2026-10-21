@@ -52,7 +52,15 @@ export interface DailySummary {
 /** 既定値（Android 側 RoutineSchedule.defaultFor と同じ）。おくすりは家族が設定するまで判定しない */
 export const DEFAULT_ROUTINES: Record<CareType, Routine> = {
   wake: { type: "wake", slots: [{ expectedTime: "07:30", graceMinutes: 90, enabled: true, promptEnabled: true }] },
-  meal: { type: "meal", slots: [{ expectedTime: "08:00", graceMinutes: 120, enabled: true, promptEnabled: true }] },
+  // ごはんは朝・昼・晩の 3 枠が既定（家族が設定しなくても 1 日 3 回記録できる）。確認のお知らせは朝だけ
+  meal: {
+    type: "meal",
+    slots: [
+      { expectedTime: "08:00", graceMinutes: 120, enabled: true, promptEnabled: true },
+      { expectedTime: "12:00", graceMinutes: 120, enabled: false, promptEnabled: true },
+      { expectedTime: "18:00", graceMinutes: 120, enabled: false, promptEnabled: true },
+    ],
+  },
   walk: { type: "walk", slots: [{ expectedTime: "15:00", graceMinutes: 180, enabled: true, promptEnabled: true }] },
   sleep: { type: "sleep", slots: [{ expectedTime: "21:30", graceMinutes: 0, enabled: false, promptEnabled: false }] },
   medicine: { type: "medicine", slots: [{ expectedTime: "08:30", graceMinutes: 120, enabled: false, promptEnabled: false }] },

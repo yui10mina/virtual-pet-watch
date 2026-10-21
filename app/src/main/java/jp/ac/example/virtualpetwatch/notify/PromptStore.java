@@ -72,19 +72,22 @@ public final class PromptStore {
     public Routines loadRoutines() {
         Map<CareType, List<RoutineSchedule>> map = new EnumMap<>(CareType.class);
         for (CareType type : CareType.values()) {
-            RoutineSchedule def = RoutineSchedule.defaultFor(type);
+            List<RoutineSchedule> defaults = RoutineSchedule.defaultsFor(type);
             int count = Math.max(1, Math.min(SlotKey.maxSlotsFor(type),
-                    prefs.getInt(KEY_SLOT_COUNT + type.getId(), 1)));
+                    prefs.getInt(KEY_SLOT_COUNT + type.getId(), defaults.size())));
             List<RoutineSchedule> slots = new ArrayList<>();
             for (int i = 0; i < count; i++) {
                 String key = SlotKey.of(type, i);
+                // 保存が無い枠は既定（ごはんは 3 枠）。既定にも無い枠は飛ばす
+                RoutineSchedule def = i < defaults.size() ? defaults.get(i) : null;
                 LocalTime time = RoutineSchedule.parseTime(prefs.getString(KEY_TIME + key, null));
-                if (time == null && i > 0) {
+                if (time == null && def == null) {
                     continue;
                 }
-                boolean prompt = prefs.getBoolean(KEY_PROMPT + key, def.isPromptEnabled());
-                slots.add(new RoutineSchedule(type, slots.size(), time == null ? def.getExpectedTime() : time,
-                        def.getGraceMinutes(), def.isEnabled(), prompt));
+                RoutineSchedule base = def != null ? def : defaults.get(0);
+                boolean prompt = prefs.getBoolean(KEY_PROMPT + key, base.isPromptEnabled());
+                slots.add(new RoutineSchedule(type, slots.size(), time == null ? base.getExpectedTime() : time,
+                        base.getGraceMinutes(), base.isEnabled(), prompt));
             }
             map.put(type, slots);
         }

@@ -1,6 +1,7 @@
 package jp.ac.example.virtualpetwatch.domain;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -30,13 +31,20 @@ public class RoutinesTest {
             CareType.MEAL, Arrays.asList(meal(8), meal(12), meal(18))));
 
     @Test
-    public void defaultsHaveOneSlotPerType() {
+    public void defaultsHaveThreeMealsAndOneSlotForOthers() {
         Routines routines = Routines.defaults();
         for (CareType type : CareType.values()) {
-            assertEquals(1, routines.slotsOf(type).size());
+            assertEquals(type == CareType.MEAL ? 3 : 1, routines.slotsOf(type).size());
             assertEquals(type.getId(), routines.first(type).slotKey());
         }
-        assertEquals(CareType.values().length, routines.all().size());
+        assertEquals(CareType.values().length + 2, routines.all().size());
+        // 既定の 3 食: 確認のお知らせは朝だけ、ペットのおねがいは 3 回とも
+        List<RoutineSchedule> meals = routines.slotsOf(CareType.MEAL);
+        assertEquals(LocalTime.of(12, 0), meals.get(1).getExpectedTime());
+        assertEquals(LocalTime.of(18, 0), meals.get(2).getExpectedTime());
+        assertTrue(meals.get(0).isEnabled());
+        assertFalse(meals.get(1).isEnabled());
+        assertTrue(meals.get(2).isPromptEnabled());
     }
 
     @Test
