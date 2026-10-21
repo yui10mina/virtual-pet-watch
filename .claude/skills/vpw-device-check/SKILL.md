@@ -27,12 +27,12 @@ description: 仮想ペット見守りアプリが特定の Android 端末（ら�
 ## 3. 最低限の確認（10 分）
 
 1. 同意画面 → 登録 → 役割選択が進む（E5、ログイン）
-2. 本人: 4 ボタンが 1 画面に収まり、文字が切れない。端末の文字サイズを最大にしても崩れない（E1）
+2. 本人: 4 枠のボタンが 1 画面に収まり、文字が切れない。端末の文字サイズを最大にしても崩れない（`docs/acceptance-checklist.md` E1）
 3. 本人: 「ごはん」を押すと吹き出しが変わり、日記に 1 行増える（E2, E3）
-4. 本人: おねがい通知が出る。デバッグ版なら `adb shell am broadcast -n jp.ac.example.virtualpetwatch/.notify.DebugPromptReceiver --es type meal`
+4. 本人: おねがい通知が出る。デバッグ署名の APK なら `adb shell am broadcast -n jp.ac.example.virtualpetwatch/.notify.DebugPromptReceiver --es type meal`（App Distribution の RC は release 署名なので動かない。予定時刻を数分後にして待つ）
 5. 家族（別端末か切り替え）: 記録がタイムラインに出る（F1, F2）
 6. 家族: 確認通知が届く（予定時刻を数分後にして待つ。F3, F7）
-7. 機内モード → 記録 → 解除で記録が届く（Q-02 §3）
+7. 機内モード → 記録 → 解除で記録が届く（`docs/schedule-2026-09.md` の Q-02。手順は `docs/test-battery-notification.md` §3）
 
 ## 4. 結果の残し方
 
