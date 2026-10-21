@@ -31,7 +31,7 @@ public class SlotKeyTest {
         assertNull(SlotKey.parse(""));
         assertNull(SlotKey.parse("snack"));
         assertNull("添字 0 は書かない", SlotKey.parse("meal_0"));
-        assertNull("上限は 3", SlotKey.parse("meal_4"));
+        assertNull("上限は 4", SlotKey.parse("meal_5"));
         assertNull(SlotKey.parse("meal_"));
         assertNull(SlotKey.parse("meal_x"));
         assertNull(SlotKey.parse("meal_1_2"));
@@ -41,12 +41,12 @@ public class SlotKeyTest {
     public void wakeAndSleepHaveOneSlot() {
         assertEquals(1, SlotKey.maxSlotsFor(CareType.WAKE));
         assertEquals(1, SlotKey.maxSlotsFor(CareType.SLEEP));
-        assertEquals(4, SlotKey.maxSlotsFor(CareType.MEAL));
-        assertEquals(4, SlotKey.maxSlotsFor(CareType.MEDICINE));
+        assertEquals(5, SlotKey.maxSlotsFor(CareType.MEAL));
+        assertEquals(5, SlotKey.maxSlotsFor(CareType.MEDICINE));
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void rejectsIndexBeyondMax() {
-        new SlotKey(CareType.MEAL, 4);
+        new SlotKey(CareType.MEAL, 5);
     }
 }

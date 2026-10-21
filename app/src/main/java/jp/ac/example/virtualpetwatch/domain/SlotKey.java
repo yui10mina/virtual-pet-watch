@@ -12,7 +12,7 @@ import java.util.Objects;
 public final class SlotKey {
 
     /** 1 種別に持てる枠の最大数（firestore.rules の validSlots と同じ） */
-    public static final int MAX_SLOTS = 4;
+    public static final int MAX_SLOTS = 5;
 
     private final CareType type;
     private final int index;

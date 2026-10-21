@@ -94,7 +94,7 @@ public final class FirestoreFields {
 
     // ── groups/{groupId}/routines/{type}（家族が設定） ──
     public static final String ROUTINE_TYPE = "type";
-    /** 時刻の枠の配列（1〜4 件。各要素は expectedTime / graceMinutes / enabled / promptEnabled） */
+    /** 時刻の枠の配列（1〜5 件。各要素は expectedTime / graceMinutes / enabled / promptEnabled） */
     public static final String ROUTINE_SLOTS = "slots";
     public static final String ROUTINE_EXPECTED_TIME = "expectedTime";
     public static final String ROUTINE_GRACE_MINUTES = "graceMinutes";
