@@ -66,7 +66,7 @@ import jp.ac.example.virtualpetwatch.ui.common.ConsentActivity;
  * <ul>
  *   <li>ペットを部屋のシーンに置き、吹き出し・器・ボール・毛布が当日の記録と時刻に反応する。
  *       ペットの状態は {@link PetStateCalculator} が記録と時刻から決定的に決める（健康の推測ではない）</li>
- *   <li>ボタンは 4 枠。左上は「おはよう」を押すと（または 15 時から）「おやすみ」に変わる 1 つのボタン
+ *   <li>ボタンは 4 枠。左上は「おはよう」を押すと「おやすみ」に変わる 1 つのボタン
  *       （{@link WakeSleepButton}）、ほかは ごはん／おさんぽ／おくすり。1 タップで記録し、
  *       記録済みは白地になって右上に時刻だけを添える</li>
  *   <li>ごはんなどは家族が時刻の枠を複数置ける。押したときにどの枠の記録になるかは
@@ -323,7 +323,7 @@ public class PetActivity extends AppCompatActivity {
     private void bindCareButton(int includeId, CareType fixedType) {
         View cell = findViewById(includeId);
         ButtonCell views = new ButtonCell(cell.findViewById(R.id.care_button), cell.findViewById(R.id.care_time), fixedType);
-        views.button.setOnClickListener(view -> recordCare(views.typeAt(now(), wakeRecorded())));
+        views.button.setOnClickListener(view -> recordCare(views.typeAt(wakeRecorded())));
         cells.add(views);
     }
 
@@ -411,7 +411,7 @@ public class PetActivity extends AppCompatActivity {
             dateText.setText(LocalDate.now().format(DATE_FORMAT));
             subscribeToday();
         }
-        // 15 時で左上の文言が変わり、ごはんの枠も時刻で移るので、ボタンも描き直す
+        // ごはんの枠は時刻で移るので、ボタンも描き直す
         renderButtons();
         renderPet();
         handler.postDelayed(clockTick, CLOCK_TICK_MS);
@@ -455,7 +455,7 @@ public class PetActivity extends AppCompatActivity {
         return debugTime != null ? debugTime : LocalTime.now();
     }
 
-    /** 今日の起床を記録済みか（左上のボタンを「おやすみ」にする条件の 1 つ） */
+    /** 今日の起床を記録済みか（左上のボタンを「おやすみ」にする条件） */
     private boolean wakeRecorded() {
         return PetStateCalculator.recordedType(recordedToday, CareType.WAKE);
     }
@@ -561,7 +561,7 @@ public class PetActivity extends AppCompatActivity {
         LocalTime now = now();
         boolean woke = wakeRecorded();
         for (ButtonCell cell : cells) {
-            CareType type = cell.typeAt(now, woke);
+            CareType type = cell.typeAt(woke);
             String slotKey = routines.targetSlot(type, now, recordedToday).slotKey();
             boolean done = recordedToday.contains(slotKey);
             String at = recordedTimes.get(slotKey);
@@ -690,8 +690,8 @@ public class PetActivity extends AppCompatActivity {
             this.fixedType = fixedType;
         }
 
-        CareType typeAt(LocalTime now, boolean wakeRecorded) {
-            return fixedType != null ? fixedType : WakeSleepButton.resolve(now, wakeRecorded);
+        CareType typeAt(boolean wakeRecorded) {
+            return fixedType != null ? fixedType : WakeSleepButton.resolve(wakeRecorded);
         }
     }
 
