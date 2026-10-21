@@ -16,6 +16,7 @@ import jp.ac.example.virtualpetwatch.data.FirestoreFields;
 import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
 import jp.ac.example.virtualpetwatch.domain.SlotKey;
+import jp.ac.example.virtualpetwatch.domain.WakeSleepButton;
 
 /**
  * おねがい通知のアクション。
@@ -45,6 +46,10 @@ public class PetPromptActionReceiver extends BroadcastReceiver {
         PromptStore store = new PromptStore(context);
 
         if (ACTION_DONE.equals(intent.getAction())) {
+            // 起床・おやすみは交互に押すボタンなので、昼寝の分も含めて次の枠に入れる（本人画面と同じ）
+            if (type == CareType.WAKE || type == CareType.SLEEP) {
+                slotKey = WakeSleepButton.nextSlotKey(type, store.recordedToday());
+            }
             store.addRecordedToday(slotKey);
             CareEventRepository repository = CareEventRepository.create(context);
             if (repository == null) {

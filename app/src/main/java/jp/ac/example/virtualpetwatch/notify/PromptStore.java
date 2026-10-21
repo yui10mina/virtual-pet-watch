@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 
 import jp.ac.example.virtualpetwatch.domain.CareType;
-import jp.ac.example.virtualpetwatch.domain.PetStateCalculator;
 import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
 import jp.ac.example.virtualpetwatch.domain.Routines;
 import jp.ac.example.virtualpetwatch.domain.SlotKey;
@@ -36,6 +35,7 @@ public final class PromptStore {
     private static final String KEY_SLOT_COUNT = "slots_";
     private static final String KEY_RECORDED_DATE = "recorded_date";
     private static final String KEY_RECORDED_TYPES = "recorded_types";
+    private static final String KEY_ASLEEP = "asleep";
     private static final String KEY_SNOOZE = "snooze_";
     private static final String KEY_NOTIFICATION_ASKED = "notification_asked";
 
@@ -93,8 +93,11 @@ public final class PromptStore {
 
     // ── 今日の記録の写し ──
 
-    /** @param slotKeys 当日に記録した枠の識別子 */
-    public void saveRecordedToday(Set<String> slotKeys) {
+    /**
+     * @param slotKeys 当日に記録した枠の識別子
+     * @param asleep   いま寝ているか（今日最後に押した起床／就寝が「おやすみ」）
+     */
+    public void saveRecordedToday(Set<String> slotKeys, boolean asleep) {
         StringBuilder csv = new StringBuilder();
         for (String key : slotKeys) {
             if (SlotKey.parse(key) == null) {
@@ -108,13 +111,28 @@ public final class PromptStore {
         prefs.edit()
                 .putString(KEY_RECORDED_DATE, LocalDate.now().toString())
                 .putString(KEY_RECORDED_TYPES, csv.toString())
+                .putBoolean(KEY_ASLEEP, asleep)
                 .apply();
     }
 
+    /** 通知の「できたよ」から 1 件足す。起床なら起きた、おやすみなら寝た、ほかは寝ているかを変えない */
     public void addRecordedToday(String slotKey) {
         Set<String> keys = recordedToday();
         keys.add(slotKey);
-        saveRecordedToday(keys);
+        SlotKey parsed = SlotKey.parse(slotKey);
+        boolean asleep = asleep();
+        if (parsed != null && parsed.getType() == CareType.SLEEP) {
+            asleep = true;
+        } else if (parsed != null && parsed.getType() == CareType.WAKE) {
+            asleep = false;
+        }
+        saveRecordedToday(keys, asleep);
+    }
+
+    /** いま寝ているか（今日の写し。日付が変わっていれば起きている扱い） */
+    public boolean asleep() {
+        return LocalDate.now().toString().equals(prefs.getString(KEY_RECORDED_DATE, ""))
+                && prefs.getBoolean(KEY_ASLEEP, false);
     }
 
     public Set<String> recordedToday() {
@@ -130,10 +148,9 @@ public final class PromptStore {
         return keys;
     }
 
-    /** 今日この枠を通知すべきか。記録済み、または「おやすみ」記録後は出さない。 */
+    /** 今日この枠を通知すべきか。記録済み、または寝ているあいだ（おやすみを押したあと）は出さない。 */
     public boolean shouldPromptToday(String slotKey) {
-        Set<String> recorded = recordedToday();
-        return !recorded.contains(slotKey) && !PetStateCalculator.recordedType(recorded, CareType.SLEEP);
+        return !recordedToday().contains(slotKey) && !asleep();
     }
 
     // ── 通知の許可を説明付きで求めたか（1 回だけ） ──

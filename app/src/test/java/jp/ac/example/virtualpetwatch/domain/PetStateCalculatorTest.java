@@ -111,6 +111,13 @@ public class PetStateCalculatorTest {
     }
 
     @Test
+    public void napSleepsAndWakesAgain() {
+        // 昼寝: おやすみを押したら寝て、おはようを押したら起きる（記録の有無ではなく最後に押した方で決める）
+        assertEquals(PetState.SLEEPING, calculator.calculate(LocalTime.of(13, 0), done("wake", "meal", "sleep"), true));
+        assertEquals(PetState.NORMAL, calculator.calculate(LocalTime.of(14, 30), done("wake", "meal", "sleep", "wake_1"), false));
+    }
+
+    @Test
     public void anySlotOfWakeOrSleepCounts() {
         assertEquals(true, PetStateCalculator.recordedType(done("meal_1", "wake"), CareType.WAKE));
         assertEquals(false, PetStateCalculator.recordedType(done("meal_1"), CareType.WAKE));

@@ -8,7 +8,7 @@ import java.util.Set;
  * 当日の行動記録と現在時刻からペットの状態を決める。
  *
  * <pre>
- *   おやすみ記録あり                        → SLEEPING
+ *   いま寝ている（最後に押したのが おやすみ）   → SLEEPING（昼寝も同じ。起きたらまた起きる）
  *   朝（5:00〜9:59）で起床記録なし           → WAKING（起床予定の前後を問わない）
  *   朝以外で起床前（起床予定より早く、起床記録なし） → SLEEPING
  *   直近の過ぎたごはんの枠が未記録            → HUNGRY
@@ -39,10 +39,19 @@ public final class PetStateCalculator {
     }
 
     /**
-     * @param recordedSlotKeys 当日に記録した枠の識別子（"wake", "meal", "meal_1" …）
+     * 「寝ているか」を記録の種類だけで決める版（おやすみの記録があれば寝ている）。
+     * 昼寝の寝起きを区別するには {@link #calculate(LocalTime, Set, boolean)} を使う。
      */
     public PetState calculate(LocalTime now, Set<String> recordedSlotKeys) {
-        if (recordedType(recordedSlotKeys, CareType.SLEEP)) {
+        return calculate(now, recordedSlotKeys, recordedType(recordedSlotKeys, CareType.SLEEP));
+    }
+
+    /**
+     * @param recordedSlotKeys 当日に記録した枠の識別子（"wake", "meal", "meal_1" …）
+     * @param asleep           いま寝ているか（今日最後に押した起床／就寝が「おやすみ」）
+     */
+    public PetState calculate(LocalTime now, Set<String> recordedSlotKeys, boolean asleep) {
+        if (asleep) {
             return PetState.SLEEPING;
         }
         boolean woke = recordedType(recordedSlotKeys, CareType.WAKE);
