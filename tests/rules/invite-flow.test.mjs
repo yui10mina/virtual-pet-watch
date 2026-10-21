@@ -136,6 +136,27 @@ await check("ttlAt が無い、occurredAt より前、または 91 日より先�
   await assertFails(setDoc(eventRef(asElder, "walk"),
     { ...careEvent("walk"), ttlAt: Timestamp.fromMillis(Date.now() + 100 * 24 * 60 * 60 * 1000) }));
 });
+await check("2 つ目以降の枠の記録は routineId と ID を揃える（meal_1_<date>）", async () => {
+  await assertSucceeds(setDoc(doc(asElder, "groups", ELDER, "careEvents", `meal_1_${TODAY}`),
+    { ...careEvent("meal"), routineId: "meal_1" }));
+  // ID と routineId が食い違う、routineId の形式が違う
+  await assertFails(setDoc(doc(asElder, "groups", ELDER, "careEvents", `meal_1_${TODAY}`),
+    { ...careEvent("meal"), routineId: "meal_2" }));
+  await assertFails(setDoc(doc(asElder, "groups", ELDER, "careEvents", `meal_9_${TODAY}`),
+    { ...careEvent("meal"), routineId: "meal_9" }));
+  await assertFails(setDoc(doc(asElder, "groups", ELDER, "careEvents", `walk_1_${TODAY}`),
+    { ...careEvent("meal"), routineId: "walk_1" }));
+});
+await check("おくすり（medicine）を記録できる", async () => {
+  await assertSucceeds(setDoc(eventRef(asElder, "medicine"), careEvent("medicine")));
+});
+await check("createdAt / updatedAt を端末時刻にした記録は作れない（取り消しの 10 分の起点を偽れない）", async () => {
+  const future = Timestamp.fromMillis(Date.now() + 60 * 60 * 1000);
+  await assertFails(setDoc(eventRef(asElder, "walk"), { ...careEvent("walk"), createdAt: future }));
+  await assertFails(setDoc(eventRef(asElder, "walk"), { ...careEvent("walk"), createdAt: Timestamp.now() }));
+  await assertFails(setDoc(eventRef(asElder, "walk"), { ...careEvent("walk"), updatedAt: future }));
+  await assertSucceeds(setDoc(eventRef(asElder, "walk"), careEvent("walk")));
+});
 await check("未ログインは careEvents を読めない", async () => {
   await assertFails(getDoc(eventRef(asAnon, "meal")));
 });
@@ -268,6 +289,25 @@ await check("時刻の形式が不正なら拒否される", async () => {
 await check("許容遅延が範囲外なら拒否される", async () => {
   await assertFails(setDoc(routineRef(asFamily, "walk"), routine("walk", FAMILY, { graceMinutes: 241 })));
   await assertFails(setDoc(routineRef(asFamily, "walk"), routine("walk", FAMILY, { graceMinutes: -1 })));
+});
+await check("家族は生活リズムに時刻の枠を複数設定できる（1〜4 つ、おくすりも）", async () => {
+  const slot = (t, extra = {}) => ({ expectedTime: t, graceMinutes: 60, enabled: true, promptEnabled: true, ...extra });
+  await assertSucceeds(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, {
+    expectedTime: "08:00", slots: [slot("08:00"), slot("12:00"), slot("18:00", { enabled: false })],
+  })));
+  await assertSucceeds(setDoc(routineRef(asFamily, "medicine"), routine("medicine", FAMILY, {
+    expectedTime: "08:30", slots: [slot("08:30"), slot("20:00")],
+  })));
+});
+await check("枠の形式が不正、5 つ以上、起床に 2 つ、は拒否される", async () => {
+  const slot = (t) => ({ expectedTime: t, graceMinutes: 60, enabled: true, promptEnabled: true });
+  await assertFails(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, { slots: [slot("8:00")] })));
+  await assertFails(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, { slots: [{ ...slot("08:00"), note: "x" }] })));
+  await assertFails(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, {
+    slots: [slot("06:00"), slot("09:00"), slot("12:00"), slot("15:00"), slot("18:00")],
+  })));
+  await assertFails(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, { slots: [] })));
+  await assertFails(setDoc(routineRef(asFamily, "wake"), routine("wake", FAMILY, { slots: [slot("07:00"), slot("09:00")] })));
 });
 await check("ドキュメント ID と type が一致しないと拒否される", async () => {
   await assertFails(setDoc(routineRef(asFamily, "walk"), routine("meal", FAMILY)));
@@ -404,8 +444,9 @@ await check("本人は dailySummaries / notifications を読める（家族と�
   await assertSucceeds(getDoc(summaryRef(asElder)));
   await assertSucceeds(getDoc(notificationRef(asElder)));
 });
-await check("本人でも careEvents を削除できない（記録は消さない。TTL で期限切れ）", async () => {
-  await assertFails(deleteDoc(eventRef(asElder, "meal")));
+await check("本人は自分の記録を書いた直後（10 分以内）なら取り消せる", async () => {
+  await assertSucceeds(setDoc(eventRef(asElder, "sleep"), careEvent("sleep")));
+  await assertSucceeds(deleteDoc(eventRef(asElder, "sleep")));
 });
 await check("本人は dailySummaries / notifications を書けない（Functions のみ）", async () => {
   await assertFails(setDoc(summaryRef(asElder), { completedCount: 4 }));

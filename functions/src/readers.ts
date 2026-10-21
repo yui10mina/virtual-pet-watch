@@ -4,7 +4,7 @@
 import { Timestamp, type DocumentReference, type Firestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { isCareType, type CareType } from "./domain/careType";
-import { parseTimeToMinutes, type Routine } from "./domain/routine";
+import { MAX_SLOTS, parseTimeToMinutes, type Routine, type RoutineSlot } from "./domain/routine";
 import type { CareEventInput } from "./domain/summary";
 import { DEFAULT_TIME_ZONE, isValidTimeZone } from "./domain/time";
 
@@ -19,7 +19,10 @@ export function timeZoneOf(groupData: FirebaseFirestore.DocumentData | undefined
   return isValidTimeZone(tz) ? tz : DEFAULT_TIME_ZONE;
 }
 
-/** routines/{type}。不正な expectedTime は既定値に戻す（1 件で全体を止めない） */
+/**
+ * routines/{type}。`slots` 配列があればそれを、無ければ直下の expectedTime などを先頭の枠として読む。
+ * 不正な枠は捨て、1 件も残らなければ既定値に戻す（1 件で全体を止めない）。
+ */
 export async function readRoutines(
   groupRef: DocumentReference,
   groupId: string,
@@ -30,18 +33,36 @@ export async function readRoutines(
     const type = doc.id;
     if (!isCareType(type)) continue;
     const data = doc.data();
-    if (typeof data.expectedTime !== "string" || parseTimeToMinutes(data.expectedTime) === null) {
-      logger.warn("invalid routine expectedTime; using default", { groupId, type, expectedTime: data.expectedTime });
-      continue;
+    const raw: unknown[] = Array.isArray(data.slots) && data.slots.length > 0 ? data.slots : [data];
+    const slots: RoutineSlot[] = [];
+    let valid = 0;
+    for (const item of raw.slice(0, MAX_SLOTS)) {
+      const slot = toSlot(item);
+      if (slot) {
+        slots.push(slot);
+        valid += 1;
+      } else {
+        // 位置を保ったまま無効にする（飛ばすと後ろの枠の識別子がずれ、本人の記録と食い違う）
+        logger.warn("invalid routine slot; disabled in place", { groupId, type, slot: item });
+        slots.push({ expectedTime: "00:00", graceMinutes: 0, enabled: false, promptEnabled: false });
+      }
     }
-    routines[type] = {
-      type,
-      expectedTime: data.expectedTime,
-      graceMinutes: typeof data.graceMinutes === "number" ? data.graceMinutes : 0,
-      enabled: data.enabled !== false,
-    };
+    if (valid === 0) continue;
+    routines[type] = { type, slots };
   }
   return routines;
+}
+
+function toSlot(value: unknown): RoutineSlot | null {
+  if (!value || typeof value !== "object") return null;
+  const data = value as Record<string, unknown>;
+  if (typeof data.expectedTime !== "string" || parseTimeToMinutes(data.expectedTime) === null) return null;
+  return {
+    expectedTime: data.expectedTime,
+    graceMinutes: typeof data.graceMinutes === "number" ? data.graceMinutes : 0,
+    enabled: data.enabled !== false,
+    promptEnabled: data.promptEnabled !== false,
+  };
 }
 
 export async function readEventsOn(groupRef: DocumentReference, localDate: string): Promise<CareEventInput[]> {
@@ -50,6 +71,7 @@ export async function readEventsOn(groupRef: DocumentReference, localDate: strin
     const data = doc.data();
     return {
       type: String(data.type ?? ""),
+      routineId: typeof data.routineId === "string" ? data.routineId : undefined,
       label: typeof data.label === "string" ? data.label : undefined,
       occurredAt: toDate(data.occurredAt),
       createdAt: toDate(data.createdAt),

@@ -12,7 +12,8 @@
 import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
 import type { Messaging } from "firebase-admin/messaging";
 import { logger } from "firebase-functions";
-import { isCareType, type CareType } from "./domain/careType";
+import { isCareType } from "./domain/careType";
+import { parseSlotKey } from "./domain/routine";
 import { planNotifications, type PlannedNotification } from "./domain/notify";
 import { localDateString, localMinutes } from "./domain/time";
 import { readElderLastSeen, readEventsOn, readFamilyTokens, readRoutines, timeZoneOf } from "./readers";
@@ -46,9 +47,12 @@ export async function runRoutineCheck(db: Firestore, messaging: Messaging, now: 
         readEventsOn(groupSnap.ref, localDate),
         readElderLastSeen(db, groupId),
       ]);
-      const recorded = new Set<CareType>();
+      // 枠の識別子（careEvents.routineId）。無い・種別と食い違う古い記録は type（先頭の枠）。summary.ts と同じ扱い
+      const recorded = new Set<string>();
       for (const event of events) {
-        if (isCareType(event.type)) recorded.add(event.type);
+        if (!isCareType(event.type)) continue;
+        const key = event.routineId ? parseSlotKey(event.routineId) : null;
+        recorded.add(key && key.type === event.type ? (event.routineId as string) : event.type);
       }
 
       const planned = planNotifications({ localDate, routines, recorded, nowMinutes, elderLastSeenAt, now });

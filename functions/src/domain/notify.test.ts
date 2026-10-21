@@ -5,13 +5,13 @@ const now = new Date("2026-09-16T03:00:00Z"); // 12:00 JST
 const base = {
   localDate: "2026-09-16",
   routines: {},
-  recorded: new Set<"wake" | "meal" | "walk" | "sleep">(),
+  recorded: new Set<string>(),
   now,
   elderLastSeenAt: now,
 };
 
 describe("planNotifications", () => {
-  it("plans one routine_unconfirmed per overdue routine, with stable dedupe keys", () => {
+  it("plans one routine_unconfirmed per overdue slot, with stable dedupe keys", () => {
     // 12:00: wake (07:30+90 → 09:00) and meal (08:00+120 → 10:00) are overdue, walk is not
     const planned = planNotifications({ ...base, nowMinutes: 12 * 60 });
     expect(planned.map((p) => p.dedupeKey)).toEqual([
@@ -21,9 +21,37 @@ describe("planNotifications", () => {
     expect(planned[0].message).toBe(ROUTINE_MESSAGES.wake);
   });
 
-  it("skips routines that were recorded", () => {
+  it("skips slots that were recorded", () => {
     const planned = planNotifications({ ...base, nowMinutes: 12 * 60, recorded: new Set(["wake", "meal"]) });
     expect(planned).toEqual([]);
+  });
+
+  it("plans per slot when a type has several times", () => {
+    const planned = planNotifications({
+      ...base,
+      nowMinutes: 14 * 60,
+      recorded: new Set(["wake", "meal", "walk"]),
+      routines: {
+        meal: {
+          type: "meal",
+          slots: [
+            { expectedTime: "08:00", graceMinutes: 60, enabled: true },
+            { expectedTime: "12:00", graceMinutes: 60, enabled: true },
+          ],
+        },
+        medicine: {
+          type: "medicine",
+          slots: [
+            { expectedTime: "08:30", graceMinutes: 60, enabled: true },
+            { expectedTime: "20:00", graceMinutes: 60, enabled: true },
+          ],
+        },
+      },
+    });
+    expect(planned.map((p) => [p.routineId, p.message])).toEqual([
+      ["meal_1", ROUTINE_MESSAGES.meal],
+      ["medicine", ROUTINE_MESSAGES.medicine],
+    ]);
   });
 
   it("sends nothing outside the notify window", () => {
@@ -60,8 +88,8 @@ describe("planNotifications", () => {
       ...base,
       nowMinutes: 12 * 60,
       routines: {
-        wake: { type: "wake", expectedTime: "07:30", graceMinutes: 90, enabled: false },
-        meal: { type: "meal", expectedTime: "13:00", graceMinutes: 60, enabled: true },
+        wake: { type: "wake", slots: [{ expectedTime: "07:30", graceMinutes: 90, enabled: false }] },
+        meal: { type: "meal", slots: [{ expectedTime: "13:00", graceMinutes: 60, enabled: true }] },
       },
     });
     expect(planned).toEqual([]);
@@ -71,15 +99,15 @@ describe("planNotifications", () => {
 describe("pickResolvable (F-08)", () => {
   const base = [
     { id: "d_wake_routine_unconfirmed", kind: "routine_unconfirmed" as const, routineId: "wake", state: "sent" as const },
-    { id: "d_meal_routine_unconfirmed", kind: "routine_unconfirmed" as const, routineId: "meal", state: "failed" as const },
+    { id: "d_meal_1_routine_unconfirmed", kind: "routine_unconfirmed" as const, routineId: "meal_1", state: "failed" as const },
     { id: "d_device_sync_unconfirmed", kind: "sync_unconfirmed" as const, routineId: "device", state: "sent" as const },
     { id: "d_walk_routine_unconfirmed", kind: "routine_unconfirmed" as const, routineId: "walk", state: "resolved" as const },
     { id: "d_sleep_routine_unconfirmed", kind: "routine_unconfirmed" as const, routineId: "sleep", state: "pending" as const },
   ];
 
-  it("記録が届いた予定の通知（sent / failed）だけ解消する", () => {
-    const ids = pickResolvable(base, { wake: "done", meal: "done", walk: "done", sleep: "done" }, "unknown");
-    expect(ids).toEqual(["d_wake_routine_unconfirmed", "d_meal_routine_unconfirmed"]);
+  it("記録が届いた枠の通知（sent / failed）だけ解消する", () => {
+    const ids = pickResolvable(base, { wake: "done", meal: "waiting", meal_1: "done", walk: "done", sleep: "done" }, "unknown");
+    expect(ids).toEqual(["d_wake_routine_unconfirmed", "d_meal_1_routine_unconfirmed"]);
   });
 
   it("端末と連絡が取れたら sync_unconfirmed を解消する", () => {

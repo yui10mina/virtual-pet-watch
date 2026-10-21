@@ -54,6 +54,7 @@ export async function recomputeDailySummary(
       localDate: summary.localDate,
       items: summary.items.map((item) => ({
         type: item.type,
+        routineId: item.routineId,
         label: item.label,
         occurredAt: Timestamp.fromDate(item.occurredAt),
         syncDelaySec: item.syncDelaySec,
