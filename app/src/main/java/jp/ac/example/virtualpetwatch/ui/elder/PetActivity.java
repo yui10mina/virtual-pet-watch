@@ -330,10 +330,11 @@ public class PetActivity extends AppCompatActivity {
     }
 
     private void recordCare(CareType type) {
-        // 起床・おやすみは押すたびに次の枠（昼寝も記録できる）。ほかは時刻で枠を選ぶ
+        // 起床・おやすみは押すたびに次の枠（昼寝も記録できる）。ほかは時刻で枠を選び、
+        // 1 時間以上あけて押せば次の記録（食べるたびに記録できる）
         String slotKey = type == CareType.WAKE || type == CareType.SLEEP
                 ? WakeSleepButton.nextSlotKey(type, recordedToday)
-                : routines.targetSlot(type, now(), recordedToday).slotKey();
+                : routines.recordKey(type, now(), recordedAt());
         String label = labelFor(type);
         pendingUndo = new Undo(type, slotKey, LocalDate.now(), eventsBySlot.get(slotKey), recordedTimes.get(slotKey),
                 recordedAtMillis.get(slotKey));
@@ -490,18 +491,35 @@ public class PetActivity extends AppCompatActivity {
         return latestWakeSleep() == CareType.SLEEP;
     }
 
+    /** 当日の記録の時刻（枠の識別子 → 押した時刻）。どの識別子に記録するかの判断に使う */
+    private Map<String, LocalTime> recordedAt() {
+        Map<String, LocalTime> map = new HashMap<>();
+        for (String key : recordedToday) {
+            Long millis = recordedAtMillis.get(key);
+            LocalTime at = millis != null
+                    ? java.time.Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalTime()
+                    : null;
+            if (at == null) {
+                int minutes = CareTypeUi.minutesOf(recordedTimes.get(key));
+                at = minutes == Integer.MAX_VALUE ? LocalTime.MIDNIGHT : LocalTime.ofSecondOfDay(minutes * 60L);
+            }
+            map.put(key, at);
+        }
+        return map;
+    }
+
     /** 記録と時刻からペットの状態と部屋（時間帯・小物）を決めて描く。 */
     private void renderPet() {
         LocalTime now = now();
         renderRoom(TimeOfDay.from(now));
-        // 器は「いまのごはんの枠」が記録済みなら満たされる（ボタンの白地と同じ基準）
-        boolean mealDone = recordedToday.contains(routines.targetSlot(CareType.MEAL, now, recordedToday).slotKey());
+        PetState state = petStateCalculator.calculate(now, recordedToday, asleep());
+        // 器は、今日ごはんを食べていて空腹でなければ満たされている
+        boolean mealDone = PetStateCalculator.recordedType(recordedToday, CareType.MEAL) && state != PetState.HUNGRY;
         roomBowl.setImageResource(mealDone ? R.drawable.bowl_full : R.drawable.bowl_empty);
         roomBall.setVisibility(PetStateCalculator.recordedType(recordedToday, CareType.WALK) ? View.VISIBLE : View.INVISIBLE);
         if (showingThanks) {
             return;
         }
-        PetState state = petStateCalculator.calculate(now, recordedToday, asleep());
         switch (state) {
             case HUNGRY:
                 petFace.setImageResource(R.drawable.pet_hungry);
@@ -594,11 +612,13 @@ public class PetActivity extends AppCompatActivity {
         int white = ContextCompat.getColor(this, R.color.white);
         LocalTime now = now();
         CareType latest = latestWakeSleep();
+        Map<String, LocalTime> recordedAt = recordedAt();
         for (ButtonCell cell : cells) {
             CareType type = cell.typeAt(latest);
-            // 左上は押すたびに文言が入れ替わるので、白地（記録済み）にはしない。記録は日記の行で分かる
+            // 左上は押すたびに文言が入れ替わるので、白地（記録済み）にはしない。記録は日記の行で分かる。
+            // ほかは「いま押すと時刻の更新になる」あいだだけ白地（1 時間を過ぎると紺に戻り、次の記録になる）
             boolean toggle = cell.fixedType == null;
-            String slotKey = toggle ? null : routines.targetSlot(type, now, recordedToday).slotKey();
+            String slotKey = toggle ? null : routines.recordKey(type, now, recordedAt);
             boolean done = !toggle && recordedToday.contains(slotKey);
             String at = toggle ? null : recordedTimes.get(slotKey);
             String label = labelFor(type);

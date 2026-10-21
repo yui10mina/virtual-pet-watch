@@ -16,8 +16,8 @@ import java.util.Set;
  * 枠の添字はこの並びの位置で、{@link RoutineSchedule#slotKey()} がそのまま
  * careEvents.routineId / routineStatus のキーになる。
  *
- * <p>本人のボタンがどの枠に記録するかは {@link #targetSlot}。
- * 「直近の過ぎた枠が未記録ならそこ、そうでなければ一番近い枠」。
+ * <p>本人のボタンがどの枠に記録するかは {@link #recordKey}（枠の選び方は {@link #targetSlot}:
+ * 「直近の過ぎた枠が未記録ならそこ、そうでなければ一番近い枠」。埋まっていて 1 時間以上たっていれば次の空き）。
  * ペットの空腹（{@link PetStateCalculator}）とサーバーの petStateOf も同じ規則で、
  * 本人が押せばペットが満足する、という対応を崩さない。
  */
@@ -111,6 +111,52 @@ public final class Routines {
             return latestDue;
         }
         return nearest(type, now);
+    }
+
+    /** 同じ枠への再タップを「時刻の更新」とみなす間隔。これより空けて押すと次の記録（次のごはん）になる */
+    public static final Duration SAME_RECORD_WINDOW = Duration.ofMinutes(60);
+
+    /**
+     * いまボタンを押したらどの識別子の記録になるか（起床・おやすみ以外。それらは {@link WakeSleepButton}）。
+     *
+     * <ol>
+     *   <li>この種別を 1 時間以内に記録していれば、その記録（時刻の更新。押し間違いの二度押しでも増えない）</li>
+     *   <li>{@link #targetSlot} の枠が未記録なら、その枠</li>
+     *   <li>その枠が 1 時間より前に記録済みなら、次の空き（設定の枠数より多く食べた分もそのまま記録する。1 日 4 回まで）</li>
+     *   <li>4 つとも埋まっていれば、一番新しい記録を更新</li>
+     * </ol>
+     * 家族の設定が 1 枠でも、本人は食べるたびに記録できる（班の決定 2026-10-21。既定の回数は決めない）。
+     *
+     * @param recordedAt 当日の記録（枠の識別子 → 押した時刻）
+     */
+    public String recordKey(CareType type, LocalTime now, Map<String, LocalTime> recordedAt) {
+        // この種別の一番新しい記録
+        String latest = null;
+        LocalTime latestAt = null;
+        for (Map.Entry<String, LocalTime> e : recordedAt.entrySet()) {
+            SlotKey key = SlotKey.parse(e.getKey());
+            if (key != null && key.getType() == type && e.getValue() != null
+                    && (latestAt == null || e.getValue().isAfter(latestAt))) {
+                latest = e.getKey();
+                latestAt = e.getValue();
+            }
+        }
+        if (latest != null && Duration.between(latestAt, now).abs().compareTo(SAME_RECORD_WINDOW) <= 0) {
+            return latest;
+        }
+        RoutineSchedule target = targetSlot(type, now, recordedAt.keySet());
+        if (!recordedAt.containsKey(target.slotKey())) {
+            return target.slotKey();
+        }
+        // 狙いの枠は 1 時間より前に記録済み。次から空きを探し、無ければ前の枠も見る
+        int start = target.getIndex();
+        for (int step = 1; step <= SlotKey.MAX_SLOTS; step++) {
+            String key = SlotKey.of(type, (start + step) % SlotKey.MAX_SLOTS);
+            if (!recordedAt.containsKey(key)) {
+                return key;
+            }
+        }
+        return latest;
     }
 
     /** 予定時刻を過ぎた（同時刻を含む）枠のうち一番遅いもの。まだ無ければ null。 */
