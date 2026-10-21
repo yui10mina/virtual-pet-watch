@@ -14,7 +14,8 @@
 // 出力（CSV, UTF-8, ヘッダあり）:
 //   events.csv   participantId,date,eventType,occurredAt,createdAt,syncDelaySec,triggerSource
 //   daily.csv    participantId,date,role,appOpens,timelineViews,promptsShown,promptsTapped
-//   summaries.csv participantId,date,completedCount,unconfirmedCount,wake,meal,walk,sleep,deviceSync
+//   summaries.csv participantId,date,completedCount,unconfirmedCount,wake,meal,walk,sleep,medicine,otherSlots,deviceSync
+//     otherSlots は 2 つ目以降の枠の状態を "meal_1=done;meal_2=waiting" の形で
 //   notifications.csv participantId,date,kind,routineId,state,recipientCount,createdAt,sentAt
 //
 // 出さないもの: メールアドレス、表示名、FCM トークン、通知の本文、生の uid。
@@ -101,7 +102,7 @@ for (const group of groups.docs) {
     const rs = x.routineStatus ?? {};
     summaries.push([
       pid, x.localDate, x.completedCount ?? 0, x.unconfirmedCount ?? 0,
-      rs.wake ?? "", rs.meal ?? "", rs.walk ?? "", rs.sleep ?? "", x.deviceSync ?? "",
+      rs.wake ?? "", rs.meal ?? "", rs.walk ?? "", rs.sleep ?? "", rs.medicine ?? "", otherSlots(rs), x.deviceSync ?? "",
     ]);
   }
 
@@ -119,7 +120,7 @@ for (const group of groups.docs) {
 mkdirSync(outDir, { recursive: true });
 writeCsv("events.csv", ["participantId", "date", "eventType", "occurredAt", "createdAt", "syncDelaySec", "triggerSource"], events);
 writeCsv("daily.csv", ["participantId", "date", "role", "appOpens", "timelineViews", "promptsShown", "promptsTapped"], daily);
-writeCsv("summaries.csv", ["participantId", "date", "completedCount", "unconfirmedCount", "wake", "meal", "walk", "sleep", "deviceSync"], summaries);
+writeCsv("summaries.csv", ["participantId", "date", "completedCount", "unconfirmedCount", "wake", "meal", "walk", "sleep", "medicine", "otherSlots", "deviceSync"], summaries);
 writeCsv("notifications.csv", ["participantId", "date", "kind", "routineId", "state", "recipientCount", "createdAt", "sentAt"], notifications);
 
 console.log(`groups=${groups.size} events=${events.length} daily=${daily.length} summaries=${summaries.length} notifications=${notifications.length}`);
@@ -147,6 +148,15 @@ function toIso(value) {
   if (typeof value.toDate === "function") return value.toDate().toISOString();
   if (value instanceof Date) return value.toISOString();
   return "";
+}
+
+/** 2 つ目以降の枠（meal_1 など）の状態をまとめる。無ければ空 */
+function otherSlots(routineStatus) {
+  return Object.keys(routineStatus)
+    .filter((key) => key.includes("_"))
+    .sort()
+    .map((key) => `${key}=${routineStatus[key]}`)
+    .join(";");
 }
 
 function writeCsv(name, header, rows) {

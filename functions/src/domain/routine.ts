@@ -45,6 +45,9 @@ export const MIN_GRACE_MINUTES = 0;
 export const MAX_GRACE_MINUTES = 240;
 export const MAX_SLOTS = 4;
 
+// 枠の添字は保存時の並び。アプリ（RoutineSettingsActivity）は時刻順に並べて保存する。
+// 家族が当日に枠を並べ替え・削除すると、その日の記録（routineId）と枠の対応が入れ替わりうる（許容。architecture-v2 §5）
+
 /** "HH:mm" → 0 時からの分。形式不正なら null。 */
 export function parseTimeToMinutes(text: string): number | null {
   const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(text.trim());

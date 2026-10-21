@@ -32,7 +32,7 @@ export interface PlanInput {
   now: Date;
 }
 
-/** 種別ごとの「未確認」の文面。否定形・命令形を避け、医療の語を使わない */
+/** 種別ごとの「未確認」の文面。否定形・命令形を避け、健康・生存の語を使わない（「記録が届いていない」という事実だけ。お薬も同じ） */
 export const ROUTINE_MESSAGES: Record<CareType, string> = {
   wake: "朝が、いつもよりゆっくりみたいです。",
   meal: "ごはんの記録が、まだ届いていません。",

@@ -150,6 +150,13 @@ await check("2 つ目以降の枠の記録は routineId と ID を揃える（me
 await check("おくすり（medicine）を記録できる", async () => {
   await assertSucceeds(setDoc(eventRef(asElder, "medicine"), careEvent("medicine")));
 });
+await check("createdAt / updatedAt を端末時刻にした記録は作れない（取り消しの 10 分の起点を偽れない）", async () => {
+  const future = Timestamp.fromMillis(Date.now() + 60 * 60 * 1000);
+  await assertFails(setDoc(eventRef(asElder, "walk"), { ...careEvent("walk"), createdAt: future }));
+  await assertFails(setDoc(eventRef(asElder, "walk"), { ...careEvent("walk"), createdAt: Timestamp.now() }));
+  await assertFails(setDoc(eventRef(asElder, "walk"), { ...careEvent("walk"), updatedAt: future }));
+  await assertSucceeds(setDoc(eventRef(asElder, "walk"), careEvent("walk")));
+});
 await check("未ログインは careEvents を読めない", async () => {
   await assertFails(getDoc(eventRef(asAnon, "meal")));
 });

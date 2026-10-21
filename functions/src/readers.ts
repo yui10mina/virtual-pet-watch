@@ -35,15 +35,19 @@ export async function readRoutines(
     const data = doc.data();
     const raw: unknown[] = Array.isArray(data.slots) && data.slots.length > 0 ? data.slots : [data];
     const slots: RoutineSlot[] = [];
+    let valid = 0;
     for (const item of raw.slice(0, MAX_SLOTS)) {
       const slot = toSlot(item);
       if (slot) {
         slots.push(slot);
+        valid += 1;
       } else {
-        logger.warn("invalid routine slot; skipped", { groupId, type, slot: item });
+        // 位置を保ったまま無効にする（飛ばすと後ろの枠の識別子がずれ、本人の記録と食い違う）
+        logger.warn("invalid routine slot; disabled in place", { groupId, type, slot: item });
+        slots.push({ expectedTime: "00:00", graceMinutes: 0, enabled: false, promptEnabled: false });
       }
     }
-    if (slots.length === 0) continue;
+    if (valid === 0) continue;
     routines[type] = { type, slots };
   }
   return routines;
