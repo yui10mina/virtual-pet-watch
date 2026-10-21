@@ -26,7 +26,9 @@ public class WakeSleepButtonTest {
 
     @Test
     public void reusesTheLastSlotBeyondTheLimit() {
-        assertEquals("wake_3", WakeSleepButton.nextSlotKey(CareType.WAKE,
+        assertEquals("wake_4", WakeSleepButton.nextSlotKey(CareType.WAKE,
                 new HashSet<>(Arrays.asList("wake", "wake_1", "wake_2", "wake_3"))));
+        assertEquals("wake_4", WakeSleepButton.nextSlotKey(CareType.WAKE,
+                new HashSet<>(Arrays.asList("wake", "wake_1", "wake_2", "wake_3", "wake_4"))));
     }
 }

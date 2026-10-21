@@ -70,10 +70,10 @@ flowchart TD
 
 ### 高齢者モード（PetActivity）
 
-- 1画面完結。上部にペット領域（時間帯で背景切替）、中央に短いメッセージ、下部に**4枠の固定ボタン**（左上は「おはよう」と「おやすみ」を交互に出す1ボタン（最後に押した方で決める。昼寝も記録でき、起床・就寝は1日4回まで）、ほかは ごはん・おさんぽ・おくすり）。種別は5つ（wake, meal, walk, sleep, medicine）。
+- 1画面完結。上部にペット領域（時間帯で背景切替）、中央に短いメッセージ、下部に**4枠の固定ボタン**（左上は「おはよう」と「おやすみ」を交互に出す1ボタン（最後に押した方で決める。昼寝も記録でき、起床・就寝は1日5回まで）、ほかは ごはん・おさんぽ・おくすり）。種別は5つ（wake, meal, walk, sleep, medicine）。
 - ボタンは80dp以上、間隔24dp以上、フォント22sp以上。色だけで状態を伝えない（文字・記号を併記）。
 - 記録後：ペットが「ありがとう」を表示し、ボタンが白地になって時刻を出す。同じボタンを再度押しても件数は増えず時刻だけ更新。押してから10秒だけ日記のその行に「とりけす」（新しい記録は削除、時刻の更新は前の時刻に戻す）。
-- 時刻の枠が複数ある種別は「直近の過ぎた枠が未記録ならそこ、でなければ一番近い枠」に記録する（`Routines.targetSlot`）。その枠を 1 時間以上前に記録済みなら次の空き（設定の枠数より多くても 1 日 4 回まで記録できる。`Routines.recordKey`）。ペットの空腹は設定の枠で決める（端末・サーバー同じ規則）。
+- 時刻の枠が複数ある種別は「直近の過ぎた枠が未記録ならそこ、でなければ一番近い枠」に記録する（`Routines.targetSlot`）。その枠を 1 時間以上前に記録済みなら次の空き（設定の枠数より多くても 1 日 5 回まで記録できる。`Routines.recordKey`）。ペットの空腹は設定の枠で決める（端末・サーバー同じ規則）。
 - 同期表示：`同期済み`／`送信待ち`の2語だけ。エラー語（失敗）は通信以外の例外時のみ。
 - 「家族を招待」ボタンは小さく、ヘッダー側に置く（主操作を邪魔しない）。
 - 説明・同意（初回のみ）：本アプリが見守り・緊急通報の代替ではないこと、記録される内容、削除方法。
@@ -147,7 +147,7 @@ groups/{groupId}/members/{uid}
   role: elder | family, isAdmin, displayName, joinedAt, inviteCode?
 
 groups/{groupId}/routines/{type}   # type == wake | meal | walk | sleep | medicine（1種別1件）
-  slots: [                         # 時刻の枠 1〜4 件（wake / sleep は 1 件）。配列の位置が枠の識別子になる
+  slots: [                         # 時刻の枠 1〜5 件（wake / sleep は 1 件）。配列の位置が枠の識別子になる
     { expectedTime: "07:30",       # グループの timezone で解釈
       graceMinutes: 90,
       enabled: true,
@@ -205,7 +205,7 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが
 | `invites/{code}` | 管理者として create／delete。listは不可 | 有効なコードだけ get、claimへの update | — |
 | `groups/{g}` | 自分のグループのみ create／read／update（name, timezone） | read | 全部 |
 | `members` | read。自分をelder管理者として初回create | read。招待claim時に自分をfamilyとしてcreate | 全部 |
-| `routines` | read | read／create／update（`type`一致、`slots`1〜4件・wake/sleepは1件、各枠の`expectedTime`形式と`graceMinutes`0〜240） | read |
+| `routines` | read | read／create／update（`type`一致、`slots`1〜5件・wake/sleepは1件、各枠の`expectedTime`形式と`graceMinutes`0〜240） | read |
 | `careEvents` | 自分のイベントを create／update（`actorUid==uid`、`routineId`が`type`の枠、IDが`{routineId}_{localDate}`、`occurredAt is timestamp`、`syncState`系フィールド禁止）。delete は自分の記録を`createdAt`から10分以内だけ（押し間違いの取り消し） | **不可** | read |
 | `dailySummaries` | read | read | write |
 | `notifications` | read | read | write |

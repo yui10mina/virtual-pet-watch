@@ -37,16 +37,17 @@ service cloud.firestore {
         && s.enabled is bool
         && s.promptEnabled is bool;
     }
-    // 1 種別に時刻の枠を 1〜4 つ。起床とおやすみは 1 つだけ。ルールはループできないので添字で確かめる
+    // 1 種別に時刻の枠を 1〜5 つ。起床とおやすみは 1 つだけ。ルールはループできないので添字で確かめる
     function validSlots(type, slots) {
       return slots is list
         && slots.size() >= 1
-        && slots.size() <= 4
+        && slots.size() <= 5
         && (!(type in ['wake', 'sleep']) || slots.size() == 1)
         && validSlot(slots[0])
         && (slots.size() < 2 || validSlot(slots[1]))
         && (slots.size() < 3 || validSlot(slots[2]))
-        && (slots.size() < 4 || validSlot(slots[3]));
+        && (slots.size() < 4 || validSlot(slots[3]))
+        && (slots.size() < 5 || validSlot(slots[4]));
     }
     function validRoutine(type) {
       return request.resource.data.keys().hasOnly([
@@ -314,10 +315,10 @@ service cloud.firestore {
           'source', 'label', 'localDate', 'ttlAt'
         ])
         && request.resource.data.type in ['wake', 'meal', 'walk', 'sleep', 'medicine']
-        // routineId は枠の識別子。先頭の枠は type そのもの、2 つ目以降は "{type}_1"〜"{type}_3"。
+        // routineId は枠の識別子。先頭の枠は type そのもの、2 つ目以降は "{type}_1"〜"{type}_4"。
         // wake / sleep の設定は 1 枠だが、記録は昼寝の分も "wake_1" … に入れるので type を問わず許す
         && (request.resource.data.routineId == request.resource.data.type
-            || request.resource.data.routineId.matches('^' + request.resource.data.type + '_[1-3]$'))
+            || request.resource.data.routineId.matches('^' + request.resource.data.type + '_[1-4]$'))
         && eventId == request.resource.data.routineId + '_' + request.resource.data.localDate
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.triggerSource in [

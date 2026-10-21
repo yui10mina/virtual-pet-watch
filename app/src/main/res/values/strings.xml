@@ -161,7 +161,7 @@
 
     <!-- 生活リズム設定（家族） -->
     <string name="routine_title">生活リズムの設定</string>
-    <string name="routine_description">目安の時刻です。予定時刻＋待つ時間を過ぎても記録が無いときだけ、確認のお知らせが届きます。本人には義務ではなく「ペットのお願い」として伝わります。ごはん・おさんぽ・おくすりは時刻を 4 つまで追加できます。</string>
+    <string name="routine_description">目安の時刻です。予定時刻＋待つ時間を過ぎても記録が無いときだけ、確認のお知らせが届きます。本人には義務ではなく「ペットのお願い」として伝わります。ごはん・おさんぽ・おくすりは時刻を 5 つまで追加できます。</string>
     <string name="routine_grace_label">この時間まで待つ</string>
     <string name="routine_grace_format">%1$d分</string>
     <string name="routine_enabled_label">記録が無いとき確認のお知らせを受け取る</string>

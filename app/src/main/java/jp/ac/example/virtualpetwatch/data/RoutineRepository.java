@@ -31,7 +31,7 @@ import static jp.ac.example.virtualpetwatch.data.FirestoreFields.*;
  * 家族が設定し、本人の端末はペット状態の判定とおねがい通知に使う。
  * Cloud Functions も同じ値で確認判定を行う（architecture-v2.md §7）。
  *
- * <p>1 種別に時刻の枠を複数持てる（{@code slots} 配列。起床・おやすみは 1 つ、ほかは 4 つまで）。
+ * <p>1 種別に時刻の枠を複数持てる（{@code slots} 配列。起床・おやすみは 1 つ、ほかは 5 つまで）。
  * 旧形式（直下の expectedTime など）は先頭の枠として読み、保存時は先頭の枠の写しを直下にも
  * 書いておく（古いアプリや集計スクリプトが読めるように）。無い種別は既定値で補う。
  */

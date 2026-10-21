@@ -290,7 +290,7 @@ await check("許容遅延が範囲外なら拒否される", async () => {
   await assertFails(setDoc(routineRef(asFamily, "walk"), routine("walk", FAMILY, { graceMinutes: 241 })));
   await assertFails(setDoc(routineRef(asFamily, "walk"), routine("walk", FAMILY, { graceMinutes: -1 })));
 });
-await check("家族は生活リズムに時刻の枠を複数設定できる（1〜4 つ、おくすりも）", async () => {
+await check("家族は生活リズムに時刻の枠を複数設定できる（1〜5 つ、おくすりも）", async () => {
   const slot = (t, extra = {}) => ({ expectedTime: t, graceMinutes: 60, enabled: true, promptEnabled: true, ...extra });
   await assertSucceeds(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, {
     expectedTime: "08:00", slots: [slot("08:00"), slot("12:00"), slot("18:00", { enabled: false })],
@@ -299,12 +299,12 @@ await check("家族は生活リズムに時刻の枠を複数設定できる（1
     expectedTime: "08:30", slots: [slot("08:30"), slot("20:00")],
   })));
 });
-await check("枠の形式が不正、5 つ以上、起床に 2 つ、は拒否される", async () => {
+await check("枠の形式が不正、6 つ以上、起床に 2 つ、は拒否される", async () => {
   const slot = (t) => ({ expectedTime: t, graceMinutes: 60, enabled: true, promptEnabled: true });
   await assertFails(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, { slots: [slot("8:00")] })));
   await assertFails(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, { slots: [{ ...slot("08:00"), note: "x" }] })));
   await assertFails(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, {
-    slots: [slot("06:00"), slot("09:00"), slot("12:00"), slot("15:00"), slot("18:00")],
+    slots: [slot("06:00"), slot("09:00"), slot("12:00"), slot("15:00"), slot("18:00"), slot("21:00")],
   })));
   await assertFails(setDoc(routineRef(asFamily, "meal"), routine("meal", FAMILY, { slots: [] })));
   await assertFails(setDoc(routineRef(asFamily, "wake"), routine("wake", FAMILY, { slots: [slot("07:00"), slot("09:00")] })));

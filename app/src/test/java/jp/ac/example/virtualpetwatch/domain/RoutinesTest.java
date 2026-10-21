@@ -60,8 +60,8 @@ public class RoutinesTest {
     @Test
     public void dropsSlotsBeyondMax() {
         Routines routines = Routines.of(Collections.singletonMap(
-                CareType.MEAL, Arrays.asList(meal(6), meal(9), meal(12), meal(15), meal(18))));
-        assertEquals(4, routines.slotsOf(CareType.MEAL).size());
+                CareType.MEAL, Arrays.asList(meal(6), meal(9), meal(12), meal(15), meal(18), meal(21))));
+        assertEquals(5, routines.slotsOf(CareType.MEAL).size());
         // 起床・おやすみの設定は 1 枠だけ（昼寝の記録は枠の設定とは別に、記録側で wake_1 … を使う）
         Routines wake = Routines.of(Collections.singletonMap(CareType.WAKE, Arrays.asList(
                 new RoutineSchedule(CareType.WAKE, LocalTime.of(7, 0), 60, true, true),
@@ -126,9 +126,11 @@ public class RoutinesTest {
         // 次の記録を作った直後の二度押しは、その記録の更新（新しい記録は増えない）
         assertEquals("meal_1", one.recordKey(CareType.MEAL, LocalTime.of(12, 31),
                 at("meal", LocalTime.of(7, 30), "meal_1", LocalTime.of(12, 30))));
-        // 5 回目は一番新しい記録の更新（1 日 4 回まで）
-        assertEquals("meal_3", one.recordKey(CareType.MEAL, LocalTime.of(23, 0),
+        // 5 回目も記録できる。6 回目は一番新しい記録の更新（1 日 5 回まで）
+        assertEquals("meal_4", one.recordKey(CareType.MEAL, LocalTime.of(23, 0),
                 at("meal", LocalTime.of(7, 30), "meal_1", LocalTime.of(12, 30), "meal_2", LocalTime.of(18, 30), "meal_3", LocalTime.of(21, 0))));
+        assertEquals("meal_4", one.recordKey(CareType.MEAL, LocalTime.of(23, 50),
+                at("meal", LocalTime.of(7, 30), "meal_1", LocalTime.of(12, 30), "meal_2", LocalTime.of(18, 30), "meal_3", LocalTime.of(21, 0), "meal_4", LocalTime.of(22, 30))));
     }
 
     @Test

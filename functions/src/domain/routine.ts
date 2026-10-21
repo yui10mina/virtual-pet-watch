@@ -24,7 +24,7 @@ export interface RoutineSlot {
 
 export interface Routine {
   type: CareType;
-  /** 1〜4 件。時刻順 */
+  /** 1〜5 件。時刻順 */
   slots: RoutineSlot[];
 }
 
@@ -43,7 +43,7 @@ export interface RoutineEvaluation {
 
 export const MIN_GRACE_MINUTES = 0;
 export const MAX_GRACE_MINUTES = 240;
-export const MAX_SLOTS = 4;
+export const MAX_SLOTS = 5;
 
 // 枠の添字は保存時の並び。アプリ（RoutineSettingsActivity）は時刻順に並べて保存する。
 // 家族が当日に枠を並べ替え・削除すると、その日の記録（routineId）と枠の対応が入れ替わりうる（許容。architecture-v2 §5）

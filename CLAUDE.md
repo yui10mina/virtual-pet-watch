@@ -63,7 +63,7 @@ node scripts/claude-md-status.mjs
 | `app/src/main/java/jp/ac/example/virtualpetwatch/data` | Firestore の読み書き。`FirestoreFields`（フィールド名の正本）、careEvents（枠ごとの記録と 10 秒の取り消し `undo`）・routines（`slots` 配列、旧形式も読む）・dailySummaries（枠ごとの状態）・notifications・usage・devices の各 Repository | 4874531 |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/notify` | 本人端末の「おねがい」通知（AlarmManager、枠ごと）、通知アクション、再起動後の再登録、端末内の写し `PromptStore`（記録済みの枠と寝ているか）、家族向け FCM 受信 | f967e5c |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/ui/elder` | 本人のペット画面 `PetActivity`（部屋のシーン、4 枠のボタン: おはよう／おやすみ交互・ごはん・おさんぽ・おくすり、ポチの日記と 10 秒の「とりけす」）、招待コード発行 | 4874531 |
-| `app/src/main/java/jp/ac/example/virtualpetwatch/ui/family` | 家族ホーム（きょうの様子・枠ごとのタイムライン）、生活リズム設定（種別ごとに時刻を 4 つまで追加。お薬の注記）、お知らせ履歴、招待コードで参加 | 4874531 |
+| `app/src/main/java/jp/ac/example/virtualpetwatch/ui/family` | 家族ホーム（きょうの様子・枠ごとのタイムライン）、生活リズム設定（種別ごとに時刻を 5 つまで追加。お薬の注記）、お知らせ履歴、招待コードで参加 | 4874531 |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/ui/common` | 起動時の振り分け `MainActivity`、ログイン、役割選択、説明・同意 `ConsentActivity`／`ConsentStore`（版 3。上げると再表示）、種別の絵と色 `CareTypeUi` | 49824b5 |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/VirtualPetApp.java` | アプリ本体（通知チャネル、Firestore 永続化の設定） | a702e26 |
 | `app/src/main/res` | レイアウト・文言（`values/strings.xml` に同意文も）・色・寸法・自前のベクター絵（ペット 6 ポーズ、部屋の小物、線アイコン。おくすりは `ic_pill`） | 4874531 |
