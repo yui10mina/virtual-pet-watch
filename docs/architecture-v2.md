@@ -192,7 +192,7 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが
 変更理由：
 
 - `syncState`／`syncedAt`をクライアントから外す。端末が「同期済み」と自己申告する設計は矛盾するため、`createdAt - occurredAt`（同期遅延）と`devices.lastSeenAt`（端末と連絡が取れているか）から**サーバーが**派生させる。
-- `routines`のドキュメントIDを`type`にして「1種別1件」を保証し、時刻の枠は`slots`配列で持つ。`careEvents`の`routineId`は枠の識別子（`meal`, `meal_1` …）で、`dailySummaries.routineStatus`のキーと`notifications.routineId`も同じ。
+- `routines`のドキュメントIDを`type`にして「1種別1件」を保証し、時刻の枠は`slots`配列で持つ。`careEvents`の`routineId`は枠の識別子（`meal`, `meal_1` …）で、`dailySummaries.routineStatus`のキーと`notifications.routineId`も同じ。枠の添字は保存時の並び（アプリが時刻順に並べて保存する）。家族が当日に枠を並べ替え・削除すると、その日の記録と枠の対応が入れ替わりうる（許容）。
 - `notifications`のドキュメントIDを`dedupeKey`にして、トランザクションの「無ければ作る」だけで重複を防ぐ。
 - `usage`を追加し、`evaluation.md` §3の指標（起動継続率・閲覧数・催促反応率）をログから出せるようにする。
 - `ttlAt`でFirestore TTLポリシーを使い、保存期間の課題（README「次の設計課題」）を閉じる。
@@ -218,7 +218,7 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが
 
 | 関数 | トリガ | 処理 |
 | --- | --- | --- |
-| `onCareEventWritten` | `groups/{g}/careEvents/{e}` の onDocumentWritten | 当日の`careEvents`を全件読み、`dailySummaries/{localDate}`を**毎回再計算**（差分更新にしない。重複処理に強い）。`petState`と`routineStatus`も更新 |
+| `onCareEventWritten` | `groups/{g}/careEvents/{e}` の onDocumentWritten | 当日の`careEvents`を全件読み、`dailySummaries/{localDate}`を**毎回再計算**（差分更新にしない。重複処理に強い）。`petState`と`routineStatus`も更新。本人が「とりけす」で記録を消した場合も同じく再計算する（家族の行は消える／前の時刻に戻る）が、解消済み（resolved）にした通知は戻さず、再送もしない（重複防止キー） |
 | `checkRoutines` | onSchedule 15分ごと（Cloud Scheduler、JST） | 全グループの`routines`を枠ごとに評価。`now > expectedTime + graceMinutes`かつ当日の`careEvents/{routineId}_{date}`が無い → `notifications/{date}_{routineId}_routine_unconfirmed`をトランザクションで作成（既存なら何もしない）→ 作成できた場合だけ家族の`devices.fcmToken`へ送信。`devices.lastSeenAt`が6時間より古く、かつ待ち中のroutineがある → `sync_unconfirmed`を同様に1回だけ。送信は08:00〜21:00に限定 |
 | `onInviteClaimed`（任意） | `invites/{code}` の onDocumentUpdated | 家族端末へ「参加できました」ローカル通知用の軽い書込。W4以降に余裕があれば |
 
@@ -250,7 +250,7 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが
 
 - アプリ側：`usage/{localDate}_{uid}`に`FieldValue.increment`で加算するだけ（起動、タイムライン表示、おねがい表示・反応）。
 - `careEvents.triggerSource`で自発行動率・ペット反応後行動率、`notifications`で確認通知数・重複数（dedupeにより常に0が期待値）、`dailySummaries.routineStatus`で予定達成率（補助）。
-- `functions/scripts/export-evaluation.mjs`（Admin SDK、PMの端末でのみ実行）：`participantId`と`uid`の対応表（`participants.json`）はリポジトリ外で管理する。出力は4つのCSV：`events.csv`（participantId, date, eventType, occurredAt, createdAt, syncDelaySec, triggerSource）、`daily.csv`（participantId, date, role, appOpens, timelineViews, promptsShown, promptsTapped）、`summaries.csv`（participantId, date, completedCount, unconfirmedCount, wake, meal, walk, sleep, deviceSync）、`notifications.csv`（participantId, date, kind, routineId, state, recipientCount, createdAt, sentAt）。メールアドレス・表示名・通知本文・生のuidは出さない。
+- `functions/scripts/export-evaluation.mjs`（Admin SDK、PMの端末でのみ実行）：`participantId`と`uid`の対応表（`participants.json`）はリポジトリ外で管理する。出力は4つのCSV：`events.csv`（participantId, date, eventType, occurredAt, createdAt, syncDelaySec, triggerSource）、`daily.csv`（participantId, date, role, appOpens, timelineViews, promptsShown, promptsTapped）、`summaries.csv`（participantId, date, completedCount, unconfirmedCount, wake, meal, walk, sleep, medicine, otherSlots, deviceSync。`otherSlots` は 2 つ目以降の枠を `meal_1=done;meal_2=waiting` の形で）、`notifications.csv`（participantId, date, kind, routineId, state, recipientCount, createdAt, sentAt）。メールアドレス・表示名・通知本文・生のuidは出さない。
 - 指標の出し方（evaluation.md §3）：起動継続率＝`daily.csv`で`appOpens>0`の日数÷期間日数、行動記録数・自発行動率・ペット反応後の行動率＝`events.csv`の`triggerSource`集計、記録継続日数＝`events.csv`の日付の種類数、予定達成率＝`summaries.csv`の`done`÷（`done`＋`unconfirmed`）、催促反応率＝`daily.csv`の`promptsTapped`÷`promptsShown`、家族タイムライン閲覧数＝`timelineViews`合計、確認通知数＝`notifications.csv`の行数、重複通知数＝同じ`(participantId, date, routineId, kind)`の重複（dedupeにより0が期待値）。
 - 実験終了後：`export`→参加者への削除案内→`groups/{g}`配下をAdminスクリプトで削除。
 
@@ -276,7 +276,7 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが
 
 | 企画書の記載 | v2での扱い | 理由 |
 | --- | --- | --- |
-| 巨大2ボタン（ごはん・おさんぽ） | 4ボタン | 起床・就寝が確認通知とペット状態の判定に必要。`requirements.md`と一致 |
+| 巨大2ボタン（ごはん・おさんぽ） | 4枠（5種別。起床／おやすみは1ボタンで交互、おくすりを追加。D4-2） | 起床・就寝が確認通知とペット状態の判定に必要。`requirements.md`と一致 |
 | 歩数自動計測（Foreground Service） | MVP外。M3後に余裕があれば`walk`の補助情報として検討 | 権限・電池・Android 14のFGS種別対応で1〜2週かかる |
 | 起床が過去平均より2時間遅いときに通知 | 家族が設定した予定時刻＋許容遅延で判定 | 平均には履歴が必要で実験初週に使えない。設定値の方が説明しやすい |
 | Composeで画面実装 | JavaのXMLレイアウト | 既存コードとチームの合意（Java）を優先 |

@@ -22,7 +22,7 @@ node functions/scripts/export-evaluation.mjs --project virtual-pet-watch-dev --p
 
 出力フォルダはリポジトリの外にする（`export/` は `.gitignore` 済みだが、班の共有ドライブに置くのが原則）。列の意味と指標の出し方は `docs/architecture-v2.md` §10。
 
-## 3. 中間ヒアリング（11/2〜11/8、電話 1 本 10 分）
+## 3. 中間ヒアリング（11/16〜11/22、電話 1 本 10 分）
 
 目的は困りごとの早期発見。評価のためのインタビューは終了後に行う。
 
@@ -33,7 +33,7 @@ node functions/scripts/export-evaluation.mjs --project virtual-pet-watch-dev --p
 
 聞いた内容は参加者番号で対応記録に残す。設定変更の希望があれば、家族の生活リズム画面で一緒に変える。
 
-## 4. 実験終了（11/15）
+## 4. 実験終了（11/29）
 
 1. 参加者に終了の連絡をし、インタビューの日程を決める
 2. 最終のエクスポートを実行し、出力を「凍結データ」として共有ドライブの読み取り専用フォルダに置く（日時を記録）

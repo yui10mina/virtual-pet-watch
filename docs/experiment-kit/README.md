@@ -7,13 +7,14 @@
 
 | 時期 | やること | 担当 | 文書 |
 | --- | --- | --- | --- |
-| 〜10/18 | 参加ペアの確保、participantId の採番、実験用アカウントの作成 | PM | 本書 §3、[04-setup.md](04-setup.md) §1 |
-| 〜10/25 | 同意書の取得、端末のセットアップ訪問（1 ペア 30〜45 分） | PM＋班員 1 名 | [03-consent.md](03-consent.md)、[04-setup.md](04-setup.md) |
-| 10/26 | 実験開始（3 週間） | 全員 | [06-operations.md](06-operations.md) |
-| 10/26〜11/15 | 週次チェック、問い合わせ対応 | 当番制 | [05-support.md](05-support.md)、[06-operations.md](06-operations.md) |
-| 11/2〜11/8 | 中間ヒアリング（電話 1 本） | PM | [06-operations.md](06-operations.md) §3 |
-| 11/15 | 実験終了、データ凍結 | PM＋Firebase 担当 | [06-operations.md](06-operations.md) §4 |
-| 11/16〜11/22 | インタビュー、CSV 出力、削除依頼への対応 | PM | `docs/evaluation.md` §4〜5 |
+| 〜10/25 | 班のフィードバック反映（お薬・1 ボタン・複数時刻・とりけす）と配備 | 開発 | `docs/design-principles.md` §4 |
+| 〜11/1 | 参加ペアの確保、participantId の採番、実験用アカウントの作成。フィーチャーフリーズ・RC | PM | 本書 §3、[04-setup.md](04-setup.md) §1 |
+| 11/2〜11/8 | 同意書の取得、端末のセットアップ訪問（1 ペア 30〜45 分） | PM＋班員 1 名 | [03-consent.md](03-consent.md)、[04-setup.md](04-setup.md) |
+| 11/9 | 実験開始（3 週間） | 全員 | [06-operations.md](06-operations.md) |
+| 11/9〜11/29 | 週次チェック、問い合わせ対応 | 当番制 | [05-support.md](05-support.md)、[06-operations.md](06-operations.md) |
+| 11/16〜11/22 | 中間ヒアリング（電話 1 本） | PM | [06-operations.md](06-operations.md) §3 |
+| 11/29 | 実験終了、データ凍結 | PM＋Firebase 担当 | [06-operations.md](06-operations.md) §4 |
+| 11/30〜12/6 | インタビュー、CSV 出力、削除依頼への対応 | PM | `docs/evaluation.md` §4〜5 |
 
 ## 2. 配るもの・使うもの
 
