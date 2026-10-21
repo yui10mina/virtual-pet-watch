@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDailySummary, deviceSyncOf, petStateOf, type CareEventInput } from "./summary";
+import { buildDailySummary, deviceSyncOf, isAsleep, petStateOf, type CareEventInput } from "./summary";
 
 const now = new Date("2026-09-04T03:00:00Z"); // 12:00 JST
 const at = (iso: string) => new Date(iso);
@@ -141,5 +141,24 @@ describe("petStateOf", () => {
   });
   it("sleeping once sleep recorded", () => {
     expect(petStateOf(10 * 60, new Set(["sleep"]), {})).toBe("sleeping");
+  });
+  it("wakes again after a nap when the latest wake/sleep record is a wake", () => {
+    expect(petStateOf(14 * 60 + 30, new Set(["wake", "meal", "sleep", "wake_1"]), {}, false)).toBe("normal");
+    expect(petStateOf(13 * 60, new Set(["wake", "meal", "sleep"]), {}, true)).toBe("sleeping");
+  });
+});
+
+describe("isAsleep", () => {
+  const item = (type: string, minutes: number) => ({
+    type,
+    routineId: type,
+    occurredAt: new Date(Date.UTC(2026, 8, 4, 0, minutes)),
+    createdAt: null,
+    syncDelaySec: null,
+  });
+  it("follows the latest wake/sleep record (nap)", () => {
+    expect(isAsleep([])).toBe(false);
+    expect(isAsleep([item("wake", 0), item("sleep", 240)])).toBe(true);
+    expect(isAsleep([item("wake", 0), item("sleep", 240), item("wake_1", 330)].map((i) => ({ ...i, type: i.type.replace(/_\d$/, "") })))).toBe(false);
   });
 });
