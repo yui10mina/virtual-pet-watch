@@ -13,7 +13,10 @@ import path from "node:path";
 const write = process.argv.includes("--write");
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const file = path.join(root, "CLAUDE.md");
-const lines = readFileSync(file, "utf8").split("\n");
+// Windows の checkout で CRLF になっていても読めるように。書き戻すときは元の改行コードを保つ
+const text = readFileSync(file, "utf8");
+const eol = text.includes("\r\n") ? "\r\n" : "\n";
+const lines = text.split(/\r?\n/);
 const rowRe = /^\| `([^`]+)` \| (.*) \| ([0-9a-f]{7,}|-) \|$/;
 // 索引の対象にしたい文書の置き場所（ここにあって索引に無いファイルを知らせる）
 const coverageRoots = ["docs/", ".claude/", "scripts/", "functions/scripts/"];
@@ -43,7 +46,7 @@ const missing = tracked.filter((f) => !indexed.some((p) => f === p || f.startsWi
 for (const f of missing) console.log(`索引に無い: ${f}`);
 
 if (write) {
-  writeFileSync(file, out.join("\n"));
+  writeFileSync(file, out.join(eol));
   console.log(`ハッシュ列を更新しました（${indexed.length} 行）`);
 } else if (stale === 0 && missing.length === 0) {
   console.log(`索引は最新です（${indexed.length} 行）`);
