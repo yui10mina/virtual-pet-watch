@@ -136,38 +136,20 @@
             android:layout_marginEnd="14dp"
             android:orientation="vertical">
 
-            <LinearLayout
-                android:id="@+id/pet_bubble"
+            <TextView
+                android:id="@+id/pet_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_bubble"
                 android:elevation="1dp"
-                android:orientation="vertical"
+                android:lineSpacingMultiplier="1.25"
+                android:maxWidth="322dp"
                 android:paddingHorizontal="15dp"
-                android:paddingVertical="11dp">
-
-                <TextView
-                    android:id="@+id/pet_text"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:lineSpacingMultiplier="1.25"
-                    android:maxWidth="292dp"
-                    android:text="@string/pet_waiting"
-                    android:textColor="@color/ink"
-                    android:textSize="@dimen/text_timeline"
-                    android:textStyle="bold" />
-
-                <!-- 押し間違いの取り消し。押してから 10 秒だけ出す（design-principles.md §4） -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/undo_button"
-                    style="@style/HeaderPillButton"
-                    android:layout_marginTop="8dp"
-                    android:contentDescription="@string/action_undo_description"
-                    android:minHeight="48dp"
-                    android:text="@string/action_undo"
-                    android:textSize="17sp"
-                    android:visibility="gone" />
-            </LinearLayout>
+                android:paddingVertical="11dp"
+                android:text="@string/pet_waiting"
+                android:textColor="@color/ink"
+                android:textSize="@dimen/text_timeline"
+                android:textStyle="bold" />
 
             <View
                 android:layout_width="14dp"

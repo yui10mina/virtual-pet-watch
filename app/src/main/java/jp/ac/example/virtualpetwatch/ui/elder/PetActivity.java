@@ -66,12 +66,12 @@ import jp.ac.example.virtualpetwatch.ui.common.ConsentActivity;
  * <ul>
  *   <li>ペットを部屋のシーンに置き、吹き出し・器・ボール・毛布が当日の記録と時刻に反応する。
  *       ペットの状態は {@link PetStateCalculator} が記録と時刻から決定的に決める（健康の推測ではない）</li>
- *   <li>ボタンは 4 枠。左上は「おはよう」と「おやすみ」を時刻で切り替える 1 つのボタン
+ *   <li>ボタンは 4 枠。左上は「おはよう」を押すと（または 15 時から）「おやすみ」に変わる 1 つのボタン
  *       （{@link WakeSleepButton}）、ほかは ごはん／おさんぽ／おくすり。1 タップで記録し、
  *       記録済みは白地になって右上に時刻だけを添える</li>
  *   <li>ごはんなどは家族が時刻の枠を複数置ける。押したときにどの枠の記録になるかは
  *       {@link Routines#targetSlot}（直近の過ぎた枠が未記録ならそこ、でなければ一番近い枠）</li>
- *   <li>押し間違いは吹き出しの「とりけす」で 10 秒間だけ戻せる</li>
+ *   <li>押し間違いは、いま書いた日記の行に 10 秒間だけ出る「とりけす」で戻せる</li>
  *   <li>記録の一覧は「ポチの日記」。ペット目線の一文で、同期状態・件数・家族への言及は出さない
  *       （監視されている感覚を戻さないため。同期はサーバーと家族画面が扱う）</li>
  *   <li>「家族を招待」「ログアウト」は日常では使わないので「説明」画面の下に置く</li>
@@ -100,7 +100,6 @@ public class PetActivity extends AppCompatActivity {
     private ImageView petFace;
     private ImageView petBlanket;
     private TextView petText;
-    private MaterialButton undoButton;
     private TextView diaryTitle;
     private TextView diaryEmpty;
     private LinearLayout diaryRows;
@@ -162,7 +161,6 @@ public class PetActivity extends AppCompatActivity {
         petFace = findViewById(R.id.pet_face);
         petBlanket = findViewById(R.id.pet_blanket);
         petText = findViewById(R.id.pet_text);
-        undoButton = findViewById(R.id.undo_button);
         diaryTitle = findViewById(R.id.diary_title);
         diaryEmpty = findViewById(R.id.diary_empty);
         diaryRows = findViewById(R.id.diary_rows);
@@ -177,7 +175,6 @@ public class PetActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ConsentActivity.class)
                         .putExtra(ConsentActivity.EXTRA_READ_ONLY, true)
                         .putExtra(ConsentActivity.EXTRA_ELDER_TOOLS, true)));
-        undoButton.setOnClickListener(view -> undoLast());
 
         bindCareButton(R.id.care_toggle, null);
         bindCareButton(R.id.care_meal, CareType.MEAL);
@@ -326,7 +323,7 @@ public class PetActivity extends AppCompatActivity {
     private void bindCareButton(int includeId, CareType fixedType) {
         View cell = findViewById(includeId);
         ButtonCell views = new ButtonCell(cell.findViewById(R.id.care_button), cell.findViewById(R.id.care_time), fixedType);
-        views.button.setOnClickListener(view -> recordCare(views.typeAt(now())));
+        views.button.setOnClickListener(view -> recordCare(views.typeAt(now(), wakeRecorded())));
         cells.add(views);
     }
 
@@ -383,16 +380,19 @@ public class PetActivity extends AppCompatActivity {
                 .addOnFailureListener(this, error -> showWords(R.string.pet_retry));
     }
 
+    /** 「とりけす」を、いま記録した日記の行に 10 秒だけ添える（行は購読の反映で描かれる）。 */
     private void showUndo() {
         handler.removeCallbacks(hideUndo);
-        undoButton.setVisibility(View.VISIBLE);
         handler.postDelayed(hideUndo, UNDO_WINDOW_MS);
+        renderDiary();
     }
 
     private void hideUndo() {
         handler.removeCallbacks(hideUndo);
-        undoButton.setVisibility(View.GONE);
-        pendingUndo = null;
+        if (pendingUndo != null) {
+            pendingUndo = null;
+            renderDiary();
+        }
     }
 
     private void heartbeat() {
@@ -453,6 +453,11 @@ public class PetActivity extends AppCompatActivity {
     /** 表示に使う現在時刻。デバッグの固定時刻があればそれ */
     private LocalTime now() {
         return debugTime != null ? debugTime : LocalTime.now();
+    }
+
+    /** 今日の起床を記録済みか（左上のボタンを「おやすみ」にする条件の 1 つ） */
+    private boolean wakeRecorded() {
+        return PetStateCalculator.recordedType(recordedToday, CareType.WAKE);
     }
 
     /** 記録と時刻からペットの状態と部屋（時間帯・小物）を決めて描く。 */
@@ -554,8 +559,9 @@ public class PetActivity extends AppCompatActivity {
         int ink = ContextCompat.getColor(this, R.color.ink);
         int white = ContextCompat.getColor(this, R.color.white);
         LocalTime now = now();
+        boolean woke = wakeRecorded();
         for (ButtonCell cell : cells) {
-            CareType type = cell.typeAt(now);
+            CareType type = cell.typeAt(now, woke);
             String slotKey = routines.targetSlot(type, now, recordedToday).slotKey();
             boolean done = recordedToday.contains(slotKey);
             String at = recordedTimes.get(slotKey);
@@ -600,6 +606,11 @@ public class PetActivity extends AppCompatActivity {
             icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ink)));
             tint(icon, CareTypeUi.tintFor(type));
             text.setText(diaryFor(type));
+            // いま記録した行にだけ「とりけす」
+            MaterialButton undo = row.findViewById(R.id.row_undo);
+            boolean undoable = pendingUndo != null && key.equals(pendingUndo.slotKey);
+            undo.setVisibility(undoable ? View.VISIBLE : View.GONE);
+            undo.setOnClickListener(undoable ? v -> undoLast() : null);
             diaryRows.addView(row);
         }
     }
@@ -667,7 +678,7 @@ public class PetActivity extends AppCompatActivity {
 
     // ── 補助 ──
 
-    /** お世話ボタン 1 枠。fixedType が null なら時刻で おはよう／おやすみ を切り替える */
+    /** お世話ボタン 1 枠。fixedType が null なら おはよう／おやすみ を切り替える（WakeSleepButton） */
     private static final class ButtonCell {
         final MaterialButton button;
         final TextView time;
@@ -679,8 +690,8 @@ public class PetActivity extends AppCompatActivity {
             this.fixedType = fixedType;
         }
 
-        CareType typeAt(LocalTime now) {
-            return fixedType != null ? fixedType : WakeSleepButton.resolve(now);
+        CareType typeAt(LocalTime now, boolean wakeRecorded) {
+            return fixedType != null ? fixedType : WakeSleepButton.resolve(now, wakeRecorded);
         }
     }
 
