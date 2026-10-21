@@ -13,7 +13,7 @@ public final class ConsentStore {
 
     /** 説明文の版。文面を実質的に変えたら上げる */
     // 2: 保存期間の説明を実装に合わせ（集計は実験後に削除）、記録のきっかけを明記した
-    public static final int CURRENT_VERSION = 2;
+    public static final int CURRENT_VERSION = 3;
 
     private static final String PREFS = "consent";
     private static final String KEY_VERSION = "accepted_version";

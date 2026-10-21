@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- おくすり（カプセル）。コードで描いた自前の絵（案A あたたかい部屋）。ペットの「元気のもと」 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- 斜めのカプセル: 両端が丸い長方形を 45° に置き、中央で半分に分ける -->
+    <path android:strokeColor="#18375B" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M8.5,4.5 L19.5,15.5 A4.24,4.24 0 0,1 13.5,21.5 L2.5,10.5 A4.24,4.24 0 0,1 8.5,4.5 Z M8,13 L13,8"/>
+    <!-- 片側を塗って 2 色のカプセルに見せる -->
+    <path android:fillColor="#18375B" android:pathData="M8.5,4.5 L14,10 L8,16 L2.5,10.5 A4.24,4.24 0 0,1 8.5,4.5 Z"/>
+</vector>

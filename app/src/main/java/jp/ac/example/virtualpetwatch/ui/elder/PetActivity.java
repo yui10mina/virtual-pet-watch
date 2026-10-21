@@ -33,8 +33,8 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -51,7 +51,10 @@ import jp.ac.example.virtualpetwatch.domain.CareType;
 import jp.ac.example.virtualpetwatch.domain.PetState;
 import jp.ac.example.virtualpetwatch.domain.PetStateCalculator;
 import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
+import jp.ac.example.virtualpetwatch.domain.Routines;
+import jp.ac.example.virtualpetwatch.domain.SlotKey;
 import jp.ac.example.virtualpetwatch.domain.TimeOfDay;
+import jp.ac.example.virtualpetwatch.domain.WakeSleepButton;
 import jp.ac.example.virtualpetwatch.notify.PetPromptScheduler;
 import jp.ac.example.virtualpetwatch.notify.PromptStore;
 import jp.ac.example.virtualpetwatch.ui.common.CareTypeUi;
@@ -63,8 +66,12 @@ import jp.ac.example.virtualpetwatch.ui.common.ConsentActivity;
  * <ul>
  *   <li>ペットを部屋のシーンに置き、吹き出し・器・ボール・毛布が当日の記録と時刻に反応する。
  *       ペットの状態は {@link PetStateCalculator} が記録と時刻から決定的に決める（健康の推測ではない）</li>
- *   <li>4 つのボタンはペットへの声かけ（おはよう／ごはん／おさんぽ／おやすみ）。1 タップで記録し、
+ *   <li>ボタンは 4 枠。左上は「おはよう」と「おやすみ」を交互に出す 1 つのボタン（昼寝も記録できる。
+ *       {@link WakeSleepButton}）、ほかは ごはん／おさんぽ／おくすり。1 タップで記録し、
  *       記録済みは白地になって右上に時刻だけを添える</li>
+ *   <li>ごはんなどは家族が時刻の枠を複数置ける。押したときにどの枠の記録になるかは
+ *       {@link Routines#targetSlot}（直近の過ぎた枠が未記録ならそこ、でなければ一番近い枠）</li>
+ *   <li>押し間違いは、いま書いた日記の行に 10 秒間だけ出る「とりけす」で戻せる</li>
  *   <li>記録の一覧は「ポチの日記」。ペット目線の一文で、同期状態・件数・家族への言及は出さない
  *       （監視されている感覚を戻さないため。同期はサーバーと家族画面が扱う）</li>
  *   <li>「家族を招待」「ログアウト」は日常では使わないので「説明」画面の下に置く</li>
@@ -75,9 +82,10 @@ public class PetActivity extends AppCompatActivity {
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("H:mm");
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("M月d日（E）", Locale.JAPANESE);
     private static final long THANKS_DURATION_MS = 3_000L;
+    /** 「とりけす」を出しておく時間 */
+    private static final long UNDO_WINDOW_MS = 10_000L;
     private static final long CLOCK_TICK_MS = 60_000L;
     private static final int REQUEST_NOTIFICATIONS = 1;
-    private static final CareType[] DIARY_ORDER = {CareType.WAKE, CareType.MEAL, CareType.WALK, CareType.SLEEP};
     /** デバッグビルドだけ: 時刻を固定して部屋の見え方を確かめる（DebugSceneReceiver から渡す） */
     public static final String EXTRA_DEBUG_TIME = "debug_time";
     private LocalTime debugTime;
@@ -95,8 +103,8 @@ public class PetActivity extends AppCompatActivity {
     private TextView diaryTitle;
     private TextView diaryEmpty;
     private LinearLayout diaryRows;
-    private final Map<CareType, MaterialButton> careButtons = new EnumMap<>(CareType.class);
-    private final Map<CareType, TextView> careTimes = new EnumMap<>(CareType.class);
+    /** 4 枠のボタン。左上（添字 0）は WakeSleepButton で種別が決まる */
+    private final List<ButtonCell> cells = new ArrayList<>();
 
     private CareEventRepository careEventRepository;
     private DeviceRepository deviceRepository;
@@ -109,18 +117,26 @@ public class PetActivity extends AppCompatActivity {
     /** 購読している「今日」。日付が変わったら購読し直す */
     private LocalDate subscribedDate;
 
-    /** 家族が設定した生活リズムで判定する。未設定なら既定値 */
-    private PetStateCalculator petStateCalculator = new PetStateCalculator();
+    /** 家族が設定した生活リズム。未設定なら既定値 */
+    private Routines routines = Routines.defaults();
+    private PetStateCalculator petStateCalculator = new PetStateCalculator(routines);
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable clockTick = this::onClockTick;
     private final Runnable clearThanks = this::endThanks;
+    private final Runnable hideUndo = this::hideUndo;
     /** 「ありがとう」表示中は購読の再描画で上書きしない */
     private boolean showingThanks = false;
+    /** 直前のタップ（10 秒間だけ取り消せる） */
+    private Undo pendingUndo;
 
-    /** 当日に記録済みの種別（購読結果、またはデモモードの端末内記録） */
-    private final Set<CareType> recordedToday = EnumSet.noneOf(CareType.class);
-    /** 当日の記録の時刻（表示用）。デモモードでは端末内の値 */
-    private final Map<CareType, String> recordedTimes = new EnumMap<>(CareType.class);
+    /** 当日に記録済みの枠（購読結果、またはデモモードの端末内記録） */
+    private final Set<String> recordedToday = new HashSet<>();
+    /** 当日の記録の時刻（表示用）。枠の識別子 → "H:mm"。デモモードでは端末内の値 */
+    private final Map<String, String> recordedTimes = new HashMap<>();
+    /** 当日の記録の時刻（ミリ秒）。起床／就寝のどちらを最後に押したかを決めるのに使う */
+    private final Map<String, Long> recordedAtMillis = new HashMap<>();
+    /** 当日の記録そのもの（取り消しで前の時刻に戻すため）。デモモードでは空 */
+    private final Map<String, CareEventRepository.CareEvent> eventsBySlot = new HashMap<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -162,10 +178,10 @@ public class PetActivity extends AppCompatActivity {
                         .putExtra(ConsentActivity.EXTRA_READ_ONLY, true)
                         .putExtra(ConsentActivity.EXTRA_ELDER_TOOLS, true)));
 
-        bindCareButton(R.id.care_wake, CareType.WAKE, R.drawable.ic_sun);
-        bindCareButton(R.id.care_meal, CareType.MEAL, R.drawable.ic_bowl);
-        bindCareButton(R.id.care_walk, CareType.WALK, R.drawable.ic_paw);
-        bindCareButton(R.id.care_sleep, CareType.SLEEP, R.drawable.ic_moon);
+        bindCareButton(R.id.care_toggle, null);
+        bindCareButton(R.id.care_meal, CareType.MEAL);
+        bindCareButton(R.id.care_walk, CareType.WALK);
+        bindCareButton(R.id.care_medicine, CareType.MEDICINE);
 
         renderDiary();
         renderButtons();
@@ -218,7 +234,7 @@ public class PetActivity extends AppCompatActivity {
         }
     }
 
-    /** 家族の設定した生活リズムを購読し、ペット状態の判定に使う。 */
+    /** 家族の設定した生活リズムを購読し、ペット状態の判定とボタンの枠の選び方に使う。 */
     private void subscribeRoutines() {
         if (routineRepository == null || careEventRepository == null || routineListener != null) {
             return;
@@ -226,8 +242,10 @@ public class PetActivity extends AppCompatActivity {
         routineListener = routineRepository.listen(careEventRepository.getGroupId(),
                 new RoutineRepository.Listener() {
                     @Override
-                    public void onChanged(Map<CareType, RoutineSchedule> routines) {
+                    public void onChanged(Routines value) {
+                        routines = value;
                         petStateCalculator = new PetStateCalculator(routines);
+                        renderButtons();
                         renderPet();
                         // 家族が設定を変えたら、おねがいの時刻も登録し直す
                         promptStore.saveRoutines(routines);
@@ -259,7 +277,7 @@ public class PetActivity extends AppCompatActivity {
             @Override
             public void onError(Exception error) {
                 // 読み込めないときもエラー表示にせず、ペットの言葉で（再購読は次回の onStart で）
-                showRetryWords();
+                showWords(R.string.pet_retry);
             }
         });
     }
@@ -269,6 +287,7 @@ public class PetActivity extends AppCompatActivity {
         super.onResume();
         dateText.setText(LocalDate.now().format(DATE_FORMAT));
         heartbeat();
+        renderButtons();
         renderPet();
     }
 
@@ -279,6 +298,7 @@ public class PetActivity extends AppCompatActivity {
         // デバッグの固定時刻を差し替えて描き直す（既に開いている画面に届いたとき）
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             debugTime = RoutineSchedule.parseTime(intent.getStringExtra(EXTRA_DEBUG_TIME));
+            renderButtons();
             renderPet();
         }
     }
@@ -295,36 +315,94 @@ public class PetActivity extends AppCompatActivity {
         }
         handler.removeCallbacks(clockTick);
         handler.removeCallbacks(clearThanks);
+        handler.removeCallbacks(hideUndo);
         showingThanks = false;
+        hideUndo();
         super.onStop();
     }
 
-    private void bindCareButton(int includeId, CareType type, @DrawableRes int icon) {
+    /** @param fixedType ボタンの種別。null なら左上の切り替えボタン（時刻で おはよう／おやすみ） */
+    private void bindCareButton(int includeId, CareType fixedType) {
         View cell = findViewById(includeId);
-        MaterialButton button = cell.findViewById(R.id.care_button);
-        TextView time = cell.findViewById(R.id.care_time);
-        button.setText(labelFor(type));
-        button.setIconResource(icon);
-        button.setOnClickListener(view -> recordCare(type));
-        careButtons.put(type, button);
-        careTimes.put(type, time);
+        ButtonCell views = new ButtonCell(cell.findViewById(R.id.care_button), cell.findViewById(R.id.care_time), fixedType);
+        views.button.setOnClickListener(view -> recordCare(views.typeAt(latestWakeSleep())));
+        cells.add(views);
     }
 
     private void recordCare(CareType type) {
+        // 起床・おやすみは押すたびに次の枠（昼寝も記録できる）。ほかは時刻で枠を選ぶ
+        String slotKey = type == CareType.WAKE || type == CareType.SLEEP
+                ? WakeSleepButton.nextSlotKey(type, recordedToday)
+                : routines.targetSlot(type, now(), recordedToday).slotKey();
+        String label = labelFor(type);
+        pendingUndo = new Undo(type, slotKey, LocalDate.now(), eventsBySlot.get(slotKey), recordedTimes.get(slotKey),
+                recordedAtMillis.get(slotKey));
         showThanks(type);
+        showUndo();
 
         if (careEventRepository == null) {
             // デモモード: 端末内だけで表示する
-            recordedToday.add(type);
-            recordedTimes.put(type, LocalTime.now().format(TIME_FORMAT));
+            recordedToday.add(slotKey);
+            recordedTimes.put(slotKey, now().format(TIME_FORMAT));
+            recordedAtMillis.put(slotKey, System.currentTimeMillis());
             renderDiary();
             renderButtons();
+            renderPet();
             return;
         }
 
         // 表示の更新は購読側（listenToday）が行う。ここでは本当の失敗だけを知らせる
-        careEventRepository.saveCareEvent(type, labelFor(type)).addOnFailureListener(this, error -> showRetryWords());
+        // （保存できなかったタップは取り消すものが無いので「とりけす」も下げる）
+        careEventRepository.saveCareEvent(type, slotKey, label)
+                .addOnFailureListener(this, error -> {
+                    hideUndo();
+                    showWords(R.string.pet_retry);
+                });
         heartbeat();
+    }
+
+    /** 「とりけす」: 直前のタップを無かったことにする（新しい記録は消し、時刻の更新は前に戻す）。 */
+    private void undoLast() {
+        Undo undo = pendingUndo;
+        hideUndo();
+        if (undo == null) {
+            return;
+        }
+        handler.removeCallbacks(clearThanks);
+        showingThanks = false;
+        showWords(R.string.pet_undone);
+
+        if (careEventRepository == null) {
+            if (undo.previousTime == null) {
+                recordedToday.remove(undo.slotKey);
+                recordedTimes.remove(undo.slotKey);
+                recordedAtMillis.remove(undo.slotKey);
+            } else {
+                recordedTimes.put(undo.slotKey, undo.previousTime);
+                recordedAtMillis.put(undo.slotKey, undo.previousAtMillis);
+            }
+            renderDiary();
+            renderButtons();
+            renderPet();
+            return;
+        }
+        careEventRepository.undo(undo.type, undo.slotKey, undo.previous, undo.localDate)
+                .addOnFailureListener(this, error -> showWords(R.string.pet_retry));
+    }
+
+    /** 「とりけす」を、いま記録した日記の行に 10 秒だけ添える（行は購読の反映で描かれる）。 */
+    private void showUndo() {
+        handler.removeCallbacks(hideUndo);
+        handler.postDelayed(hideUndo, UNDO_WINDOW_MS);
+        renderDiary();
+    }
+
+    private void hideUndo() {
+        handler.removeCallbacks(hideUndo);
+        if (pendingUndo != null) {
+            pendingUndo = null;
+            renderDiary();
+        }
     }
 
     private void heartbeat() {
@@ -339,9 +417,13 @@ public class PetActivity extends AppCompatActivity {
         if (subscribedDate != null && !LocalDate.now().equals(subscribedDate)) {
             recordedToday.clear();
             recordedTimes.clear();
+            recordedAtMillis.clear();
+            eventsBySlot.clear();
             dateText.setText(LocalDate.now().format(DATE_FORMAT));
             subscribeToday();
         }
+        // ごはんの枠は時刻で移るので、ボタンも描き直す
+        renderButtons();
         renderPet();
         handler.postDelayed(clockTick, CLOCK_TICK_MS);
     }
@@ -364,13 +446,13 @@ public class PetActivity extends AppCompatActivity {
         handler.postDelayed(clearThanks, THANKS_DURATION_MS);
     }
 
-    /** 保存できなかったときもエラー表示ではなく、ペットの言葉で伝える（再送はアプリが黙って行う）。 */
-    private void showRetryWords() {
+    /** 保存できなかったとき・取り消したときも、エラー表示ではなくペットの言葉で伝える。 */
+    private void showWords(@StringRes int words) {
         handler.removeCallbacks(clearThanks);
         showingThanks = true;
         petFace.setImageResource(R.drawable.pet_normal);
         petBlanket.setVisibility(View.INVISIBLE);
-        petText.setText(R.string.pet_retry);
+        petText.setText(words);
         handler.postDelayed(clearThanks, THANKS_DURATION_MS);
     }
 
@@ -384,16 +466,42 @@ public class PetActivity extends AppCompatActivity {
         return debugTime != null ? debugTime : LocalTime.now();
     }
 
+    /** 今日最後に押した起床／就寝の種別。無ければ null（左上のボタンの文言と、寝ているかの判定に使う） */
+    private CareType latestWakeSleep() {
+        CareType latest = null;
+        long best = Long.MIN_VALUE;
+        for (String key : recordedToday) {
+            SlotKey parsed = SlotKey.parse(key);
+            if (parsed == null || (parsed.getType() != CareType.WAKE && parsed.getType() != CareType.SLEEP)) {
+                continue;
+            }
+            Long at = recordedAtMillis.get(key);
+            long millis = at != null ? at : (long) CareTypeUi.minutesOf(recordedTimes.get(key)) * 60_000L;
+            if (millis > best) {
+                best = millis;
+                latest = parsed.getType();
+            }
+        }
+        return latest;
+    }
+
+    /** いま寝ているか（最後に押したのが「おやすみ」） */
+    private boolean asleep() {
+        return latestWakeSleep() == CareType.SLEEP;
+    }
+
     /** 記録と時刻からペットの状態と部屋（時間帯・小物）を決めて描く。 */
     private void renderPet() {
         LocalTime now = now();
         renderRoom(TimeOfDay.from(now));
-        roomBowl.setImageResource(recordedToday.contains(CareType.MEAL) ? R.drawable.bowl_full : R.drawable.bowl_empty);
-        roomBall.setVisibility(recordedToday.contains(CareType.WALK) ? View.VISIBLE : View.INVISIBLE);
+        // 器は「いまのごはんの枠」が記録済みなら満たされる（ボタンの白地と同じ基準）
+        boolean mealDone = recordedToday.contains(routines.targetSlot(CareType.MEAL, now, recordedToday).slotKey());
+        roomBowl.setImageResource(mealDone ? R.drawable.bowl_full : R.drawable.bowl_empty);
+        roomBall.setVisibility(PetStateCalculator.recordedType(recordedToday, CareType.WALK) ? View.VISIBLE : View.INVISIBLE);
         if (showingThanks) {
             return;
         }
-        PetState state = petStateCalculator.calculate(now, recordedToday);
+        PetState state = petStateCalculator.calculate(now, recordedToday, asleep());
         switch (state) {
             case HUNGRY:
                 petFace.setImageResource(R.drawable.pet_hungry);
@@ -463,12 +571,18 @@ public class PetActivity extends AppCompatActivity {
     private void applyEvents(List<CareEventRepository.CareEvent> events) {
         recordedToday.clear();
         recordedTimes.clear();
+        recordedAtMillis.clear();
+        eventsBySlot.clear();
         for (CareEventRepository.CareEvent event : events) {
-            recordedToday.add(event.getType());
-            recordedTimes.put(event.getType(), formatEventTime(event.getOccurredAt()));
+            recordedToday.add(event.getSlotKey());
+            recordedTimes.put(event.getSlotKey(), formatEventTime(event.getOccurredAt()));
+            if (event.getOccurredAt() != null) {
+                recordedAtMillis.put(event.getSlotKey(), event.getOccurredAt().toDate().getTime());
+            }
+            eventsBySlot.put(event.getSlotKey(), event);
         }
-        // アラーム受信時に「今日は記録済みか」を判断するための写し
-        promptStore.saveRecordedToday(recordedToday);
+        // アラーム受信時に「今日は記録済みか」「寝ているか」を判断するための写し
+        promptStore.saveRecordedToday(recordedToday, asleep());
         renderDiary();
         renderButtons();
         renderPet();
@@ -478,60 +592,66 @@ public class PetActivity extends AppCompatActivity {
     private void renderButtons() {
         int ink = ContextCompat.getColor(this, R.color.ink);
         int white = ContextCompat.getColor(this, R.color.white);
-        for (CareType type : CareType.values()) {
-            MaterialButton button = careButtons.get(type);
-            TextView time = careTimes.get(type);
-            if (button == null || time == null) {
-                continue;
-            }
-            boolean done = recordedToday.contains(type);
-            button.setBackgroundTintList(ColorStateList.valueOf(done ? white : ink));
-            button.setTextColor(done ? ink : white);
-            button.setIconTint(ColorStateList.valueOf(done ? ink : white));
+        LocalTime now = now();
+        CareType latest = latestWakeSleep();
+        for (ButtonCell cell : cells) {
+            CareType type = cell.typeAt(latest);
+            // 左上は押すたびに文言が入れ替わるので、白地（記録済み）にはしない。記録は日記の行で分かる
+            boolean toggle = cell.fixedType == null;
+            String slotKey = toggle ? null : routines.targetSlot(type, now, recordedToday).slotKey();
+            boolean done = !toggle && recordedToday.contains(slotKey);
+            String at = toggle ? null : recordedTimes.get(slotKey);
             String label = labelFor(type);
-            String at = recordedTimes.get(type);
-            button.setContentDescription(done && at != null
+            cell.button.setText(label);
+            cell.button.setIconResource(CareTypeUi.iconFor(type));
+            cell.button.setBackgroundTintList(ColorStateList.valueOf(done ? white : ink));
+            cell.button.setTextColor(done ? ink : white);
+            cell.button.setIconTint(ColorStateList.valueOf(done ? ink : white));
+            cell.button.setContentDescription(done && at != null
                     ? getString(R.string.care_button_done_description, label, at)
                     : label);
-            time.setText(at == null ? "" : at);
-            time.setVisibility(done && at != null ? View.VISIBLE : View.GONE);
+            cell.time.setText(at == null ? "" : at);
+            cell.time.setVisibility(done && at != null ? View.VISIBLE : View.GONE);
         }
     }
 
-    /** 「ポチの日記」。記録を時刻順に、ペット目線の一文で並べる。 */
+    /** 「ポチの日記」。記録を時刻順に、ペット目線の一文で並べる（枠ごとに 1 行）。 */
     private void renderDiary() {
         diaryRows.removeAllViews();
-        List<CareType> types = new ArrayList<>();
-        for (CareType type : DIARY_ORDER) {
-            if (recordedToday.contains(type)) {
-                types.add(type);
-            }
-        }
-        types.sort((a, b) -> compareTimes(recordedTimes.get(a), recordedTimes.get(b)));
-        diaryEmpty.setVisibility(types.isEmpty() ? View.VISIBLE : View.GONE);
+        List<String> keys = new ArrayList<>(recordedToday);
+        keys.sort((a, b) -> {
+            int byTime = Integer.compare(CareTypeUi.minutesOf(recordedTimes.get(a)), CareTypeUi.minutesOf(recordedTimes.get(b)));
+            return byTime != 0 ? byTime : a.compareTo(b);
+        });
+        diaryEmpty.setVisibility(keys.isEmpty() ? View.VISIBLE : View.GONE);
 
         LayoutInflater inflater = LayoutInflater.from(this);
-        for (CareType type : types) {
+        for (String key : keys) {
+            SlotKey slot = SlotKey.parse(key);
+            if (slot == null) {
+                continue;
+            }
+            CareType type = slot.getType();
             View row = inflater.inflate(R.layout.item_diary_row, diaryRows, false);
             TextView time = row.findViewById(R.id.row_time);
             ImageView icon = row.findViewById(R.id.row_icon);
             TextView text = row.findViewById(R.id.row_text);
-            String at = recordedTimes.get(type);
+            String at = recordedTimes.get(key);
             time.setText(at == null ? getString(R.string.time_unknown) : at);
             icon.setImageResource(CareTypeUi.iconFor(type));
             icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.ink)));
             tint(icon, CareTypeUi.tintFor(type));
             text.setText(diaryFor(type));
+            // いま記録した行にだけ「とりけす」
+            MaterialButton undo = row.findViewById(R.id.row_undo);
+            boolean undoable = pendingUndo != null && key.equals(pendingUndo.slotKey);
+            undo.setVisibility(undoable ? View.VISIBLE : View.GONE);
+            undo.setOnClickListener(undoable ? v -> undoLast() : null);
             diaryRows.addView(row);
         }
     }
 
-    /** "H:mm" 同士を分で比べる。取れない時刻は末尾にする */
-    private static int compareTimes(String a, String b) {
-        return Integer.compare(CareTypeUi.minutesOf(a), CareTypeUi.minutesOf(b));
-    }
-
-    // ── 種別ごとの文言・絵 ──
+    // ── 種別ごとの文言 ──
 
     /** ボタンの文言はペットへの声かけ。CareType の id（wake など）は変えない */
     private String labelFor(CareType type) {
@@ -542,6 +662,8 @@ public class PetActivity extends AppCompatActivity {
                 return getString(R.string.care_meal);
             case WALK:
                 return getString(R.string.care_walk);
+            case MEDICINE:
+                return getString(R.string.care_medicine);
             case SLEEP:
             default:
                 return getString(R.string.care_sleep);
@@ -556,6 +678,8 @@ public class PetActivity extends AppCompatActivity {
                 return R.string.thanks_meal;
             case WALK:
                 return R.string.thanks_walk;
+            case MEDICINE:
+                return R.string.thanks_medicine;
             case SLEEP:
             default:
                 return R.string.thanks_sleep;
@@ -570,6 +694,8 @@ public class PetActivity extends AppCompatActivity {
                 return R.string.diary_meal;
             case WALK:
                 return R.string.diary_walk;
+            case MEDICINE:
+                return R.string.diary_medicine;
             case SLEEP:
             default:
                 return R.string.diary_sleep;
@@ -584,5 +710,48 @@ public class PetActivity extends AppCompatActivity {
                 .atZone(ZoneId.systemDefault())
                 .toLocalTime()
                 .format(TIME_FORMAT);
+    }
+
+    // ── 補助 ──
+
+    /** お世話ボタン 1 枠。fixedType が null なら おはよう／おやすみ を交互に出す（WakeSleepButton） */
+    private static final class ButtonCell {
+        final MaterialButton button;
+        final TextView time;
+        final CareType fixedType;
+
+        ButtonCell(MaterialButton button, TextView time, CareType fixedType) {
+            this.button = button;
+            this.time = time;
+            this.fixedType = fixedType;
+        }
+
+        CareType typeAt(CareType latestWakeSleep) {
+            return fixedType != null ? fixedType : WakeSleepButton.resolve(latestWakeSleep);
+        }
+    }
+
+    /** 直前のタップの取り消しに必要な情報 */
+    private static final class Undo {
+        final CareType type;
+        final String slotKey;
+        /** 押した日（0 時をまたいで取り消しても、押した日のドキュメントを戻す） */
+        final LocalDate localDate;
+        /** タップ前にあった記録（無ければ null → 取り消しは削除）。購読が最後に返した状態なので、
+         *  連続タップでは「直前のタップの前」に戻る（直前のタップだけを取り消す、の意味） */
+        final CareEventRepository.CareEvent previous;
+        /** デモモード用: タップ前の表示時刻とミリ秒 */
+        final String previousTime;
+        final Long previousAtMillis;
+
+        Undo(CareType type, String slotKey, LocalDate localDate, CareEventRepository.CareEvent previous,
+             String previousTime, Long previousAtMillis) {
+            this.type = type;
+            this.slotKey = slotKey;
+            this.localDate = localDate;
+            this.previous = previous;
+            this.previousTime = previousTime;
+            this.previousAtMillis = previousAtMillis;
+        }
     }
 }

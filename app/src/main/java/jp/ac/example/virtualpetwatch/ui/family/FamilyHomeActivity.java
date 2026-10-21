@@ -23,8 +23,8 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -40,6 +40,7 @@ import jp.ac.example.virtualpetwatch.data.SummaryRepository;
 import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
 import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
+import jp.ac.example.virtualpetwatch.domain.Routines;
 import jp.ac.example.virtualpetwatch.ui.common.CareTypeUi;
 import jp.ac.example.virtualpetwatch.ui.common.ConsentActivity;
 
@@ -47,9 +48,9 @@ import jp.ac.example.virtualpetwatch.ui.common.ConsentActivity;
  * 家族モードのホーム（docs/ui-proposal §6）。
  *
  * 見せるもの: 「きょうの様子」（記録の件数と最後の時刻、同期済み／未同期、確認待ち）、
- * 「きょうの記録」（本人の記録を時刻順に、予定の行も含めた縦のタイムライン）。
+ * 「きょうの記録」（本人の記録を時刻順に、予定の行も含めた縦のタイムライン。予定は時刻の枠ごとに 1 行）。
  * 見せないもの: 生の careEvents、健康や安否の推測。未同期（通信の話）と未確認（記録が無い話）は
- * 文字・アイコン・色で区別する。
+ * 文字・アイコン・色で区別する。お薬は「押した時刻」だけで、飲み忘れの判定はしない。
  *
  * 購読は 3 つ: dailySummaries（Functions が計算した事実）、routines（予定の行の時刻）、
  * notifications（未読バッジと「お知らせ済み」の注記）。
@@ -59,7 +60,7 @@ public class FamilyHomeActivity extends AppCompatActivity {
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("H:mm");
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("M月d日（E）", Locale.JAPANESE);
     private static final long LATE_SYNC_AFTER_SEC = 10 * 60;
-    private static final CareType[] ORDER = {CareType.WAKE, CareType.MEAL, CareType.WALK, CareType.SLEEP};
+    private static final CareType[] ORDER = {CareType.WAKE, CareType.MEAL, CareType.MEDICINE, CareType.WALK, CareType.SLEEP};
 
     private TextView dateText;
     private TextView summaryHeadline;
@@ -86,7 +87,7 @@ public class FamilyHomeActivity extends AppCompatActivity {
     /** 最新の購読結果。どれかが変わるたびに render() で描き直す */
     private SummaryRepository.DailySummary summary;
     private boolean summaryLoaded = false;
-    private Map<CareType, RoutineSchedule> routines = defaultRoutines();
+    private Routines routines = Routines.defaults();
     private List<NotificationRepository.Item> notifications = Collections.emptyList();
 
     @Override
@@ -212,9 +213,8 @@ public class FamilyHomeActivity extends AppCompatActivity {
         if (routineListener == null && routineRepository != null) {
             routineListener = routineRepository.listen(groupId, new RoutineRepository.Listener() {
                 @Override
-                public void onChanged(Map<CareType, RoutineSchedule> value) {
-                    routines = new EnumMap<>(defaultRoutines());
-                    routines.putAll(value);
+                public void onChanged(Routines value) {
+                    routines = value;
                     render();
                 }
 
@@ -254,13 +254,8 @@ public class FamilyHomeActivity extends AppCompatActivity {
 
         ZoneId zone = summary == null ? ZoneId.systemDefault() : zoneOf(summary.timeZone);
         List<SummaryRepository.Item> items = summary == null ? Collections.emptyList() : summary.items;
-        Map<CareType, SummaryRepository.Item> byType = new EnumMap<>(CareType.class);
-        for (SummaryRepository.Item item : items) {
-            byType.put(item.type, item);
-        }
-
         renderSummaryCard(items, zone);
-        renderTimeline(byType, zone);
+        renderTimeline(items, zone);
     }
 
     /** 「きょうの様子」: 記録の件数と最後の時刻、同期のチップ、確認待ちのチップ。 */
@@ -300,51 +295,55 @@ public class FamilyHomeActivity extends AppCompatActivity {
         }
     }
 
-    /** 「きょうの記録」: 記録済みと予定を時刻順に 1 本のタイムラインで。 */
-    private void renderTimeline(Map<CareType, SummaryRepository.Item> byType, ZoneId zone) {
+    /** 「きょうの記録」: 記録済みと予定（時刻の枠ごと）を時刻順に 1 本のタイムラインで。 */
+    private void renderTimeline(List<SummaryRepository.Item> items, ZoneId zone) {
         timelineContainer.removeAllViews();
         List<Row> rows = new ArrayList<>();
         // 予定の時刻は本人側（グループ）のタイムゾーンの値なので、「いま」も同じタイムゾーンで比べる
         LocalTime now = LocalTime.now(zone);
         Set<String> notified = notifiedRoutineIdsToday();
 
+        // 記録は枠の識別子で引く。設定から消えた枠の記録も捨てずに行にする
+        Map<String, SummaryRepository.Item> bySlot = new LinkedHashMap<>();
+        for (SummaryRepository.Item item : items) {
+            bySlot.put(item.routineId, item);
+        }
+
         for (CareType type : ORDER) {
-            SummaryRepository.Item item = byType.get(type);
-            RoutineSchedule routine = routines.get(type);
-            if (item != null) {
-                Row row = new Row(type, Row.Kind.DONE, timeOf(item, zone), getString(phraseFor(type)));
-                if (item.syncDelaySec >= LATE_SYNC_AFTER_SEC) {
-                    String synced = item.occurredAt.toDate().toInstant().plusSeconds(item.syncDelaySec)
-                            .atZone(zone).toLocalTime().format(TIME_FORMAT);
-                    row.note = getString(R.string.family_note_late_sync, row.time, synced);
+            for (RoutineSchedule slot : routines.slotsOf(type)) {
+                SummaryRepository.Item item = bySlot.remove(slot.slotKey());
+                if (item != null) {
+                    rows.add(doneRow(item, zone));
+                    continue;
+                }
+                if (!slot.isEnabled()) {
+                    continue;
+                }
+                SummaryRepository.RoutineStatus status = summary == null ? null : summary.routineStatus.get(slot.slotKey());
+                if (status == SummaryRepository.RoutineStatus.DISABLED) {
+                    continue;
+                }
+                boolean unconfirmed = status == SummaryRepository.RoutineStatus.UNCONFIRMED
+                        || (status == null && slot.isOverdue(now));
+                Row row = new Row(type, unconfirmed ? Row.Kind.UNCONFIRMED : Row.Kind.WAITING,
+                        slot.expectedTimeText(), getString(R.string.family_planned_format, getString(labelFor(type))));
+                if (unconfirmed) {
+                    row.note = getString(notified.contains(slot.slotKey())
+                            ? R.string.family_note_unconfirmed_notified
+                            : R.string.family_note_unconfirmed_waiting, slot.getGraceMinutes());
+                } else if (now.isBefore(slot.getExpectedTime())) {
+                    row.note = getString(R.string.family_note_planned_later);
+                } else if (slot.isOverdue(now)) {
+                    // サーバーの確認は 15 分ごと。待つ時間を過ぎてから次の確認までのあいだ
+                    row.note = getString(R.string.family_note_planned_soon);
+                } else {
+                    row.note = getString(R.string.family_note_planned_grace, slot.deadline().format(TIME_FORMAT));
                 }
                 rows.add(row);
-                continue;
             }
-            if (routine == null || !routine.isEnabled()) {
-                continue;
-            }
-            SummaryRepository.RoutineStatus status = summary == null ? null : summary.routineStatus.get(type);
-            boolean unconfirmed = status == SummaryRepository.RoutineStatus.UNCONFIRMED
-                    || (status == null && routine.isOverdue(now));
-            if (status == SummaryRepository.RoutineStatus.DISABLED) {
-                continue;
-            }
-            Row row = new Row(type, unconfirmed ? Row.Kind.UNCONFIRMED : Row.Kind.WAITING,
-                    routine.expectedTimeText(), getString(R.string.family_planned_format, getString(labelFor(type))));
-            if (unconfirmed) {
-                row.note = getString(notified.contains(type.getId())
-                        ? R.string.family_note_unconfirmed_notified
-                        : R.string.family_note_unconfirmed_waiting, routine.getGraceMinutes());
-            } else if (now.isBefore(routine.getExpectedTime())) {
-                row.note = getString(R.string.family_note_planned_later);
-            } else if (routine.isOverdue(now)) {
-                // サーバーの確認は 15 分ごと。待つ時間を過ぎてから次の確認までのあいだ
-                row.note = getString(R.string.family_note_planned_soon);
-            } else {
-                row.note = getString(R.string.family_note_planned_grace, routine.deadline().format(TIME_FORMAT));
-            }
-            rows.add(row);
+        }
+        for (SummaryRepository.Item item : bySlot.values()) {
+            rows.add(doneRow(item, zone));
         }
         rows.sort((a, b) -> Integer.compare(CareTypeUi.minutesOf(a.time), CareTypeUi.minutesOf(b.time)));
 
@@ -354,6 +353,16 @@ public class FamilyHomeActivity extends AppCompatActivity {
             timelineContainer.addView(bindRow(inflater.inflate(R.layout.item_timeline_row, timelineContainer, false),
                     rows.get(i), i == 0, i == rows.size() - 1));
         }
+    }
+
+    private Row doneRow(SummaryRepository.Item item, ZoneId zone) {
+        Row row = new Row(item.type, Row.Kind.DONE, timeOf(item, zone), getString(phraseFor(item.type)));
+        if (item.syncDelaySec >= LATE_SYNC_AFTER_SEC) {
+            String synced = item.occurredAt.toDate().toInstant().plusSeconds(item.syncDelaySec)
+                    .atZone(zone).toLocalTime().format(TIME_FORMAT);
+            row.note = getString(R.string.family_note_late_sync, row.time, synced);
+        }
+        return row;
     }
 
     private View bindRow(View view, Row row, boolean first, boolean last) {
@@ -423,7 +432,7 @@ public class FamilyHomeActivity extends AppCompatActivity {
                 : getString(R.string.action_notifications));
     }
 
-    /** 今日すでに確認のお知らせを送った予定（routineId）。注記「お知らせ済み」に使う */
+    /** 今日すでに確認のお知らせを送った枠（routineId）。注記「お知らせ済み」に使う */
     private Set<String> notifiedRoutineIdsToday() {
         Set<String> ids = new HashSet<>();
         String today = summary == null ? LocalDate.now().toString() : summary.localDate;
@@ -455,14 +464,6 @@ public class FamilyHomeActivity extends AppCompatActivity {
         }
     }
 
-    private static Map<CareType, RoutineSchedule> defaultRoutines() {
-        Map<CareType, RoutineSchedule> map = new EnumMap<>(CareType.class);
-        for (CareType type : CareType.values()) {
-            map.put(type, RoutineSchedule.defaultFor(type));
-        }
-        return map;
-    }
-
     private static String timeOf(SummaryRepository.Item item, ZoneId zone) {
         return item.occurredAt.toDate().toInstant().atZone(zone).toLocalTime().format(TIME_FORMAT);
     }
@@ -487,6 +488,8 @@ public class FamilyHomeActivity extends AppCompatActivity {
                 return R.string.family_phrase_meal;
             case WALK:
                 return R.string.family_phrase_walk;
+            case MEDICINE:
+                return R.string.family_phrase_medicine;
             case SLEEP:
             default:
                 return R.string.family_phrase_sleep;
@@ -501,6 +504,8 @@ public class FamilyHomeActivity extends AppCompatActivity {
                 return R.string.care_meal;
             case WALK:
                 return R.string.care_walk;
+            case MEDICINE:
+                return R.string.family_label_medicine;
             case SLEEP:
             default:
                 return R.string.care_sleep;

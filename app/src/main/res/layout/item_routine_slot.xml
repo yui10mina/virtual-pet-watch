@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    時刻の枠 1 つ分（予定時刻、待つ時間、確認の有無、ペットのお願い）。
+    枠が 2 つ以上あるときだけ「1回目」の見出しと「この時刻を削除」を出す。
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/space_small"
-    android:background="@color/white"
     android:orientation="vertical"
-    android:padding="@dimen/space_medium">
+    android:paddingTop="8dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -14,12 +16,13 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/routine_label"
+            android:id="@+id/slot_ordinal"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="@color/ink"
-            android:textSize="@dimen/text_status" />
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_body_small"
+            android:visibility="gone" />
 
         <Button
             android:id="@+id/routine_time"
@@ -32,6 +35,7 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/routine_grace_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -66,4 +70,22 @@
         android:layout_height="wrap_content"
         android:text="@string/routine_prompt_label"
         android:textSize="@dimen/text_body_small" />
+
+    <Button
+        android:id="@+id/routine_remove"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:minHeight="48dp"
+        android:text="@string/routine_remove_time"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_caption"
+        android:visibility="gone" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="4dp"
+        android:background="@color/line" />
 </LinearLayout>

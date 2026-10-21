@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    生活リズム設定の種別 1 つ分のカード（起床／ごはん／お薬／おさんぽ／おやすみ）。
+    枠の行（item_routine_slot）を routine_slots に並べ、4 つ未満なら「時刻を追加」を出す。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_small"
+    android:background="@color/white"
+    android:orientation="vertical"
+    android:padding="@dimen/space_medium">
+
+    <TextView
+        android:id="@+id/routine_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/ink"
+        android:textSize="@dimen/text_status"
+        android:textStyle="bold" />
+
+    <!-- お薬のカードだけ: 飲み忘れの確認はしない旨 -->
+    <TextView
+        android:id="@+id/routine_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="4dp"
+        android:text="@string/routine_medicine_note"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_caption"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/routine_slots"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <Button
+        android:id="@+id/routine_add"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/routine_add_time"
+        android:textSize="@dimen/text_body_small" />
+</LinearLayout>

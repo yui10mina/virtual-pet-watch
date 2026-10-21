@@ -20,37 +20,57 @@ import jp.ac.example.virtualpetwatch.R;
 import jp.ac.example.virtualpetwatch.VirtualPetApp;
 import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
+import jp.ac.example.virtualpetwatch.domain.SlotKey;
 import jp.ac.example.virtualpetwatch.ui.common.MainActivity;
 
 /**
  * 予定時刻のアラームを受け取り、ペットの一人称で「おねがい」を通知する。
  *
- * 今日すでに記録済みの種別や「おやすみ」記録後は出さない。表示後は翌日分を登録する。
+ * 今日すでに記録済みの枠や「おやすみ」記録後は出さない。表示後は翌日分を登録する。
  * 文言は義務ではなくお願いにし、健康や安否の語は使わない。
  */
 public class PetPromptReceiver extends BroadcastReceiver {
 
     public static final String ACTION_PROMPT = "jp.ac.example.virtualpetwatch.PET_PROMPT";
+    /** 種別 ID（1 枠だけだった頃のアラームとの互換のため残す） */
     public static final String EXTRA_TYPE = "type";
+    /** 時刻の枠の識別子（"meal", "meal_1" …）。無ければ種別の先頭の枠 */
+    public static final String EXTRA_SLOT = "slot";
     private static final int REQUEST_BASE_OPEN = 4000;
+    private static final int NOTIFICATION_BASE = 100;
     private static final String TAG = "PetPrompt";
     /** goAsync の猶予は約 10 秒。評価ログの書込がローカル永続化に届くまで受信処理を延ばす上限 */
     private static final long ASYNC_LIMIT_MS = 8_000L;
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        CareType type = CareType.fromId(intent.getStringExtra(EXTRA_TYPE));
-        if (type == null) {
+        SlotKey key = slotKeyOf(intent);
+        if (key == null) {
             return;
         }
         PromptStore store = new PromptStore(context);
         PetPromptScheduler scheduler = new PetPromptScheduler(context);
 
-        if (store.shouldPromptToday(type)) {
-            show(context, type);
+        if (store.shouldPromptToday(key.toString())) {
+            show(context, key);
             logShown(context);
         }
-        scheduler.scheduleNext(type);
+        scheduler.scheduleNext(key.toString());
+    }
+
+    /** Intent から枠を読む。slot が無ければ type の先頭の枠。 */
+    static SlotKey slotKeyOf(Intent intent) {
+        SlotKey key = SlotKey.parse(intent.getStringExtra(EXTRA_SLOT));
+        if (key != null) {
+            return key;
+        }
+        CareType type = CareType.fromId(intent.getStringExtra(EXTRA_TYPE));
+        return type == null ? null : new SlotKey(type, 0);
+    }
+
+    /** request code / 通知 ID の枠ごとの固定の差分（種別 × 枠数 + 添字）。 */
+    static int offsetOf(SlotKey key) {
+        return key.getType().ordinal() * SlotKey.MAX_SLOTS + key.getIndex();
     }
 
     /**
@@ -86,7 +106,7 @@ public class PetPromptReceiver extends BroadcastReceiver {
         new Handler(Looper.getMainLooper()).postDelayed(finish, ASYNC_LIMIT_MS);
     }
 
-    private void show(Context context, CareType type) {
+    private void show(Context context, SlotKey key) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -95,12 +115,12 @@ public class PetPromptReceiver extends BroadcastReceiver {
 
         Intent open = new Intent(context, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        PendingIntent openIntent = PendingIntent.getActivity(context, REQUEST_BASE_OPEN + type.ordinal(),
+        PendingIntent openIntent = PendingIntent.getActivity(context, REQUEST_BASE_OPEN + offsetOf(key),
                 open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Notification notification = new NotificationCompat.Builder(context, VirtualPetApp.CHANNEL_PET_PROMPT)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle(context.getString(titleFor(type)))
+                .setContentTitle(context.getString(titleFor(key.getType())))
                 .setContentText(context.getString(R.string.prompt_body))
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(context.getString(R.string.prompt_body)))
                 .setContentIntent(openIntent)
@@ -108,16 +128,16 @@ public class PetPromptReceiver extends BroadcastReceiver {
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setAutoCancel(true)
                 .addAction(0, context.getString(R.string.prompt_action_done),
-                        PetPromptActionReceiver.pendingIntent(context, PetPromptActionReceiver.ACTION_DONE, type))
+                        PetPromptActionReceiver.pendingIntent(context, PetPromptActionReceiver.ACTION_DONE, key))
                 .addAction(0, context.getString(R.string.prompt_action_later),
-                        PetPromptActionReceiver.pendingIntent(context, PetPromptActionReceiver.ACTION_LATER, type))
+                        PetPromptActionReceiver.pendingIntent(context, PetPromptActionReceiver.ACTION_LATER, key))
                 .build();
 
-        NotificationManagerCompat.from(context).notify(notificationId(type), notification);
+        NotificationManagerCompat.from(context).notify(notificationId(key), notification);
     }
 
-    public static int notificationId(CareType type) {
-        return 100 + type.ordinal();
+    public static int notificationId(SlotKey key) {
+        return NOTIFICATION_BASE + offsetOf(key);
     }
 
     static int titleFor(CareType type) {
@@ -128,6 +148,8 @@ public class PetPromptReceiver extends BroadcastReceiver {
                 return R.string.prompt_title_meal;
             case WALK:
                 return R.string.prompt_title_walk;
+            case MEDICINE:
+                return R.string.prompt_title_medicine;
             case SLEEP:
             default:
                 return R.string.prompt_title_sleep;

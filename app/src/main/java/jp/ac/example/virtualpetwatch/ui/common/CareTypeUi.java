@@ -20,6 +20,8 @@ public final class CareTypeUi {
                 return R.drawable.ic_bowl;
             case WALK:
                 return R.drawable.ic_paw;
+            case MEDICINE:
+                return R.drawable.ic_pill;
             case SLEEP:
             default:
                 return R.drawable.ic_moon;
@@ -35,6 +37,8 @@ public final class CareTypeUi {
                 return R.color.tint_meal;
             case WALK:
                 return R.color.tint_walk;
+            case MEDICINE:
+                return R.color.tint_medicine;
             case SLEEP:
             default:
                 return R.color.tint_sleep;

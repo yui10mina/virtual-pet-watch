@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    お世話ボタン 1 つ。文言は全部 1 行（おはよう／ごはん／おさんぽ／おやすみ）。
+    お世話ボタン 1 つ。文言は全部 1 行（おはよう／おやすみ／ごはん／おさんぽ／おくすり）。
     記録済みは白地・紺の縁になり、右上に時刻だけを小さく添える（「できたよ」の 2 行目は付けない）。
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"

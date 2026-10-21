@@ -5,12 +5,16 @@ package jp.ac.example.virtualpetwatch.domain;
  *
  * {@link #id} は Firestore の {@code careEvents.type} と {@code routines/{id}} に
  * そのまま使う。Android 依存を持たないので JUnit で直接テストできる。
+ *
+ * <p>おくすり（medicine）は「本人が飲むとペットも元気のもとを飲む」という扱いで、
+ * 服薬管理の代わりではない。家族には「お薬を飲んだと押した時刻」だけが伝わる。
  */
 public enum CareType {
     WAKE("wake"),
     MEAL("meal"),
     WALK("walk"),
-    SLEEP("sleep");
+    SLEEP("sleep"),
+    MEDICINE("medicine");
 
     private final String id;
 

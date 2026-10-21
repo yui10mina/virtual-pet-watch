@@ -161,7 +161,9 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- 4 ボタン: 2 列、88dp 以上、間隔 24dp。記録済みは白地になり右上に時刻だけ添える -->
+    <!-- 4 枠のボタン: 2 列、88dp 以上、間隔 24dp。記録済みは白地になり右上に時刻だけ添える。
+         左上は「おはよう」と「おやすみ」を時刻で切り替える 1 つのボタン（15 時から「おやすみ」）。
+         右下は「おくすり」（本人が飲むとペットも元気のもとを飲む。服薬管理ではない） -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -169,7 +171,7 @@
         android:orientation="horizontal">
 
         <include
-            android:id="@+id/care_wake"
+            android:id="@+id/care_toggle"
             layout="@layout/item_care_button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -200,7 +202,7 @@
             android:layout_weight="1" />
 
         <include
-            android:id="@+id/care_sleep"
+            android:id="@+id/care_medicine"
             layout="@layout/item_care_button"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

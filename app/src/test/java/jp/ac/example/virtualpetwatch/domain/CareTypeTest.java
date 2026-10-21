@@ -13,6 +13,7 @@ public class CareTypeTest {
         assertEquals("meal", CareType.MEAL.getId());
         assertEquals("walk", CareType.WALK.getId());
         assertEquals("sleep", CareType.SLEEP.getId());
+        assertEquals("medicine", CareType.MEDICINE.getId());
     }
 
     @Test
