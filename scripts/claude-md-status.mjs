@@ -37,7 +37,8 @@ const out = lines.map((line) => {
   return write ? `| \`${p}\` | ${desc} | ${current} |` : line;
 });
 
-const tracked = git("ls-files", ...coverageRoots.map((r) => r.replace(/\/$/, ""))).split("\n").filter(Boolean);
+// 日本語のファイル名が æ のように化けないよう quotePath を切る
+const tracked = git("-c", "core.quotePath=false", "ls-files", ...coverageRoots.map((r) => r.replace(/\/$/, ""))).split("\n").filter(Boolean);
 const missing = tracked.filter((f) => !indexed.some((p) => f === p || f.startsWith(p.replace(/\/?$/, "/"))));
 for (const f of missing) console.log(`索引に無い: ${f}`);
 
