@@ -76,7 +76,7 @@ node scripts/claude-md-status.mjs
 | `functions/src` | `index.ts`（`onCareEventWritten`、`checkRoutines` 15 分ごと）、`readers.ts`（Firestore 読み取り）、`routineChecker.ts`、`summaryWriter.ts` | 0c732d5 |
 | `functions/scripts` | 運用スクリプト（Admin SDK）: 評価用 CSV の書き出し、参加者の削除、エミュレータのスモーク | 7b89391 |
 | `.github/workflows` | CI（Android ビルド・lint・単体、Functions、ルールテスト、リリース用の確認）と `@claude` レビュー | a0e1181 |
-| `scripts` | リポジトリ補助。`claude-md-status.mjs`（この索引の鮮度確認） | 9740ffb |
+| `scripts` | リポジトリ補助。`claude-md-status.mjs`（この索引の鮮度確認） | 384562a |
 | `docs/requirements.md` | 要件定義（目的、利用者、FR、非機能、受け入れ条件 §6）。**正本** | 152946b |
 | `docs/architecture-v2.md` | 現行の設計（画面、データモデル v2、ルール権限表、Functions、通知、オフライン、評価ログ、テスト戦略）。**正本** | 6463d61 |
 | `docs/security.md` | 認証・ルール・個人情報・保存期間 90 日と削除・ルール検証結果 | 96731a5 |
