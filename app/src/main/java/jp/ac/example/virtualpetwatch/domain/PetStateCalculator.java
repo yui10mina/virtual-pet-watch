@@ -62,6 +62,7 @@ public final class PetStateCalculator {
         if (!woke && now.isBefore(wakeAt)) {
             return PetState.SLEEPING;
         }
+        // 枠の識別子で引くので、家族がその日に時刻を差し替えると、古い枠の記録は数えない（その日だけ空腹に戻りうる。許容）
         RoutineSchedule meal = routines.latestDue(CareType.MEAL, now);
         if (meal != null && !recordedSlotKeys.contains(meal.slotKey())) {
             return PetState.HUNGRY;

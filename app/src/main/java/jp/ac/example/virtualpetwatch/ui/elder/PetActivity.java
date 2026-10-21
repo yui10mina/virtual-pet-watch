@@ -335,7 +335,7 @@ public class PetActivity extends AppCompatActivity {
                 ? WakeSleepButton.nextSlotKey(type, recordedToday)
                 : routines.targetSlot(type, now(), recordedToday).slotKey();
         String label = labelFor(type);
-        pendingUndo = new Undo(type, slotKey, eventsBySlot.get(slotKey), recordedTimes.get(slotKey),
+        pendingUndo = new Undo(type, slotKey, LocalDate.now(), eventsBySlot.get(slotKey), recordedTimes.get(slotKey),
                 recordedAtMillis.get(slotKey));
         showThanks(type);
         showUndo();
@@ -386,7 +386,7 @@ public class PetActivity extends AppCompatActivity {
             renderPet();
             return;
         }
-        careEventRepository.undo(undo.type, undo.slotKey, undo.previous)
+        careEventRepository.undo(undo.type, undo.slotKey, undo.previous, undo.localDate)
                 .addOnFailureListener(this, error -> showWords(R.string.pet_retry));
     }
 
@@ -735,16 +735,20 @@ public class PetActivity extends AppCompatActivity {
     private static final class Undo {
         final CareType type;
         final String slotKey;
-        /** タップ前にあった記録（無ければ null → 取り消しは削除） */
+        /** 押した日（0 時をまたいで取り消しても、押した日のドキュメントを戻す） */
+        final LocalDate localDate;
+        /** タップ前にあった記録（無ければ null → 取り消しは削除）。購読が最後に返した状態なので、
+         *  連続タップでは「直前のタップの前」に戻る（直前のタップだけを取り消す、の意味） */
         final CareEventRepository.CareEvent previous;
         /** デモモード用: タップ前の表示時刻とミリ秒 */
         final String previousTime;
         final Long previousAtMillis;
 
-        Undo(CareType type, String slotKey, CareEventRepository.CareEvent previous, String previousTime,
-             Long previousAtMillis) {
+        Undo(CareType type, String slotKey, LocalDate localDate, CareEventRepository.CareEvent previous,
+             String previousTime, Long previousAtMillis) {
             this.type = type;
             this.slotKey = slotKey;
+            this.localDate = localDate;
             this.previous = previous;
             this.previousTime = previousTime;
             this.previousAtMillis = previousAtMillis;

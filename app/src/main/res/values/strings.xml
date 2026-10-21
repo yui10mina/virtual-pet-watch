@@ -7,7 +7,7 @@
     <string name="consent_h_what">このアプリでできること</string>
     <string name="consent_b_what">画面のペットのお世話（おはよう・ごはん・おさんぽ・おやすみ・おくすり）をボタンで記録します。招待した家族は「今日の記録」を見ることができます。</string>
     <string name="consent_h_not">できないこと（大切です）</string>
-    <string name="consent_b_not">このアプリは、見守りサービス・緊急通報・健康状態の判定・服薬管理（飲み忘れの確認）の代わりにはなりません。「おくすり」ボタンは押した時刻を記録するだけで、薬の種類や量は扱いません。体調が悪いときや急ぎの連絡は、電話などをお使いください。</string>
+    <string name="consent_b_not">このアプリは、見守りサービス・緊急通報・健康状態の判定・服薬管理の代わりにはなりません。「おくすり」ボタンは押した時刻を記録するだけで、薬の種類や量は扱いません。ご家族が設定すると、お薬の記録が無いときにご家族へお知らせが届きますが、押し忘れと飲み忘れは区別できません。体調が悪いときや急ぎの連絡は、電話などをお使いください。</string>
     <string name="consent_h_data">記録されるもの・されないもの</string>
     <string name="consent_b_data">記録されるもの: ボタンを押した時刻と種類（「おくすり」を押した時刻を含みます。薬の名前や量は記録しません）、押したきっかけ（自分から押したか、ペットのお願いから押したか）、アプリを開いた回数、ペットのお願い通知を表示した回数と押した回数、端末がアプリと通信できた時刻、アプリが異常終了したときの機種・OS・エラー内容（不具合の把握のため）。\n記録されないもの: 位置情報、歩数や脈拍などの身体のデータ、写真、通話や文章の内容。</string>
     <string name="consent_h_who">見ることができる人</string>
@@ -98,7 +98,8 @@
     <string name="prompt_title_meal">おなかがすいたよ 🐶🍚</string>
     <string name="prompt_title_walk">おさんぽに行きたいな 🐕</string>
     <string name="prompt_title_sleep">そろそろおやすみ？ 🌙</string>
-    <string name="prompt_title_medicine">おくすり、のんだかな？ 💊</string>
+    <!-- おくすりはペット目線（本人への催促に聞こえないように）。既定はオフで、家族が使うと決めたときだけ -->
+    <string name="prompt_title_medicine">げんきのもと、いっしょにのもうよ 💊</string>
     <string name="prompt_body">できたら「できたよ」を押してね。あとでもだいじょうぶ。</string>
     <string name="prompt_action_done">できたよ</string>
     <string name="prompt_action_later">あとで</string>
@@ -165,6 +166,7 @@
     <string name="routine_grace_format">%1$d分</string>
     <string name="routine_enabled_label">記録が無いとき確認のお知らせを受け取る</string>
     <string name="routine_prompt_label">予定時刻にペットがお願いする</string>
+    <string name="routine_medicine_note">お薬は「おくすり」を押した時刻だけを記録します（薬の名前や量は記録しません）。確認のお知らせをオンにすると記録が無いときにお知らせが届きますが、押し忘れと飲み忘れは区別できません。</string>
     <string name="routine_add_time">時刻を追加</string>
     <string name="routine_remove_time">この時刻を削除</string>
     <!-- 枠が 2 つ以上あるときの見出し（1回目・2回目…） -->

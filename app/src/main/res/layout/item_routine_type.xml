@@ -19,6 +19,17 @@
         android:textSize="@dimen/text_status"
         android:textStyle="bold" />
 
+    <!-- お薬のカードだけ: 飲み忘れの確認はしない旨 -->
+    <TextView
+        android:id="@+id/routine_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="4dp"
+        android:text="@string/routine_medicine_note"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_caption"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/routine_slots"
         android:layout_width="match_parent"

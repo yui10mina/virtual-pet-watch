@@ -133,9 +133,8 @@ public final class RoutineRepository {
                 RoutineSchedule slot = toSlot(type, out.size(),
                         m.get(ROUTINE_EXPECTED_TIME), m.get(ROUTINE_GRACE_MINUTES),
                         m.get(ROUTINE_ENABLED), m.get(ROUTINE_PROMPT_ENABLED));
-                if (slot != null) {
-                    out.add(slot);
-                }
+                // 不正な枠は位置を保ったまま無効にする（飛ばすと後ろの枠の識別子がずれ、本人の記録と食い違う）
+                out.add(slot != null ? slot : disabledPlaceholder(type, out.size()));
             }
             return out;
         }
@@ -146,6 +145,11 @@ public final class RoutineRepository {
             out.add(legacy);
         }
         return out;
+    }
+
+    /** 読めなかった枠の代わり。既定の時刻で、確認もおねがいもしない */
+    private static RoutineSchedule disabledPlaceholder(CareType type, int index) {
+        return new RoutineSchedule(type, index, RoutineSchedule.defaultFor(type).getExpectedTime(), 0, false, false);
     }
 
     private static RoutineSchedule toSlot(CareType type, int index, Object time, Object grace,

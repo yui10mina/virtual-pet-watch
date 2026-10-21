@@ -161,14 +161,14 @@ public final class Routines {
         return map;
     }
 
-    /** 並びの位置を添字にし、上限を超える分は捨てる。 */
+    /** 並びの位置を添字にし、種別ごとの上限（起床・おやすみは 1 つ）を超える分は捨てる。 */
     private static List<RoutineSchedule> reindex(CareType type, List<RoutineSchedule> list) {
         List<RoutineSchedule> out = new ArrayList<>();
         for (RoutineSchedule slot : list) {
             if (slot == null || slot.getType() != type) {
                 continue;
             }
-            if (out.size() >= SlotKey.MAX_SLOTS) {
+            if (out.size() >= SlotKey.maxSlotsFor(type)) {
                 break;
             }
             out.add(slot.withIndex(out.size()));

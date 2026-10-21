@@ -1,7 +1,6 @@
 package jp.ac.example.virtualpetwatch.domain;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -62,6 +61,12 @@ public class RoutinesTest {
         Routines routines = Routines.of(Collections.singletonMap(
                 CareType.MEAL, Arrays.asList(meal(6), meal(9), meal(12), meal(15), meal(18))));
         assertEquals(4, routines.slotsOf(CareType.MEAL).size());
+        // 起床・おやすみの設定は 1 枠だけ（昼寝の記録は枠の設定とは別に、記録側で wake_1 … を使う）
+        Routines wake = Routines.of(Collections.singletonMap(CareType.WAKE, Arrays.asList(
+                new RoutineSchedule(CareType.WAKE, LocalTime.of(7, 0), 60, true, true),
+                new RoutineSchedule(CareType.WAKE, LocalTime.of(9, 0), 60, true, true))));
+        assertEquals(1, wake.slotsOf(CareType.WAKE).size());
+        assertTrue(wake.isValid());
     }
 
     @Test
@@ -111,6 +116,8 @@ public class RoutinesTest {
         map.put(CareType.WAKE, Arrays.asList(
                 new RoutineSchedule(CareType.WAKE, LocalTime.of(7, 0), 60, true, true),
                 new RoutineSchedule(CareType.WAKE, LocalTime.of(9, 0), 60, true, true)));
-        assertFalse("起床は 1 枠だけ", Routines.of(map).isValid());
+        // 起床の設定は 1 枠だけ。2 つ目は読み込み時に捨てるので、組み立て後は常に妥当
+        assertEquals(1, Routines.of(map).slotsOf(CareType.WAKE).size());
+        assertTrue(Routines.of(map).isValid());
     }
 }

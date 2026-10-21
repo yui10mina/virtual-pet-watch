@@ -30,7 +30,8 @@ import static jp.ac.example.virtualpetwatch.data.FirestoreFields.*;
  * "meal", "meal_1" …）。同じ枠を再度押しても件数は増えず、時刻だけ更新される。
  *
  * <p>押し間違いは {@link #undo} で戻せる（新しく作った記録は削除、時刻の更新だった記録は前の時刻に戻す）。
- * ルールは「本人が自分の記録を、書いてから 10 分以内」だけ削除を許す。
+ * ルールは「本人が自分の記録を、書いてから 10 分以内」だけ削除を許す。{@code createdAt} は上書きのたびに
+ * サーバー時刻で書き直すので「最後に書いた時刻」の意味になり、再タップ後も 10 分の窓が開く（意図した挙動）。
  *
  * <p>同期状態はクライアントが書かない。オフライン時は Firestore の永続化キューに
  * 溜まり、購読側は {@link CareEvent#isPendingWrite()} で「送信待ち」を表示する。
@@ -72,18 +73,20 @@ public final class CareEventRepository {
      *                      自発行動率の評価に使う（evaluation.md §3）。家族には見せない
      */
     public Task<DocumentReference> saveCareEvent(CareType type, String slotKey, String label, String triggerSource) {
-        return write(type, slotKey, label, triggerSource, Timestamp.now());
+        return write(type, slotKey, label, triggerSource, Timestamp.now(), LocalDate.now());
     }
 
     /**
      * 押し間違いの取り消し。新しく作った記録（{@code previous == null}）は消し、
      * 時刻を更新しただけの記録は前の内容に戻す。
+     *
+     * @param localDate 押したときの日付（0 時をまたいでも押した日のドキュメントを戻す）
      */
-    public Task<Void> undo(CareType type, String slotKey, CareEvent previous) {
+    public Task<Void> undo(CareType type, String slotKey, CareEvent previous, LocalDate localDate) {
         if (previous == null || previous.getOccurredAt() == null) {
-            return eventRef(slotKey, LocalDate.now().toString()).delete();
+            return eventRef(slotKey, localDate.toString()).delete();
         }
-        return write(type, slotKey, previous.getLabel(), previous.getTriggerSource(), previous.getOccurredAt())
+        return write(type, slotKey, previous.getLabel(), previous.getTriggerSource(), previous.getOccurredAt(), localDate)
                 .continueWith(task -> {
                     if (!task.isSuccessful() && task.getException() != null) {
                         throw task.getException();
@@ -93,13 +96,13 @@ public final class CareEventRepository {
     }
 
     private Task<DocumentReference> write(CareType type, String slotKey, String label,
-                                          String triggerSource, Timestamp occurredAt) {
+                                          String triggerSource, Timestamp occurredAt, LocalDate date) {
         SlotKey key = SlotKey.parse(slotKey);
         if (type == null || key == null || key.getType() != type) {
             return Tasks.forException(new IllegalArgumentException("未対応の行動種別です。"));
         }
 
-        String localDate = LocalDate.now().toString();
+        String localDate = date.toString();
         String uid = groups.getUid();
         DocumentReference eventRef = eventRef(slotKey, localDate);
 

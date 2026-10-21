@@ -160,6 +160,8 @@ public class RoutineSettingsActivity extends AppCompatActivity {
         View view = LayoutInflater.from(this).inflate(R.layout.item_routine_type, rows, false);
         TypeCard card = new TypeCard(type, view);
         card.label.setText(labelFor(type));
+        // お薬だけ注記: 押した時刻だけを記録し、確認のお知らせは押し忘れと飲み忘れを区別できない
+        card.note.setVisibility(type == CareType.MEDICINE ? View.VISIBLE : View.GONE);
         card.addButton.setOnClickListener(v -> addSlot(card, null));
         cards.put(type, card);
         rows.addView(view);
@@ -334,6 +336,7 @@ public class RoutineSettingsActivity extends AppCompatActivity {
     private final class TypeCard {
         final CareType type;
         final TextView label;
+        final TextView note;
         final LinearLayout slotContainer;
         final Button addButton;
         final List<SlotRow> slots = new ArrayList<>();
@@ -341,6 +344,7 @@ public class RoutineSettingsActivity extends AppCompatActivity {
         TypeCard(CareType type, View root) {
             this.type = type;
             label = root.findViewById(R.id.routine_label);
+            note = root.findViewById(R.id.routine_note);
             slotContainer = root.findViewById(R.id.routine_slots);
             addButton = root.findViewById(R.id.routine_add);
         }
