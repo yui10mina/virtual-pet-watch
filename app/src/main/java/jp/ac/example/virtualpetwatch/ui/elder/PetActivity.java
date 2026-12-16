@@ -15,6 +15,7 @@ import android.view.View;
 import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.ColorRes;
@@ -50,6 +51,7 @@ import jp.ac.example.virtualpetwatch.data.PetRepository;
 import jp.ac.example.virtualpetwatch.data.RoutineRepository;
 import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
+import jp.ac.example.virtualpetwatch.domain.DiaryOrder;
 import jp.ac.example.virtualpetwatch.domain.PetGrowth;
 import jp.ac.example.virtualpetwatch.domain.PetSpecies;
 import jp.ac.example.virtualpetwatch.domain.PetState;
@@ -113,6 +115,7 @@ public class PetActivity extends AppCompatActivity {
     private TextView petText;
     private TextView diaryTitle;
     private TextView diaryEmpty;
+    private ScrollView diaryScroll;
     private LinearLayout diaryRows;
     /** 4 枠のボタン。左上（添字 0）は WakeSleepButton で種別が決まる */
     private final List<ButtonCell> cells = new ArrayList<>();
@@ -191,6 +194,7 @@ public class PetActivity extends AppCompatActivity {
         petText = findViewById(R.id.pet_text);
         diaryTitle = findViewById(R.id.diary_title);
         diaryEmpty = findViewById(R.id.diary_empty);
+        diaryScroll = findViewById(R.id.diary_scroll);
         diaryRows = findViewById(R.id.diary_rows);
 
         showPet(petStore.species());
@@ -535,6 +539,8 @@ public class PetActivity extends AppCompatActivity {
         handler.removeCallbacks(hideUndo);
         handler.postDelayed(hideUndo, UNDO_WINDOW_MS);
         renderDiary();
+        // 下の方を読んでいても、いま押した行（いちばん上）が見えるように戻す
+        diaryScroll.scrollTo(0, 0);
     }
 
     private void hideUndo() {
@@ -617,14 +623,19 @@ public class PetActivity extends AppCompatActivity {
             if (parsed == null || (parsed.getType() != CareType.WAKE && parsed.getType() != CareType.SLEEP)) {
                 continue;
             }
-            Long at = recordedAtMillis.get(key);
-            long millis = at != null ? at : (long) CareTypeUi.minutesOf(recordedTimes.get(key)) * 60_000L;
+            long millis = recordedMillis(key);
             if (millis > best) {
                 best = millis;
                 latest = parsed.getType();
             }
         }
         return latest;
+    }
+
+    /** 押した時刻の比較用の値 */
+    private long recordedMillis(String key) {
+        Long at = recordedAtMillis.get(key);
+        return at != null ? at : (long) CareTypeUi.minutesOf(recordedTimes.get(key)) * 60_000L;
     }
 
     /** いま寝ているか（最後に押したのが「おやすみ」） */
@@ -777,14 +788,10 @@ public class PetActivity extends AppCompatActivity {
         }
     }
 
-    /** 「◯◯の日記」。記録を時刻順に、ペット目線の一文で並べる（枠ごとに 1 行）。 */
+    /** 「◯◯の日記」。記録を新しい順に、ペット目線の一文で並べる（枠ごとに 1 行）。いま押した行と「とりけす」を必ず見える所に出す。 */
     private void renderDiary() {
         diaryRows.removeAllViews();
-        List<String> keys = new ArrayList<>(recordedToday);
-        keys.sort((a, b) -> {
-            int byTime = Integer.compare(CareTypeUi.minutesOf(recordedTimes.get(a)), CareTypeUi.minutesOf(recordedTimes.get(b)));
-            return byTime != 0 ? byTime : a.compareTo(b);
-        });
+        List<String> keys = DiaryOrder.newestFirst(recordedToday, this::recordedMillis);
         diaryEmpty.setVisibility(keys.isEmpty() ? View.VISIBLE : View.GONE);
 
         LayoutInflater inflater = LayoutInflater.from(this);
