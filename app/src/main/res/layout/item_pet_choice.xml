@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 選ぶ画面の 1 匹。カード全体が押せる -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_margin="6dp"
+    android:layout_weight="1"
+    android:background="@drawable/bg_pet_choice">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="6dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="10dp">
+
+        <ImageView
+            android:id="@+id/choice_image"
+            android:layout_width="96dp"
+            android:layout_height="99dp"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/choice_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textColor="@color/ink"
+            android:textSize="@dimen/text_status"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/choice_kind"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_body" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/choice_check"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="8dp"
+        android:background="@drawable/bg_choice_check"
+        android:importantForAccessibility="no"
+        android:padding="6dp"
+        android:src="@drawable/ic_check"
+        android:visibility="invisible"
+        app:tint="@color/white" />
+</FrameLayout>

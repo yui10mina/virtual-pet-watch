@@ -31,6 +31,9 @@
             android:name=".ui.elder.PetActivity"
             android:exported="false" />
         <activity
+            android:name=".ui.elder.ChoosePetActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.elder.InviteActivity"
             android:exported="false" />
         <activity

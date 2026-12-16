@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="頭に茶葉が生えた、湯のみを持つ緑のこぐま" width="310" height="320" viewBox="0 0 320 330" fill="none" stroke="#4A3B32" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="headClip"><ellipse cx="160" cy="134" rx="94" ry="83"></ellipse></clipPath></defs>
+<ellipse cx="160" cy="312" rx="86" ry="10" fill="#4A3B32" fill-opacity="0.16" stroke="none"></ellipse>
+<circle cx="84" cy="78" r="27" fill="#A8C87C"></circle><circle cx="84" cy="78" r="12" fill="#EFF4D8" stroke="none"></circle>
+<circle cx="236" cy="78" r="27" fill="#A8C87C"></circle><circle cx="236" cy="78" r="12" fill="#EFF4D8" stroke="none"></circle>
+<ellipse cx="124" cy="297" rx="27" ry="15" fill="#A8C87C"></ellipse><ellipse cx="196" cy="297" rx="27" ry="15" fill="#A8C87C"></ellipse>
+<ellipse cx="160" cy="248" rx="70" ry="52" fill="#A8C87C"></ellipse>
+<ellipse cx="160" cy="256" rx="50" ry="36" fill="#EFF4D8" stroke="none"></ellipse>
+<path d="M134 230 H186 L181 270 Q180 278 171 278 H149 Q140 278 139 270Z" fill="#FFFFFF" stroke-width="7"></path>
+<path d="M141 254 H179" stroke="#5B8FB0" stroke-width="7" stroke-linecap="butt"></path>
+<ellipse cx="122" cy="254" rx="23" ry="14" transform="rotate(12 122 254)" fill="#A8C87C"></ellipse><ellipse cx="198" cy="254" rx="23" ry="14" transform="rotate(-12 198 254)" fill="#A8C87C"></ellipse>
+<g clip-path="url(#headClip)" stroke="none"><ellipse cx="160" cy="134" rx="94" ry="83" fill="#8AAE5E"></ellipse><ellipse cx="155" cy="124" rx="94" ry="83" fill="#A8C87C"></ellipse></g>
+<ellipse cx="160" cy="134" rx="94" ry="83"></ellipse>
+<path d="M160 52 V36"></path>
+<path d="M160 38 C138 40 116 28 110 9 C136 4 158 14 160 38Z" fill="#5E9A55" stroke-width="7"></path><path d="M160 38 C162 14 184 4 210 9 C204 28 182 40 160 38Z" fill="#79B566" stroke-width="7"></path>
+<ellipse cx="105" cy="90" rx="13" ry="7" transform="rotate(-42 105 90)" fill="#DCEBB9" stroke="none"></ellipse>
+<g stroke="none"><ellipse cx="160" cy="164" rx="36" ry="26" fill="#EFF4D8"></ellipse>
+<ellipse cx="94" cy="164" rx="15" ry="10" fill="#F2A98C"></ellipse><ellipse cx="226" cy="164" rx="15" ry="10" fill="#F2A98C"></ellipse>
+
+
+<ellipse cx="160" cy="153" rx="10" ry="7" fill="#4A3B32"></ellipse></g>
+
+<ellipse cx="112" cy="136" rx="13" ry="17" fill="#4A3B32" stroke="none"/><circle cx="113" cy="128" r="6.5" fill="#FFFFFF" stroke="none"/><circle cx="107" cy="143" r="3" fill="#FFFFFF" stroke="none"/><ellipse cx="208" cy="136" rx="13" ry="17" fill="#4A3B32" stroke="none"/><circle cx="209" cy="128" r="6.5" fill="#FFFFFF" stroke="none"/><circle cx="203" cy="143" r="3" fill="#FFFFFF" stroke="none"/><g transform="translate(160 170) scale(0.8)"><path d="M3 8 C3 25 21 25 21 4Z" fill="#F08A7C" stroke-width="5"/><path d="M-22 2 Q-11 14 0 5 Q11 14 22 2" stroke-width="6"/></g>
+</svg>

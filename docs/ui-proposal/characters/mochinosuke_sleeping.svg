@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="頭にみかんをのせた、おもちのうさぎ" width="310" height="320" viewBox="0 0 320 330" fill="none" stroke="#4A3B32" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="headClip"><ellipse cx="160" cy="140" rx="98" ry="78"></ellipse></clipPath></defs>
+<ellipse cx="160" cy="312" rx="86" ry="10" fill="#4A3B32" fill-opacity="0.16" stroke="none"></ellipse>
+<g transform="rotate(-22 92 60)"><ellipse cx="92" cy="60" rx="24" ry="50" fill="#FFFAF2"></ellipse><ellipse cx="92" cy="62" rx="10" ry="31" fill="#F5AFA5" stroke="none"></ellipse></g>
+<g transform="rotate(22 228 60)"><ellipse cx="228" cy="60" rx="24" ry="50" fill="#FFFAF2"></ellipse><ellipse cx="228" cy="62" rx="10" ry="31" fill="#F5AFA5" stroke="none"></ellipse></g>
+<ellipse cx="128" cy="297" rx="27" ry="15" fill="#FFFAF2"></ellipse><ellipse cx="192" cy="297" rx="27" ry="15" fill="#FFFAF2"></ellipse>
+<ellipse cx="160" cy="246" rx="66" ry="52" fill="#FFFAF2"></ellipse>
+<ellipse cx="106" cy="242" rx="16" ry="25" transform="rotate(32 106 242)" fill="#FFFAF2"></ellipse><ellipse cx="214" cy="242" rx="16" ry="25" transform="rotate(-32 214 242)" fill="#FFFAF2"></ellipse>
+<g clip-path="url(#headClip)" stroke="none"><ellipse cx="160" cy="140" rx="98" ry="78" fill="#EFD9C8"></ellipse><ellipse cx="155" cy="130" rx="98" ry="78" fill="#FFFAF2"></ellipse></g>
+<ellipse cx="160" cy="140" rx="98" ry="78"></ellipse>
+<circle cx="160" cy="48" r="25" fill="#F59A3C"></circle>
+<path d="M162 23 C168 8 186 4 202 10 C196 25 178 31 162 23Z" fill="#6FA85A" stroke-width="6"></path>
+<ellipse cx="150" cy="41" rx="6" ry="4" transform="rotate(-35 150 41)" fill="#FFD9A0" stroke="none"></ellipse>
+<g stroke="none"><ellipse cx="92" cy="168" rx="16" ry="10" fill="#F7B3A6"></ellipse><ellipse cx="228" cy="168" rx="16" ry="10" fill="#F7B3A6"></ellipse>
+
+
+<ellipse cx="160" cy="155" rx="7" ry="5" fill="#E8786B"></ellipse></g>
+
+<path d="M105 138 Q120 154 135 138" stroke-width="8"/><path d="M185 138 Q200 154 215 138" stroke-width="8"/><g transform="translate(160 168) scale(0.85)"><path d="M-11 5 Q0 14 11 5" stroke-width="6"/></g><path d="M272 66 H289 L272 83 H289" stroke-width="6"/><path d="M292 32 H314 L292 54 H314" stroke-width="6"/>
+</svg>

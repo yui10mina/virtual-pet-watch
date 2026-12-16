@@ -1,0 +1,52 @@
+package jp.ac.example.virtualpetwatch.ui.elder;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import jp.ac.example.virtualpetwatch.domain.PetGrowth;
+import jp.ac.example.virtualpetwatch.domain.PetSpecies;
+
+/**
+ * ペットの見た目の端末内の控え。開いた瞬間に、選んだ子を正しい姿で出すために持つ。
+ *
+ * <p>種類の正本は Firestore の pet/profile。「育った」は一度見せたら戻さないので、ここで覚えておく。
+ * アカウントごとに分ける（同じ端末で別の人がログインしても混ざらない）。
+ */
+final class PetStore {
+
+    private static final String PREFS = "pet";
+    private static final String KEY_SPECIES = "species_";
+    private static final String KEY_GROWN = "grown_";
+    private static final String KEY_GROW_POINTS = "debug_grow_points";
+
+    private final SharedPreferences prefs;
+    private final String owner;
+
+    /** @param uid 本人の uid。デモモードでは null */
+    PetStore(Context context, String uid) {
+        prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        owner = uid == null ? "demo" : uid;
+    }
+
+    /** まだ選んでいなければ null */
+    PetSpecies species() {
+        return PetSpecies.fromId(prefs.getString(KEY_SPECIES + owner, null));
+    }
+
+    void saveSpecies(PetSpecies species) {
+        prefs.edit().putString(KEY_SPECIES + owner, species.getId()).apply();
+    }
+
+    boolean grown() {
+        return prefs.getBoolean(KEY_GROWN + owner, false);
+    }
+
+    /** 進化する点数。デバッグ版だけ、デモ用に小さくできる（DebugPetReceiver） */
+    int growPoints() {
+        return prefs.getInt(KEY_GROW_POINTS, PetGrowth.GROW_POINTS);
+    }
+
+    void markGrown() {
+        prefs.edit().putBoolean(KEY_GROWN + owner, true).apply();
+    }
+}

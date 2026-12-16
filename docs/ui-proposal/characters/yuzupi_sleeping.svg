@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="頭に葉っぱがついた、手をふるゆず色のひよこ" width="310" height="320" viewBox="0 0 320 330" fill="none" stroke="#4A3B32" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="headClip"><ellipse cx="160" cy="132" rx="92" ry="84"></ellipse></clipPath></defs>
+<ellipse cx="160" cy="314" rx="80" ry="10" fill="#4A3B32" fill-opacity="0.16" stroke="none"></ellipse>
+<ellipse cx="130" cy="301" rx="23" ry="11" fill="#F08A4B"></ellipse><ellipse cx="190" cy="301" rx="23" ry="11" fill="#F08A4B"></ellipse>
+<path d="M214 234 C232 214 252 196 280 196 C288 224 264 256 220 264Z" fill="#F0BE42"></path>
+<ellipse cx="160" cy="248" rx="70" ry="51" fill="#FAD45E"></ellipse>
+<ellipse cx="160" cy="258" rx="44" ry="33" fill="#FFF1BD" stroke="none"></ellipse>
+<path d="M106 228 C76 226 54 246 54 272 C80 280 106 270 116 250" fill="#F0BE42"></path>
+<g clip-path="url(#headClip)" stroke="none"><ellipse cx="160" cy="132" rx="92" ry="84" fill="#EDB63A"></ellipse><ellipse cx="155" cy="122" rx="92" ry="84" fill="#FAD45E"></ellipse></g>
+<ellipse cx="160" cy="132" rx="92" ry="84"></ellipse>
+<path d="M160 50 V30"></path>
+<path d="M162 42 C172 14 206 6 234 20 C220 48 188 58 162 42Z" fill="#6FA85A" stroke-width="7"></path><path d="M180 37 Q198 34 212 26" stroke-width="5"></path>
+<ellipse cx="105" cy="88" rx="13" ry="7" transform="rotate(-42 105 88)" fill="#FFF1BD" stroke="none"></ellipse>
+<g stroke="none"><circle cx="150" cy="84" r="4" fill="#E0A52F"></circle><circle cx="172" cy="92" r="4" fill="#E0A52F"></circle><circle cx="194" cy="80" r="4" fill="#E0A52F"></circle>
+<ellipse cx="92" cy="162" rx="15" ry="10" fill="#F59E6B"></ellipse><ellipse cx="228" cy="162" rx="15" ry="10" fill="#F59E6B"></ellipse>
+
+</g>
+
+<path d="M99 130 Q114 146 129 130" stroke-width="8"/><path d="M191 130 Q206 146 221 130" stroke-width="8"/><g transform="translate(160 154) scale(1)"><path d="M-20 1 Q0 -15 20 1 Q0 17 -20 1Z" fill="#F08A4B" stroke-width="7"/><path d="M-17 2 Q0 8 17 2" stroke-width="5"/></g><path d="M264 56 H281 L264 73 H281" stroke-width="6"/><path d="M286 22 H309 L286 45 H309" stroke-width="6"/>
+</svg>

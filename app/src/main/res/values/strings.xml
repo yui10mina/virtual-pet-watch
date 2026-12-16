@@ -9,11 +9,11 @@
     <string name="consent_h_not">できないこと（大切です）</string>
     <string name="consent_b_not">このアプリは、見守りサービス・緊急通報・健康状態の判定・服薬管理の代わりにはなりません。「おくすり」ボタンは押した時刻を記録するだけで、薬の種類や量は扱いません。ご家族が設定すると、お薬の記録が無いときにご家族へお知らせが届きますが、押し忘れと飲み忘れは区別できません。体調が悪いときや急ぎの連絡は、電話などをお使いください。</string>
     <string name="consent_h_data">記録されるもの・されないもの</string>
-    <string name="consent_b_data">記録されるもの: ボタンを押した時刻と種類（「おくすり」を押した時刻を含みます。薬の名前や量は記録しません）、押したきっかけ（自分から押したか、ペットのお願いから押したか）、アプリを開いた回数、ペットのお願い通知を表示した回数と押した回数、端末がアプリと通信できた時刻、アプリが異常終了したときの機種・OS・エラー内容（不具合の把握のため）。\n記録されないもの: 位置情報、歩数や脈拍などの身体のデータ、写真、通話や文章の内容。</string>
+    <string name="consent_b_data">記録されるもの: ボタンを押した時刻と種類（「おくすり」を押した時刻を含みます。薬の名前や量は記録しません）、押したきっかけ（自分から押したか、ペットのお願いから押したか）、アプリを開いた回数、ペットのお願い通知を表示した回数と押した回数、選んだペットの種類、お世話の回数から数えたペットの成長、端末がアプリと通信できた時刻、アプリが異常終了したときの機種・OS・エラー内容（不具合の把握のため）。\n記録されないもの: 位置情報、歩数や脈拍などの身体のデータ、写真、通話や文章の内容。</string>
     <string name="consent_h_who">見ることができる人</string>
-    <string name="consent_b_who">招待コードで参加した家族と、このアプリを研究している班の担当者だけです。研究の集計では、お名前を含まない形で扱います。</string>
+    <string name="consent_b_who">招待コードで参加した家族と、このアプリを研究している班の担当者だけです。選んだペットの種類と成長は、家族の画面には出ません。研究の集計では、お名前を含まない形で扱います。</string>
     <string name="consent_h_retention">保存期間と削除</string>
-    <string name="consent_b_retention">ボタンの記録とお知らせの履歴は 90 日で自動的に消えます。アプリを開いた回数などの集計と 1 日ごとのまとめは、実験が終わったあとに研究班が消します。それより前に消したいときは、家族または研究班の担当者に伝えてください。すべての記録を削除します。</string>
+    <string name="consent_b_retention">ボタンの記録とお知らせの履歴は 90 日で自動的に消えます。アプリを開いた回数などの集計、1 日ごとのまとめ、ペットの種類と成長は、実験が終わったあとに研究班が消します。それより前に消したいときは、家族または研究班の担当者に伝えてください。すべての記録を削除します。</string>
     <string name="consent_h_withdraw">参加はいつでもやめられます</string>
     <string name="consent_b_withdraw">やめても不利益はありません。アプリを削除するか、担当者に伝えてください。同意すると、この画面は次から表示されません（内容はいつでも「説明」から読み直せます）。</string>
     <string name="consent_accept">同意して始める</string>
@@ -60,7 +60,31 @@
     <string name="status_logged_in">ログイン中: %1$s</string>
     <string name="action_invite_family">家族を招待</string>
     <!-- ペットの一言。表情は drawable/pet_*.xml。状態は当日の記録と時刻から決める（健康の推測ではない） -->
-    <string name="pet_name">ポチ</string>
+    <string name="pet_name_mochinosuke">もちのすけ</string>
+    <string name="pet_name_kagaminosuke">かがみのすけ</string>
+    <string name="pet_name_chanomaru">ちゃのまる</string>
+    <string name="pet_name_macchamaru">まっちゃまる</string>
+    <string name="pet_name_yuzupi">ゆずぴ</string>
+    <string name="pet_name_yuzubasa">ゆずばさ</string>
+    <string name="pet_name_kinakota">きなこた</string>
+    <string name="pet_name_kinakowan">きなこわん</string>
+    <string name="pet_name_shizupo">しずぽ</string>
+    <string name="pet_name_namipo">なみぽ</string>
+    <string name="pet_name_hanamoko">はなもこ</string>
+    <string name="pet_name_mankaimoko">まんかいもこ</string>
+    <string name="pet_kind_mochinosuke">おもちのうさぎ</string>
+    <string name="pet_kind_chanomaru">お茶の葉のこぐま</string>
+    <string name="pet_kind_yuzupi">ゆずのひよこ</string>
+    <string name="pet_kind_kinakota">きなこ色のこいぬ</string>
+    <string name="pet_kind_shizupo">しずくの水の子</string>
+    <string name="pet_kind_hanamoko">さくらのひつじ</string>
+    <!-- 選ぶ画面（初回だけ） -->
+    <string name="choose_pet_title">いっしょにくらす子を\nえらんでください</string>
+    <string name="choose_pet_none">絵を押してえらびます</string>
+    <string name="choose_pet_decide">%1$sにする</string>
+    <!-- 成長。点数や残りは見せず、言葉だけで伝える -->
+    <string name="pet_soon">なんだか もうすぐ\n大きくなれそう</string>
+    <string name="pet_grew">大きくなったよ！\nきょうから「%1$s」だよ</string>
     <string name="pet_waiting">元気に待ってるよ</string>
     <!-- 空腹の吹き出しは 2 行。仕組みは「本人が食べるとペットも食べる」 -->
     <string name="pet_hungry">おなかがすいたよ…\nいっしょにごはんが食べたいな</string>
@@ -81,7 +105,7 @@
     <string name="action_undo">とりけす</string>
     <string name="action_undo_description">いまの記録をとりけす</string>
     <string name="care_button_done_description">%1$s（%2$s に記録済み）</string>
-    <!-- ポチの日記（ペット目線の一文。同期状態は本人に見せない） -->
+    <!-- ペットの日記（ペット目線の一文。同期状態は本人に見せない） -->
     <string name="diary_title">%1$sの日記</string>
     <string name="diary_caption">%1$sが書きました</string>
     <string name="diary_empty">きょうはまだ何も書いていないよ。\nボタンを押すと%1$sが書くよ。</string>
@@ -94,9 +118,9 @@
     <!-- ペットのおねがい通知（本人向け。義務ではなくお願い。健康・安否の語は使わない） -->
     <string name="channel_pet_prompt_name">ペットのおねがい</string>
     <string name="channel_pet_prompt_description">予定の時刻にペットがお世話をお願いします</string>
-    <string name="prompt_title_wake">おはよう！起きたかな？ 🐶</string>
-    <string name="prompt_title_meal">おなかがすいたよ 🐶🍚</string>
-    <string name="prompt_title_walk">おさんぽに行きたいな 🐕</string>
+    <string name="prompt_title_wake">おはよう！起きたかな？ 🐾</string>
+    <string name="prompt_title_meal">おなかがすいたよ 🐾🍚</string>
+    <string name="prompt_title_walk">おさんぽに行きたいな 🐾</string>
     <string name="prompt_title_sleep">そろそろおやすみ？ 🌙</string>
     <!-- おくすりはペット目線（本人への催促に聞こえないように）。既定はオフで、家族が使うと決めたときだけ -->
     <string name="prompt_title_medicine">げんきのもと、いっしょにのもうよ 💊</string>
