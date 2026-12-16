@@ -34,10 +34,12 @@ read/write許可の前提
   - 自分のcareEventsを作成できる
   - 自分のcareEventsを、書いてから10分以内だけ削除できる（押し間違いの取り消し）。それ以降は消せない（TTLで期限切れ）
   - 他人のcareEventsを変更できない
+  - 自分のペットの種類（pet/profile）を選べる。成長（pet/growth）は読むだけ
 
 家族
   - dailySummariesとnotificationsを読める
   - 高齢者のcareEventsを勝手に変更できない。画面ではdailySummariesとnotificationsを中心に参照する
+  - ペットの種類と成長（pet配下）は読めない
 
 クライアント
   - dailySummariesやnotificationsの集計済み項目を直接書き換えない

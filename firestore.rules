@@ -262,6 +262,24 @@ service cloud.firestore {
         allow write: if false;
       }
 
+      match /pet/profile {
+        // 本人が選んだペットの種類。家族には見せない（監視や口出しの入口にしない）
+        allow read: if isElder(groupId);
+        allow create, update: if isElder(groupId)
+          && request.resource.data.keys().hasOnly(['species', 'updatedAt'])
+          && request.resource.data.species in [
+            'mochinosuke', 'chanomaru', 'yuzupi', 'kinakota', 'shizupo', 'hanamoko'
+          ]
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
+
+      match /pet/growth {
+        // 成長の合計ポイント。Functions だけが書く（記録から数え直す）
+        allow read: if isElder(groupId);
+        allow write: if false;
+      }
+
       match /usage/{usageId} {
         // 評価ログ（architecture-v2.md §10）。メンバーが自分の日次カウンタに加算するだけ。
         // 読み取りは Admin（エクスポート）だけで、アプリは読まない。
