@@ -12,6 +12,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -45,9 +46,12 @@ import jp.ac.example.virtualpetwatch.data.CareEventRepository;
 import jp.ac.example.virtualpetwatch.data.DeviceRepository;
 import jp.ac.example.virtualpetwatch.data.FirestoreFields;
 import jp.ac.example.virtualpetwatch.data.GroupRepository;
+import jp.ac.example.virtualpetwatch.data.PetRepository;
 import jp.ac.example.virtualpetwatch.data.RoutineRepository;
 import jp.ac.example.virtualpetwatch.data.UsageLogRepository;
 import jp.ac.example.virtualpetwatch.domain.CareType;
+import jp.ac.example.virtualpetwatch.domain.PetGrowth;
+import jp.ac.example.virtualpetwatch.domain.PetSpecies;
 import jp.ac.example.virtualpetwatch.domain.PetState;
 import jp.ac.example.virtualpetwatch.domain.PetStateCalculator;
 import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
@@ -72,7 +76,9 @@ import jp.ac.example.virtualpetwatch.ui.common.ConsentActivity;
  *   <li>ごはんなどは家族が時刻の枠を複数置ける。押したときにどの枠の記録になるかは
  *       {@link Routines#targetSlot}（直近の過ぎた枠が未記録ならそこ、でなければ一番近い枠）</li>
  *   <li>押し間違いは、いま書いた日記の行に 10 秒間だけ出る「とりけす」で戻せる</li>
- *   <li>記録の一覧は「ポチの日記」。ペット目線の一文で、同期状態・件数・家族への言及は出さない
+ *   <li>ペットは本人が選んだ 1 匹（{@link ChoosePetActivity}）。お世話を重ねると育って姿と名前が変わる。
+ *       点数は見せず、一度育ったら戻さない（{@link PetGrowth}）</li>
+ *   <li>記録の一覧は「◯◯の日記」。ペット目線の一文で、同期状態・件数・家族への言及は出さない
  *       （監視されている感覚を戻さないため。同期はサーバーと家族画面が扱う）</li>
  *   <li>「家族を招待」「ログアウト」は日常では使わないので「説明」画面の下に置く</li>
  * </ul>
@@ -86,9 +92,14 @@ public class PetActivity extends AppCompatActivity {
     private static final long UNDO_WINDOW_MS = 10_000L;
     private static final long CLOCK_TICK_MS = 60_000L;
     private static final int REQUEST_NOTIFICATIONS = 1;
+    private static final String STATE_ASKED_TO_CHOOSE = "asked_to_choose";
     /** デバッグビルドだけ: 時刻を固定して部屋の見え方を確かめる（DebugSceneReceiver から渡す） */
     public static final String EXTRA_DEBUG_TIME = "debug_time";
     private LocalTime debugTime;
+    /** デバッグビルドだけ: 成長の点数を差し替えて、育つところを確かめる（DebugPetReceiver から渡す） */
+    public static final String EXTRA_DEBUG_POINTS = "debug_points";
+    /** 育ったことを伝える言葉を出しておく時間（ふだんの「ありがとう」より長く見せる） */
+    private static final long GREW_DURATION_MS = 8_000L;
 
     private TextView dateText;
     private View petPanel;
@@ -109,16 +120,28 @@ public class PetActivity extends AppCompatActivity {
     private CareEventRepository careEventRepository;
     private DeviceRepository deviceRepository;
     private RoutineRepository routineRepository;
+    private PetRepository petRepository;
+    private PetStore petStore;
     private UsageLogRepository usageLogRepository;
     private PromptStore promptStore;
     private PetPromptScheduler promptScheduler;
     private ListenerRegistration todayListener;
     private ListenerRegistration routineListener;
+    private ListenerRegistration petListener;
     /** 購読している「今日」。日付が変わったら購読し直す */
     private LocalDate subscribedDate;
 
     /** 家族が設定した生活リズム。未設定なら既定値 */
     private Routines routines = Routines.defaults();
+    private PetSpecies species = PetSpecies.DEFAULT;
+    private PetLook look = PetLook.of(species, false);
+    /** 成長ポイントの合計（サーバーが数えた値） */
+    private long growthPoints = 0;
+    /** 取り消した直後は、減った点数が届くまで育てない */
+    private boolean growthOnHold = false;
+    private boolean started = false;
+    /** 選ぶ画面を出すのは、この画面を開いているあいだに 1 回だけ（決めずに戻れるように） */
+    private boolean askedToChoose = false;
     private PetStateCalculator petStateCalculator = new PetStateCalculator(routines);
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable clockTick = this::onClockTick;
@@ -150,6 +173,9 @@ public class PetActivity extends AppCompatActivity {
         deviceRepository = DeviceRepository.create(this);
         routineRepository = RoutineRepository.create(this);
         usageLogRepository = UsageLogRepository.create(this);
+        petRepository = PetRepository.create(this);
+        petStore = new PetStore(this, careEventRepository == null ? null : careEventRepository.getGroupId());
+        askedToChoose = savedInstanceState != null && savedInstanceState.getBoolean(STATE_ASKED_TO_CHOOSE);
         promptStore = new PromptStore(this);
         promptScheduler = new PetPromptScheduler(this);
 
@@ -167,10 +193,7 @@ public class PetActivity extends AppCompatActivity {
         diaryEmpty = findViewById(R.id.diary_empty);
         diaryRows = findViewById(R.id.diary_rows);
 
-        String petName = getString(R.string.pet_name);
-        diaryTitle.setText(getString(R.string.diary_title, petName));
-        ((TextView) findViewById(R.id.diary_caption)).setText(getString(R.string.diary_caption, petName));
-        diaryEmpty.setText(getString(R.string.diary_empty, petName));
+        showPet(petStore.species());
         dateText.setText(LocalDate.now().format(DATE_FORMAT));
 
         findViewById(R.id.about_button).setOnClickListener(view ->
@@ -186,6 +209,7 @@ public class PetActivity extends AppCompatActivity {
         renderDiary();
         renderButtons();
         renderPet();
+        applyDebugPoints();
         requestNotificationPermissionIfNeeded();
         // 設定の写しから登録しておく（初回起動や設定未取得でも既定時刻でお願いが出る）
         if (careEventRepository != null) {
@@ -221,6 +245,9 @@ public class PetActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        started = true;
+        showPet(petStore.species());
+        subscribePet();
         subscribeToday();
         subscribeRoutines();
         handler.postDelayed(clockTick, CLOCK_TICK_MS);
@@ -231,6 +258,109 @@ public class PetActivity extends AppCompatActivity {
         GroupRepository groups = GroupRepository.create(this);
         if (groups != null && careEventRepository != null) {
             groups.syncPersonalGroupTimezone();
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_ASKED_TO_CHOOSE, askedToChoose);
+    }
+
+    // ── 選んだペットと成長 ──
+
+    /** 選んだ種類と成長を購読する。デモモードでは端末の控えだけを使う。 */
+    private void subscribePet() {
+        if (petRepository == null) {
+            if (petStore.species() == null) {
+                askToChoose();
+            }
+            return;
+        }
+        if (petListener != null) {
+            return;
+        }
+        petListener = petRepository.listen(new PetRepository.Listener() {
+            @Override
+            public void onSpecies(PetSpecies value) {
+                petStore.saveSpecies(value);
+                showPet(value);
+                renderPet();
+            }
+
+            @Override
+            public void onNotChosen() {
+                PetSpecies chosen = petStore.species();
+                if (chosen == null) {
+                    askToChoose();
+                } else if (!askedToChoose) {
+                    // 端末では選んだのに届いていない。送り直す（拒否されても 1 回だけ）
+                    askedToChoose = true;
+                    petRepository.saveSpecies(chosen);
+                }
+            }
+
+            @Override
+            public void onPoints(long points) {
+                growthPoints = points;
+                growthOnHold = false;
+                growIfReady();
+                renderPet();
+            }
+        });
+    }
+
+    private void askToChoose() {
+        if (!askedToChoose) {
+            askedToChoose = true;
+            startActivity(new Intent(this, ChoosePetActivity.class));
+        }
+    }
+
+    /** 見せるペットを替える（null なら既定の子）。名前の出る所も合わせる。 */
+    private void showPet(PetSpecies value) {
+        species = value == null ? PetSpecies.DEFAULT : value;
+        look = PetLook.of(species, petStore.grown());
+        String name = getString(look.name);
+        diaryTitle.setText(getString(R.string.diary_title, name));
+        ((TextView) findViewById(R.id.diary_caption)).setText(getString(R.string.diary_caption, name));
+        diaryEmpty.setText(getString(R.string.diary_empty, name));
+    }
+
+    /**
+     * 点数が足りていれば育てる。「とりけす」で点が戻るかもしれないあいだと、
+     * 「ありがとう」の表示中は待つ（それぞれが終わったときに、もう一度呼ばれる）。
+     */
+    private void growIfReady() {
+        if (!started || petStore.grown() || pendingUndo != null || growthOnHold || showingThanks
+                || stage() != PetGrowth.Stage.GROWN) {
+            return;
+        }
+        petStore.markGrown();
+        showPet(species);
+        showingThanks = true;
+        petFace.setImageResource(look.happy);
+        petBlanket.setVisibility(View.INVISIBLE);
+        petText.setText(getString(R.string.pet_grew, getString(look.name)));
+        petText.announceForAccessibility(petText.getText());
+        petFace.setScaleX(0.6f);
+        petFace.setScaleY(0.6f);
+        petFace.animate().scaleX(1f).scaleY(1f).setDuration(900L).setInterpolator(new OvershootInterpolator()).start();
+        handler.removeCallbacks(clearThanks);
+        handler.postDelayed(clearThanks, GREW_DURATION_MS);
+    }
+
+    private PetGrowth.Stage stage() {
+        return PetGrowth.stageOf(growthPoints, isDebuggable() ? petStore.growPoints() : PetGrowth.GROW_POINTS);
+    }
+
+    private boolean isDebuggable() {
+        return (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+    }
+
+    private void applyDebugPoints() {
+        if (isDebuggable() && getIntent().hasExtra(EXTRA_DEBUG_POINTS)) {
+            growthPoints = getIntent().getIntExtra(EXTRA_DEBUG_POINTS, 0);
         }
     }
 
@@ -288,6 +418,7 @@ public class PetActivity extends AppCompatActivity {
         dateText.setText(LocalDate.now().format(DATE_FORMAT));
         heartbeat();
         renderButtons();
+        growIfReady();
         renderPet();
     }
 
@@ -298,6 +429,8 @@ public class PetActivity extends AppCompatActivity {
         // デバッグの固定時刻を差し替えて描き直す（既に開いている画面に届いたとき）
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             debugTime = RoutineSchedule.parseTime(intent.getStringExtra(EXTRA_DEBUG_TIME));
+            applyDebugPoints();
+            showPet(petStore.species());
             renderButtons();
             renderPet();
         }
@@ -305,6 +438,11 @@ public class PetActivity extends AppCompatActivity {
 
     @Override
     protected void onStop() {
+        started = false;
+        if (petListener != null) {
+            petListener.remove();
+            petListener = null;
+        }
         if (todayListener != null) {
             todayListener.remove();
             todayListener = null;
@@ -365,6 +503,7 @@ public class PetActivity extends AppCompatActivity {
     /** 「とりけす」: 直前のタップを無かったことにする（新しい記録は消し、時刻の更新は前に戻す）。 */
     private void undoLast() {
         Undo undo = pendingUndo;
+        growthOnHold = true;
         hideUndo();
         if (undo == null) {
             return;
@@ -403,6 +542,7 @@ public class PetActivity extends AppCompatActivity {
         if (pendingUndo != null) {
             pendingUndo = null;
             renderDiary();
+            growIfReady();
         }
     }
 
@@ -437,10 +577,10 @@ public class PetActivity extends AppCompatActivity {
         showingThanks = true;
         if (type == CareType.SLEEP) {
             // おやすみは「うれしい」ではなく、眠り表情のまま毛布をかける
-            petFace.setImageResource(R.drawable.pet_sleeping);
+            petFace.setImageResource(look.sleeping);
             petBlanket.setVisibility(View.VISIBLE);
         } else {
-            petFace.setImageResource(type == CareType.WALK ? R.drawable.pet_walk : R.drawable.pet_happy);
+            petFace.setImageResource(look.happy);
             petBlanket.setVisibility(View.INVISIBLE);
         }
         petText.setText(thanksFor(type));
@@ -451,7 +591,7 @@ public class PetActivity extends AppCompatActivity {
     private void showWords(@StringRes int words) {
         handler.removeCallbacks(clearThanks);
         showingThanks = true;
-        petFace.setImageResource(R.drawable.pet_normal);
+        petFace.setImageResource(look.normal);
         petBlanket.setVisibility(View.INVISIBLE);
         petText.setText(words);
         handler.postDelayed(clearThanks, THANKS_DURATION_MS);
@@ -459,6 +599,7 @@ public class PetActivity extends AppCompatActivity {
 
     private void endThanks() {
         showingThanks = false;
+        growIfReady();
         renderPet();
     }
 
@@ -522,25 +663,26 @@ public class PetActivity extends AppCompatActivity {
         }
         switch (state) {
             case HUNGRY:
-                petFace.setImageResource(R.drawable.pet_hungry);
+                petFace.setImageResource(look.hungry);
                 petBlanket.setVisibility(View.INVISIBLE);
                 petText.setText(R.string.pet_hungry);
                 break;
             case SLEEPING:
-                petFace.setImageResource(R.drawable.pet_sleeping);
+                petFace.setImageResource(look.sleeping);
                 petBlanket.setVisibility(View.VISIBLE);
                 petText.setText(R.string.pet_sleeping);
                 break;
             case WAKING:
-                petFace.setImageResource(R.drawable.pet_wake);
+                petFace.setImageResource(look.normal);
                 petBlanket.setVisibility(View.INVISIBLE);
                 petText.setText(R.string.pet_wake);
                 break;
             case NORMAL:
             default:
-                petFace.setImageResource(R.drawable.pet_normal);
+                petFace.setImageResource(look.normal);
                 petBlanket.setVisibility(View.INVISIBLE);
-                petText.setText(R.string.pet_waiting);
+                petText.setText(!petStore.grown() && stage() == PetGrowth.Stage.SOON
+                        ? R.string.pet_soon : R.string.pet_waiting);
                 break;
         }
     }
@@ -635,7 +777,7 @@ public class PetActivity extends AppCompatActivity {
         }
     }
 
-    /** 「ポチの日記」。記録を時刻順に、ペット目線の一文で並べる（枠ごとに 1 行）。 */
+    /** 「◯◯の日記」。記録を時刻順に、ペット目線の一文で並べる（枠ごとに 1 行）。 */
     private void renderDiary() {
         diaryRows.removeAllViews();
         List<String> keys = new ArrayList<>(recordedToday);

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="頭に葉っぱがついた、手をふるゆず色のひよこ" width="310" height="320" viewBox="0 0 320 330" fill="none" stroke="#4A3B32" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="headClip"><ellipse cx="160" cy="132" rx="92" ry="84"></ellipse></clipPath></defs>
+<ellipse cx="160" cy="314" rx="80" ry="10" fill="#4A3B32" fill-opacity="0.16" stroke="none"></ellipse>
+<ellipse cx="130" cy="301" rx="23" ry="11" fill="#F08A4B"></ellipse><ellipse cx="190" cy="301" rx="23" ry="11" fill="#F08A4B"></ellipse>
+<path d="M214 234 C232 214 252 196 280 196 C288 224 264 256 220 264Z" fill="#F0BE42"></path>
+<ellipse cx="160" cy="248" rx="70" ry="51" fill="#FAD45E"></ellipse>
+<ellipse cx="160" cy="258" rx="44" ry="33" fill="#FFF1BD" stroke="none"></ellipse>
+<path d="M106 228 C76 226 54 246 54 272 C80 280 106 270 116 250" fill="#F0BE42"></path>
+<g clip-path="url(#headClip)" stroke="none"><ellipse cx="160" cy="132" rx="92" ry="84" fill="#EDB63A"></ellipse><ellipse cx="155" cy="122" rx="92" ry="84" fill="#FAD45E"></ellipse></g>
+<ellipse cx="160" cy="132" rx="92" ry="84"></ellipse>
+<path d="M160 50 V30"></path>
+<path d="M162 42 C172 14 206 6 234 20 C220 48 188 58 162 42Z" fill="#6FA85A" stroke-width="7"></path><path d="M180 37 Q198 34 212 26" stroke-width="5"></path>
+<ellipse cx="105" cy="88" rx="13" ry="7" transform="rotate(-42 105 88)" fill="#FFF1BD" stroke="none"></ellipse>
+<g stroke="none"><circle cx="150" cy="84" r="4" fill="#E0A52F"></circle><circle cx="172" cy="92" r="4" fill="#E0A52F"></circle><circle cx="194" cy="80" r="4" fill="#E0A52F"></circle>
+<ellipse cx="92" cy="162" rx="15" ry="10" fill="#F59E6B"></ellipse><ellipse cx="228" cy="162" rx="15" ry="10" fill="#F59E6B"></ellipse>
+
+</g>
+
+<ellipse cx="114" cy="134" rx="13" ry="17" fill="#4A3B32" stroke="none"/><circle cx="115" cy="126" r="6.5" fill="#FFFFFF" stroke="none"/><circle cx="109" cy="141" r="3" fill="#FFFFFF" stroke="none"/><ellipse cx="206" cy="134" rx="13" ry="17" fill="#4A3B32" stroke="none"/><circle cx="207" cy="126" r="6.5" fill="#FFFFFF" stroke="none"/><circle cx="201" cy="141" r="3" fill="#FFFFFF" stroke="none"/><g transform="translate(160 154) scale(1)"><path d="M-18 2 Q-13 17 0 17 Q13 17 18 2Z" fill="#F08A4B" stroke-width="6"/><path d="M2 6 C2 27 20 26 19 3Z" fill="#F08A7C" stroke-width="5"/><path d="M-23 0 Q0 -20 23 0 Q0 11 -23 0Z" fill="#F08A4B" stroke-width="7"/></g>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="長いえりまきと鈴をつけた、胸毛のりっぱな犬" width="340" height="359" viewBox="0 0 360 380" fill="none" stroke="#4A3B32" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="180" cy="362" rx="112" ry="11" fill="#4A3B32" fill-opacity="0.16" stroke="none"></ellipse>
+<circle cx="76" cy="276" r="42" fill="#DDA265"></circle>
+<path d="M108 276 C108 248 66 244 60 272 C56 296 88 300 88 280" stroke-width="7"></path>
+<path d="M238 236 C268 220 292 242 330 222 C336 234 338 246 336 258 C302 274 278 252 240 268Z" fill="#3F8C88"></path>
+<path d="M304 235 L309 265 M286 235 L287 262" stroke="#BFE3D8" stroke-width="6"></path>
+<path d="M98 166 L58 174 L80 190 L66 212 L118 208Z" fill="#DDA265"></path>
+<g transform="translate(360 0) scale(-1 1)"><path d="M98 166 L58 174 L80 190 L66 212 L118 208Z" fill="#DDA265"></path></g>
+<path d="M92 112 C78 66 82 26 98 12 C124 18 154 42 166 70Z" fill="#DDA265"></path><path d="M105 84 C99 60 102 46 107 38 C120 44 132 54 139 68Z" fill="#F5B9A0" stroke="none"></path>
+<g transform="translate(360 0) scale(-1 1)"><path d="M92 112 C78 66 82 26 98 12 C124 18 154 42 166 70Z" fill="#DDA265"></path><path d="M105 84 C99 60 102 46 107 38 C120 44 132 54 139 68Z" fill="#F5B9A0" stroke="none"></path></g>
+<ellipse cx="142" cy="349" rx="31" ry="15" fill="#FFF6E6"></ellipse>
+<g transform="translate(360 0) scale(-1 1)"><ellipse cx="142" cy="349" rx="31" ry="15" fill="#FFF6E6"></ellipse></g>
+<ellipse cx="180" cy="286" rx="80" ry="62" fill="#DDA265"></ellipse>
+<path d="M128 246 L136 296 L154 284 L180 318 L206 284 L224 296 L232 246Z" fill="#FFF6E6" stroke="none"></path>
+<path d="M136 296 L154 284 L180 318 L206 284 L224 296" stroke-width="5"></path>
+<ellipse cx="112" cy="300" rx="16" ry="27" transform="rotate(20 112 300)" fill="#DDA265"></ellipse>
+<g transform="translate(360 0) scale(-1 1)"><ellipse cx="112" cy="300" rx="16" ry="27" transform="rotate(20 112 300)" fill="#DDA265"></ellipse></g>
+<path d="M108 210 Q180 246 252 210 L256 234 Q180 276 104 234Z" fill="#52A5A0"></path>
+<path d="M124 229 L122 244 M144 236 L142 252 M216 236 L218 252 M236 229 L238 244" stroke="#BFE3D8" stroke-width="6"></path>
+<circle cx="180" cy="262" r="17" fill="#F7C548" stroke-width="7"></circle>
+<path d="M166 260 H194 M180 266 V274" stroke-width="5"></path>
+<defs><clipPath id="headClip"><ellipse cx="180" cy="142" rx="100" ry="80"></ellipse></clipPath></defs><g clip-path="url(#headClip)" stroke="none"><ellipse cx="180" cy="142" rx="100" ry="80" fill="#C0844A"></ellipse><ellipse cx="175" cy="132" rx="100" ry="80" fill="#DDA265"></ellipse><ellipse cx="180" cy="198" rx="80" ry="54" fill="#E9D6BC"></ellipse><ellipse cx="176" cy="190" rx="80" ry="46" fill="#FFF6E6"></ellipse></g><ellipse cx="180" cy="142" rx="100" ry="80"></ellipse>
+<ellipse cx="138" cy="104" rx="11" ry="8" transform="rotate(-12 138 104)" fill="#FFF6E6" stroke="none"></ellipse>
+<g transform="translate(360 0) scale(-1 1)"><ellipse cx="138" cy="104" rx="11" ry="8" transform="rotate(-12 138 104)" fill="#FFF6E6" stroke="none"></ellipse></g>
+<ellipse cx="108" cy="174" rx="16" ry="10" fill="#F2A08A" stroke="none"></ellipse>
+<g transform="translate(360 0) scale(-1 1)"><ellipse cx="108" cy="174" rx="16" ry="10" fill="#F2A08A" stroke="none"></ellipse></g>
+
+<ellipse cx="180" cy="163" rx="12" ry="9" fill="#4A3B32" stroke="none"></ellipse>
+
+<path d="M116 150 Q132 122 148 150" stroke-width="8"/><path d="M212 150 Q228 122 244 150" stroke-width="8"/><path d="M155 178 Q180 187 205 178 Q202 211 180 211 Q158 211 155 178Z" fill="#C9564C" stroke-width="6"/><ellipse cx="180" cy="202" rx="11" ry="6" fill="#F5A090" stroke="none"/><path transform="translate(40 100) rotate(-14) scale(1.2)" d="M0 12 C-20 -2 -12 -17 0 -7 C12 -17 20 -2 0 12Z" fill="#F08A8A" stroke-width="5"/><path transform="translate(322 96) rotate(14) scale(1)" d="M0 12 C-20 -2 -12 -17 0 -7 C12 -17 20 -2 0 12Z" fill="#F08A8A" stroke-width="5"/>
+</svg>

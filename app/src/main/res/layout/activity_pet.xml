@@ -105,22 +105,22 @@
             android:src="@drawable/ball"
             android:visibility="invisible" />
 
-        <!-- ペット部品 200×262 を 160×210 で表示（資料の 0.7 倍相当）。毛布は同じ枠に重ねる -->
+        <!-- 選んだペット。毛布は同じ枠に重ねる -->
         <ImageView
             android:id="@+id/pet_face"
             android:layout_width="@dimen/pet_width"
             android:layout_height="@dimen/pet_height"
             android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="18dp"
+            android:layout_marginBottom="8dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/pet_normal" />
+            android:src="@drawable/pet_kinakota_normal" />
 
         <ImageView
             android:id="@+id/pet_blanket"
             android:layout_width="@dimen/pet_width"
             android:layout_height="@dimen/pet_height"
             android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="18dp"
+            android:layout_marginBottom="8dp"
             android:importantForAccessibility="no"
             android:src="@drawable/pet_blanket"
             android:visibility="invisible" />
@@ -210,7 +210,7 @@
             android:layout_weight="1" />
     </LinearLayout>
 
-    <!-- ポチの日記: 記録をペット目線の一文で並べる -->
+    <!-- ペットの日記: 記録をペット目線の一文で並べる -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

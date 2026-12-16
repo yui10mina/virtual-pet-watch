@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="頭が波の形で、大きなひれと貝がらのかざりがある水の子" width="340" height="359" viewBox="0 0 360 380" fill="none" stroke="#4A3B32" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="180" cy="362" rx="104" ry="11" fill="#4A3B32" fill-opacity="0.16" stroke="none"></ellipse>
+<path d="M130 340 C88 342 56 324 48 292 C32 288 14 270 16 248 C34 244 48 254 56 268 C62 250 78 240 96 244 C98 266 86 284 72 291 C80 304 100 308 124 300Z" fill="#4C93C2"></path>
+<path d="M92 142 C64 112 36 106 20 116 C22 130 28 140 36 146 C26 152 24 164 28 172 C38 176 48 178 54 176 C62 186 82 184 98 176Z" fill="#4C93C2"></path><path d="M40 128 L66 144 M48 163 L70 162" stroke-width="5"></path>
+<g transform="translate(360 0) scale(-1 1)"><path d="M92 142 C64 112 36 106 20 116 C22 130 28 140 36 146 C26 152 24 164 28 172 C38 176 48 178 54 176 C62 186 82 184 98 176Z" fill="#4C93C2"></path><path d="M40 128 L66 144 M48 163 L70 162" stroke-width="5"></path></g>
+<ellipse cx="146" cy="350" rx="29" ry="14" fill="#74B9E0"></ellipse>
+<g transform="translate(360 0) scale(-1 1)"><ellipse cx="146" cy="350" rx="29" ry="14" fill="#74B9E0"></ellipse></g>
+<ellipse cx="258" cy="250" rx="16" ry="32" transform="rotate(52 258 250)" fill="#74B9E0"></ellipse>
+<ellipse cx="180" cy="286" rx="78" ry="62" fill="#74B9E0"></ellipse>
+<ellipse cx="180" cy="296" rx="55" ry="46" fill="#F2FAFD" stroke="none"></ellipse>
+<path d="M146 318 Q157 308 168 318 Q180 328 192 318 Q203 308 214 318" stroke="#74B9E0" stroke-width="6"></path>
+<ellipse cx="110" cy="284" rx="16" ry="29" transform="rotate(28 110 284)" fill="#74B9E0"></ellipse>
+<path d="M180 290 C156 284 148 262 156 250 C170 240 190 240 204 250 C212 262 204 284 180 290Z" fill="#F7B9A8" stroke-width="7"></path>
+<path d="M180 284 V254 M171 280 L165 258 M189 280 L195 258" stroke-width="4"></path>
+<defs><clipPath id="headClip"><path d="M236 42 C224 22 198 28 204 54 C212 78 278 92 278 150 C278 200 236 226 180 226 C124 226 82 200 82 150 C82 84 130 12 198 10 C228 8 246 24 236 42Z"></path></clipPath></defs>
+<g clip-path="url(#headClip)" stroke="none"><rect x="60" y="0" width="240" height="240" fill="#559DCB"></rect><path transform="translate(-6 -10)" d="M236 42 C224 22 198 28 204 54 C212 78 278 92 278 150 C278 200 236 226 180 226 C124 226 82 200 82 150 C82 84 130 12 198 10 C228 8 246 24 236 42Z" fill="#74B9E0"></path></g>
+<path d="M236 42 C224 22 198 28 204 54 C212 78 278 92 278 150 C278 200 236 226 180 226 C124 226 82 200 82 150 C82 84 130 12 198 10 C228 8 246 24 236 42Z"></path>
+<path d="M112 114 Q128 66 172 38" stroke="#F2FAFD" stroke-width="11"></path>
+<path d="M144 108 Q156 82 180 66" stroke="#F2FAFD" stroke-width="8"></path>
+<path d="M272 38 C280 50 286 56 286 64 A13 13 0 0 1 260 64 C260 56 266 50 272 38Z" fill="#BFE4F5" stroke-width="6"></path>
+<circle cx="304" cy="92" r="8" fill="#BFE4F5" stroke-width="6"></circle>
+<ellipse cx="110" cy="182" rx="16" ry="10" fill="#F5AFA5" stroke="none"></ellipse>
+<g transform="translate(360 0) scale(-1 1)"><ellipse cx="110" cy="182" rx="16" ry="10" fill="#F5AFA5" stroke="none"></ellipse></g>
+<ellipse cx="136" cy="156" rx="13" ry="18" fill="#4A3B32" stroke="none"></ellipse><circle cx="132" cy="149" r="5.5" fill="#FFFFFF" stroke="none"></circle><circle cx="140" cy="164" r="3" fill="#FFFFFF" stroke="none"></circle><ellipse cx="224" cy="156" rx="13" ry="18" fill="#4A3B32" stroke="none"></ellipse><circle cx="220" cy="149" r="5.5" fill="#FFFFFF" stroke="none"></circle><circle cx="228" cy="164" r="3" fill="#FFFFFF" stroke="none"></circle><path d="M125 129 Q136 118 147 127" stroke-width="6"></path>
+<g transform="translate(360 0) scale(-1 1)"><path d="M125 129 Q136 118 147 127" stroke-width="6"></path></g>
+<path d="M160 178 Q180 186 200 178 Q198 205 180 205 Q162 205 160 178Z" fill="#E8786B" stroke-width="6"></path>
+</svg>

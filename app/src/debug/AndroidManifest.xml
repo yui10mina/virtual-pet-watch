@@ -10,6 +10,10 @@
         <receiver
             android:name=".notify.DebugSceneReceiver"
             android:exported="true" />
+        <!-- デバッグビルド限定: 進化する点数を下げる・成長を試す（発表のデモ用） -->
+        <receiver
+            android:name=".notify.DebugPetReceiver"
+            android:exported="true" />
         <!-- デバッグビルド限定: Crashlytics の到達確認用に意図的にクラッシュさせる -->
         <receiver
             android:name=".notify.DebugCrashReceiver"

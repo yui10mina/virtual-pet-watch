@@ -12,9 +12,9 @@
     <!-- 部屋（案A）: 高さ、床の高さ、ペットの大きさ -->
     <dimen name="room_height">270dp</dimen>
     <dimen name="room_floor_height">78dp</dimen>
-    <!-- ペット部品 200×262 を 0.7 倍相当で -->
-    <dimen name="pet_width">160dp</dimen>
-    <dimen name="pet_height">210dp</dimen>
+    <!-- ペットの枠。絵は縦長（320×330 / 360×380）なので高さで決まる。吹き出しに耳が隠れない大きさ -->
+    <dimen name="pet_width">168dp</dimen>
+    <dimen name="pet_height">168dp</dimen>
 
     <!-- 高齢者向けの行動ボタン（requirements.md §4: 80dp 以上・間隔 24dp 以上・22sp 以上） -->
     <dimen name="care_button_min_height">88dp</dimen>

@@ -22,6 +22,7 @@ public final class FirestoreFields {
     public static final String COL_ROUTINES = "routines";
     public static final String COL_NOTIFICATIONS = "notifications";
     public static final String COL_USAGE = "usage";
+    public static final String COL_PET = "pet";
 
     // ── users/{uid} ──
     public static final String USER_ROLE = "role";
@@ -110,6 +111,13 @@ public final class FirestoreFields {
     public static final String NOTIFICATION_MESSAGE = "message";
     public static final String NOTIFICATION_STATE = "state";
     public static final String NOTIFICATION_CREATED_AT = "createdAt";
+
+    // ── groups/{groupId}/pet/profile（本人が選ぶ）と pet/growth（Functions が書く） ──
+    public static final String DOC_PET_PROFILE = "profile";
+    public static final String DOC_PET_GROWTH = "growth";
+    public static final String PET_SPECIES = "species";
+    public static final String PET_POINTS = "points";
+    public static final String PET_UPDATED_AT = "updatedAt";
 
     // ── groups/{groupId}/usage/{localDate}_{uid}（評価ログ。加算のみ） ──
     public static final String USAGE_UID = "uid";

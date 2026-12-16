@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 毛布（ねむりのとき重ねる）。docs/ui-proposal/src/Pet.dc.html を写した自前の絵 -->
+<!-- 毛布（ねむりのとき重ねる）。どの子の体にも合うよう、ペットと同じ大きさの枠の下側に描く -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="160dp" android:height="210dp"
-    android:viewportWidth="200" android:viewportHeight="262">
-    <path android:fillColor="#B9C6E4" android:pathData="M38,196 Q100,178 162,196 L168,252 Q100,266 32,252 Z"/>
+    android:width="180dp" android:height="185dp"
+    android:viewportWidth="320" android:viewportHeight="330">
+    <path android:fillColor="#B9C6E4" android:strokeColor="#4A3B32" android:strokeWidth="8"
+        android:strokeLineJoin="round" android:pathData="M80,246 C104,232 130,244 160,238 C190,232 216,232 240,246 C258,262 262,290 254,308 C244,320 226,310 206,316 C186,322 176,312 158,316 C138,322 126,312 108,317 C90,321 72,320 66,308 C58,290 62,262 80,246 Z"/>
+    <path android:strokeColor="#E6EBF7" android:strokeWidth="9" android:strokeLineCap="round"
+        android:pathData="M84,264 C108,252 132,262 160,256 C188,251 214,252 236,264"/>
+    <path android:fillColor="#E6EBF7"
+        android:pathData="M96,288a7,7 0 1,0 14,0a7,7 0 1,0 -14,0Z M130,282a7,7 0 1,0 14,0a7,7 0 1,0 -14,0Z M164,290a7,7 0 1,0 14,0a7,7 0 1,0 -14,0Z M200,282a7,7 0 1,0 14,0a7,7 0 1,0 -14,0Z"/>
 </vector>
