@@ -13,7 +13,7 @@ Android（Java）＋ Firebase の「仮想ペット見守り」。高齢者を�
 - **文言**: 本人画面はペット目線。同期状態・件数・達成率・家族への言及・健康の推測を本人に見せない。家族画面は事実のみ（「起きたよ 7:45」）
 - **PR の分け方**: サーバー（ルール・Functions）→ アプリ → 文書の順に小さく分ける。本文は日本語。文書だけの変更でも PR にする
 - **エミュレータ**: `Pixel_4` を JST で起動する（§2）。UI の確認は `uiautomator dump` と `screencap` で行う。本番ルールが古いと書き込みが拒否されるので、ルール変更を含む PR は配備後に通しで確認する
-- **実験中（フリーズ後）**: 不具合・文言・運用の変更だけ。ルールとデータ構造の互換性を壊さない（`docs/release.md` §5）
+- **時期**: 11 月の実験は終わった（本人の確認 2026-12-16）ので、新しい機能を入れてよい。配布済みの版と食い違わないよう、ルールとデータ構造の互換性は保つ
 
 ## 2. コマンド
 
@@ -23,8 +23,8 @@ export JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"; ./gradlew -q :ap
 ```
 
 ```bash
-# Cloud Functions: 単体テスト・lint・型チェック
-cd functions && npx vitest run && npm run -s lint && npm run -s build
+# Cloud Functions: 単体テスト・型チェック（lint は無い）
+cd functions && npx vitest run && npm run -s build
 ```
 
 ```bash
@@ -59,21 +59,21 @@ node scripts/claude-md-status.mjs
 
 | パス | 内容 | 最終確認 |
 | --- | --- | --- |
-| `app/src/main/java/jp/ac/example/virtualpetwatch/domain` | Android 依存なしの判定。種別 `CareType`（5 つ）、時刻の枠 `RoutineSchedule`／`SlotKey`／`Routines`（どの枠に記録するか）、ペット状態 `PetStateCalculator`（昼寝対応）、おはよう／おやすみの交互 `WakeSleepButton`、時間帯 `TimeOfDay` | 4874531 |
-| `app/src/main/java/jp/ac/example/virtualpetwatch/data` | Firestore の読み書き。`FirestoreFields`（フィールド名の正本）、careEvents（枠ごとの記録と 10 秒の取り消し `undo`）・routines（`slots` 配列、旧形式も読む）・dailySummaries（枠ごとの状態）・notifications・usage・devices の各 Repository | 4874531 |
+| `app/src/main/java/jp/ac/example/virtualpetwatch/domain` | Android 依存なしの判定。種別 `CareType`（5 つ）、時刻の枠 `RoutineSchedule`／`SlotKey`／`Routines`（どの枠に記録するか）、ペット状態 `PetStateCalculator`（昼寝対応）、おはよう／おやすみの交互 `WakeSleepButton`、時間帯 `TimeOfDay`、ペットの種類 `PetSpecies`（id はルールと同じ）、進化の判定 `PetGrowth`（60 点）、日記の並び `DiaryOrder` | 4874531 |
+| `app/src/main/java/jp/ac/example/virtualpetwatch/data` | Firestore の読み書き。`FirestoreFields`（フィールド名の正本）、careEvents（枠ごとの記録と 10 秒の取り消し `undo`）・routines（`slots` 配列、旧形式も読む）・dailySummaries（枠ごとの状態）・notifications・usage・devices の各 Repository、ペットの種類と成長 `PetRepository` | 4874531 |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/notify` | 本人端末の「おねがい」通知（AlarmManager、枠ごと）、通知アクション、再起動後の再登録、端末内の写し `PromptStore`（記録済みの枠と寝ているか）、家族向け FCM 受信 | f967e5c |
-| `app/src/main/java/jp/ac/example/virtualpetwatch/ui/elder` | 本人のペット画面 `PetActivity`（部屋のシーン、4 枠のボタン: おはよう／おやすみ交互・ごはん・おさんぽ・おくすり、ポチの日記と 10 秒の「とりけす」）、招待コード発行 | 4874531 |
+| `app/src/main/java/jp/ac/example/virtualpetwatch/ui/elder` | 本人のペット画面 `PetActivity`（部屋のシーン、4 枠のボタン: おはよう／おやすみ交互・ごはん・おさんぽ・おくすり、新しい順の日記と 10 秒の「とりけす」、卵・誕生・進化）、6 種から選ぶ `ChoosePetActivity`、種類→絵と名前 `PetLook`、端末の控え `PetStore`（選んだ種類・卵・進化済み）、招待コード発行 | 4874531 |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/ui/family` | 家族ホーム（きょうの様子・枠ごとのタイムライン）、生活リズム設定（種別ごとに時刻を 5 つまで追加。お薬の注記）、お知らせ履歴、招待コードで参加 | 4874531 |
-| `app/src/main/java/jp/ac/example/virtualpetwatch/ui/common` | 起動時の振り分け `MainActivity`、ログイン、役割選択、説明・同意 `ConsentActivity`／`ConsentStore`（版 3。上げると再表示）、種別の絵と色 `CareTypeUi` | 49824b5 |
+| `app/src/main/java/jp/ac/example/virtualpetwatch/ui/common` | 起動時の振り分け `MainActivity`、ログイン、役割選択、説明・同意 `ConsentActivity`／`ConsentStore`（版 4。上げると再表示）、種別の絵と色 `CareTypeUi` | 49824b5 |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/VirtualPetApp.java` | アプリ本体（通知チャネル、Firestore 永続化の設定） | a702e26 |
-| `app/src/main/res` | レイアウト・文言（`values/strings.xml` に同意文も）・色・寸法・自前のベクター絵（ペット 6 ポーズ、部屋の小物、線アイコン。おくすりは `ic_pill`） | 4874531 |
-| `app/src/debug` | デバッグ版だけの受信機（おねがい通知の即時表示 `--es slot meal_1`、時刻固定で部屋を見る、クラッシュ確認）。リリースには入らない | 49824b5 |
-| `app/src/test` | JUnit 52 件（domain の判定ロジック: 枠の選び方、ペット状態、交互ボタン） | 4874531 |
+| `app/src/main/res` | レイアウト・文言（`values/strings.xml` に同意文も）・色・寸法・自前のベクター絵（ペット 12 体×4 つの顔と卵 6 枚は `docs/ui-proposal/characters` から変換。直接は直さない。部屋の小物、線アイコン。おくすりは `ic_pill`） | 4874531 |
+| `app/src/debug` | デバッグ版だけの受信機（おねがい通知の即時表示 `--es slot meal_1`、時刻固定で部屋を見る、ペットの成長を試す `DebugPetReceiver`、クラッシュ確認）。リリースには入らない | 49824b5 |
+| `app/src/test` | JUnit 60 件（domain の判定ロジック: 枠の選び方、ペット状態、交互ボタン、成長、日記の並び） | 4874531 |
 | `app/build.gradle.kts` | `versionCode`／`versionName`（配布のたびに上げる）、依存、署名設定の読み込み | e7dc9b4 |
-| `firestore.rules` | 権限表（`docs/architecture-v2.md` §6）の実装。本人は自分の記録だけ（書いてから 10 分以内は削除可。createdAt はサーバー時刻に固定）、家族は要約だけ。routines の `slots`（1〜4、起床・おやすみは 1）。フィールドの検証はここが最後の防衛線 | f4df3e8 |
-| `tests/rules` | ルールのエミュレータテスト 71 件（`@firebase/rules-unit-testing`）。ルールを変えたら必ず同じ PR で足す | f4df3e8 |
-| `functions/src/domain` | 純粋な判定（枠ごとの評価 `routine.ts`、要約と空腹・昼寝 `summary.ts`、通知の計画と重複防止キー `notify.ts`）。vitest 44 件 | f4df3e8 |
-| `functions/src` | `index.ts`（`onCareEventWritten`、`checkRoutines` 15 分ごと）、`readers.ts`（Firestore 読み取り。`slots` 配列と旧形式、不正な枠は位置を保って無効）、`routineChecker.ts`、`summaryWriter.ts` | f4df3e8 |
+| `firestore.rules` | 権限表（`docs/architecture-v2.md` §6）の実装。本人は自分の記録だけ（書いてから 10 分以内は削除可。createdAt はサーバー時刻に固定）、家族は要約だけ。routines の `slots`（1〜5、起床・おやすみは 1）。`pet/profile` は本人だけが書き、`pet/growth` は Functions だけ（家族はどちらも読めない）。フィールドの検証はここが最後の防衛線 | f4df3e8 |
+| `tests/rules` | ルールのエミュレータテスト 76 件（`@firebase/rules-unit-testing`）。ルールを変えたら必ず同じ PR で足す | f4df3e8 |
+| `functions/src/domain` | 純粋な判定（枠ごとの評価 `routine.ts`、要約と空腹・昼寝 `summary.ts`、通知の計画と重複防止キー `notify.ts`、成長ポイントの数え方 `growth.ts`）。vitest 58 件 | f4df3e8 |
+| `functions/src` | `index.ts`（`onCareEventWritten`、`checkRoutines` 15 分ごと）、`readers.ts`（Firestore 読み取り。`slots` 配列と旧形式、不正な枠は位置を保って無効）、`routineChecker.ts`、`summaryWriter.ts`、`growthWriter.ts` | f4df3e8 |
 | `functions/scripts` | 運用スクリプト（Admin SDK）: 評価用 CSV の書き出し（summaries.csv に medicine・otherSlots）、参加者の削除、エミュレータのスモーク | f4df3e8 |
 | `.github/workflows` | CI（Android ビルド・lint・単体、Functions、ルールテスト、リリース用の確認）と `@claude` レビュー | a0e1181 |
 | `scripts` | リポジトリ補助。`claude-md-status.mjs`（この索引の鮮度確認） | 384562a |
@@ -81,8 +81,8 @@ node scripts/claude-md-status.mjs
 | `docs/requirements.md` | 要件定義（目的、利用者、FR、非機能、受け入れ条件 §6）。**正本** | 0d21181 |
 | `docs/architecture-v2.md` | 現行の設計（画面、データモデル v2、ルール権限表、Functions、通知、オフライン、評価ログ、テスト戦略）。**正本** | 922513a |
 | `docs/security.md` | 認証・ルール・個人情報・保存期間 90 日と削除・ルール検証結果 | 54e120a |
-| `docs/decisions.md` | 設計上の決定と理由（D1〜） | 922513a |
-| `docs/design-principles.md` | 守る条件 P1〜P11 と判定の問い Q1〜Q8、班のフィードバック（2026-10-18）の最終判定と実装 PR の対応。提案の判定はここを先に読む | fe24145 |
+| `docs/decisions.md` | 設計上の決定と理由（D1〜D8。ペットの成長は D7） | 922513a |
+| `docs/design-principles.md` | 守る条件 P1〜P11 と判定の問い Q1〜Q8、班のフィードバック（2026-10-18）の最終判定と実装 PR の対応、エンタメ要素の判定（§4.4）。提案の判定はここを先に読む | fe24145 |
 | `docs/schedule-2026-09.md` | 9 月以降の週次計画、遅延時のルール、マイルストーン、タスク一覧。**日程の正本** | 922513a |
 | `docs/evaluation.md` | 3 週間の実験、ログ指標、インタビュー項目 | fe24145 |
 | `docs/release.md` | Crashlytics、App Distribution、リリース署名、配布記録、フィーチャーフリーズと RC | 922513a |
@@ -90,14 +90,14 @@ node scripts/claude-md-status.mjs
 | `docs/test-battery-notification.md` | 放置試験、通知到達、オフライン復帰の手順 | 207e05b |
 | `docs/dogfooding.md` | 実験前の班内試用、観点、不具合の重大度、デバッグ版の使い方 | 2c40ac3 |
 | `docs/experiment-kit` | 参加者向け: 本人・家族の説明書、同意書ひな形、セットアップ手順、サポート、運用。日程は schedule に合わせる | 922513a |
-| `docs/ui-proposal` | 採用した UI（案A「あたたかい部屋」＋家族画面）の根拠と引き継ぎ資料、画面の元データ | 96731a5 |
+| `docs/ui-proposal` | 採用した UI（案A「あたたかい部屋」＋家族画面）の根拠と引き継ぎ資料、画面の元データ。`characters/` はペットの絵の正本（SVG）と変換 `to_vector.py` | 96731a5 |
 | `docs/README.md` | docs の一覧と読む順 | 2c40ac3 |
 | `docs/architecture.md` | **旧版**（v1）。現行は `architecture-v2.md`。読む側に誤解させないよう冒頭の注記を保つ | 8be2ae3 |
 | `docs/development-plan.md` | **旧版**（15 週の元計画）。現行は `schedule-2026-09.md` | 152946b |
 | `docs/firebase-auth.md` | 初期の Auth 実装メモ。ログインとデモモードの確認方法は残っているが、画面の構成は古い | ac036eb |
 | `docs/firebase-firestore.md` | 初期の Firestore 実装メモ。データモデルは `architecture-v2.md` §5 が現行 | ac036eb |
-| `CHANGELOG.md` | 版ごとの変更（0.9.0 実験用 RC、0.9.1 班のフィードバック反映＝フリーズ対象） | 0d21181 |
-| `README.md` | 企画の背景、基本方針、docs への入口 | ac036eb |
+| `CHANGELOG.md` | 版ごとの変更（0.9.0 実験用 RC、0.9.1 班のフィードバック反映、未配布の実験後の変更） | 0d21181 |
+| `README.md` | 企画の背景、基本方針、docs への入口、閲覧用の公開である旨 | ac036eb |
 
 ## 4. 索引と文書の更新（毎回）
 
@@ -123,9 +123,9 @@ node scripts/claude-md-status.mjs
 | `.github/workflows` | `release.md`、`architecture-v2.md` §11 |
 | 日程に関わる変更 | `schedule-2026-09.md` を先に直し、`experiment-kit/README.md` §1・`06-operations.md`・`release.md` §5 を合わせる |
 
-## 6. 進行中（2026-10-21 時点）
+## 6. 進行中（2026-12-16 時点）
 
-- 班のフィードバック対応（#76 design-principles と skills、#77 サーバー、#78 アプリ、#79 文書）と CLAUDE.md（#80）は main にマージ済み。#78 は #77 のブランチ削除で自動的に閉じたが、内容は #79 経由で main に入っている
-- **未配備**: #77 のルールと Functions。`firebase deploy --only firestore:rules,functions` を本人の指示で行う。配備まで本番ではおくすりの記録・2 回目以降の起床／就寝・初回の「とりけす」が拒否される
-- 実験開始は 11/9（最遅日）、終了 11/29、フィーチャーフリーズ 11/1（RC 0.9.1）
-- 残り: ごはんの既定を朝・昼・晩の 3 枠にする修正、「汎用化」の範囲の確認、配備後の通し確認（受け入れ E8〜E11・F10）、familytest での家族側確認
+- エンタメ要素: サーバー #86（配備済み）、アプリ #87（選ぶ・進化）・#88（日記を新しい順）・#89（卵）は main にマージ済み。判定と決定は `design-principles.md` §4.4、`decisions.md` D7・D6-3・D8
+- **アプリは未配布**。配布済みの版でも点はたまるが、その同意文には成長の記録が書かれていない。使い続ける人がいるなら、同意文の版 4 が入ったアプリを早めに配る（版の番号は配布のときに上げる）
+- 残りの確認: 記録の無い新しいアカウントでの通し（受け入れ E12）、お願い通知からの誕生、家族側の表示（familytest）、実機、TalkBack
+- 次の段階の候補: コイン・着せ替え・図鑑（§4.4 の条件を守る）

@@ -29,6 +29,7 @@
 | 観点 | 何をメモするか | 関係する文書 |
 | --- | --- | --- |
 | 部屋の朝・昼・夕・夜 | 5 時・10 時・17 時・21 時で壁・床・窓が変わる。待たずに確かめるなら（デバッグ版のみ）`adb shell am broadcast -n jp.ac.example.virtualpetwatch/.notify.DebugSceneReceiver --es time 22:00`（時刻を省くと戻る） | `activity_pet.xml` |
+| ペットが育つところ | 近づいたときの言葉、育つ瞬間、名前が変わること。待たずに確かめるなら（デバッグ版のみ、アプリを開いた状態で）`adb shell am broadcast -n jp.ac.example.virtualpetwatch/.notify.DebugPetReceiver --ei grow_at 3`（3 点で育つ。`--ei grow_at 0` でふつうの 60 点に戻る）。育つ前に戻すのは `--ez reset true`、たまごから見るのは `--ez reset true --ez egg true`（今日の記録があると、すぐ生まれる） | `acceptance-checklist.md` E12・E13 |
 | おねがいの時刻のずれ | 予定時刻と実際に通知が出た時刻。**最大 1 時間ほど遅れる可能性がある**（Android の省電力下では正確でないアラームを使っているため）。ずれが大きすぎるなら RC 前に方式を見直す | `test-battery-notification.md` §1 |
 | 確認のお知らせ | 届いた時刻、同じ予定で 2 回来なかったか、記録後に「その後、記録が届きました」になったか | `acceptance-checklist.md` F3〜F7 |
 | 未同期と未確認 | 機内モード明けに「未同期」チップと通知が出たか、復帰後に戻ったか | 同 F5 |
