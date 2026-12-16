@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- えりまきをした、きなこ色の卵。docs/ui-proposal/characters/egg_kinakota.svg から to_vector.py で変換（直接は直さない） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp" android:height="185.625dp"
+    android:viewportWidth="320" android:viewportHeight="330">
+    <path android:fillColor="#4A3B32" android:fillAlpha="0.16"
+        android:pathData="M76,308a84,10 0 1,0 168,0a84,10 0 1,0 -168,0Z"/>
+    <group>
+    <clip-path android:pathData="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"/>
+    <path android:fillColor="#C0844A"
+        android:pathData="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"/>
+    <path android:fillColor="#DDA265"
+        android:pathData="M48,172a100,122 0 1,0 200,0a100,122 0 1,0 -200,0Z"/>
+    <path android:fillColor="#FFF6E6"
+        android:pathData="M50 246 Q78 226 105 246 T160 246 T215 246 T270 246 L270 320 L50 320Z"/>
+    <path android:fillColor="#52A5A0" android:strokeColor="#4A3B32" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M50 176 Q160 214 270 176 L270 204 Q160 242 50 204Z"/>
+    <path android:fillColor="#3F8C88" android:strokeColor="#4A3B32" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M186 212 L176 262 L206 258 L214 206Z"/>
+    <path android:strokeColor="#F3CFA0" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M98 150 C102 126 112 108 126 96"/>
+    </group>
+    <path android:strokeColor="#4A3B32" android:strokeWidth="8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"/>
+</vector>

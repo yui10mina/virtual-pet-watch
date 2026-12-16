@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="えりまきをした、きなこ色の卵" width="310" height="320" viewBox="0 0 320 330" fill="none" stroke="#4A3B32" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="eggClip"><path d="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"></path></clipPath></defs>
+<ellipse cx="160" cy="308" rx="84" ry="10" fill="#4A3B32" fill-opacity="0.16" stroke="none"></ellipse>
+<g clip-path="url(#eggClip)"><g stroke="none"><path d="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z" fill="#C0844A"></path><ellipse cx="148" cy="172" rx="100" ry="122" fill="#DDA265"></ellipse></g>
+<path d="M50 246 Q78 226 105 246 T160 246 T215 246 T270 246 L270 320 L50 320Z" fill="#FFF6E6" stroke="none"></path><path d="M50 176 Q160 214 270 176 L270 204 Q160 242 50 204Z" fill="#52A5A0" stroke-width="7"></path><path d="M186 212 L176 262 L206 258 L214 206Z" fill="#3F8C88" stroke-width="7"></path>
+<path d="M98 150 C102 126 112 108 126 96" stroke="#F3CFA0" stroke-width="11"></path></g>
+<path d="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"></path>
+
+</svg>

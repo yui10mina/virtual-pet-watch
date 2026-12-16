@@ -17,6 +17,7 @@ final class PetStore {
     private static final String PREFS = "pet";
     private static final String KEY_SPECIES = "species_";
     private static final String KEY_GROWN = "grown_";
+    private static final String KEY_EGG = "egg_";
     private static final String KEY_GROW_POINTS = "debug_grow_points";
 
     private final SharedPreferences prefs;
@@ -35,6 +36,20 @@ final class PetStore {
 
     void saveSpecies(PetSpecies species) {
         prefs.edit().putString(KEY_SPECIES + owner, species.getId()).apply();
+    }
+
+    /** まだ卵か。この端末で選んでから、最初のお世話をするまで（別の端末で開いたときは卵を出さない） */
+    boolean egg() {
+        return prefs.getBoolean(KEY_EGG + owner, false);
+    }
+
+    void layEgg() {
+        prefs.edit().putBoolean(KEY_EGG + owner, true).apply();
+    }
+
+    /** 生まれた。「とりけす」でも卵には戻さない */
+    void markHatched() {
+        prefs.edit().remove(KEY_EGG + owner).apply();
     }
 
     boolean grown() {

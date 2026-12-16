@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 葉っぱのついた、ゆずの卵。docs/ui-proposal/characters/egg_yuzupi.svg から to_vector.py で変換（直接は直さない） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp" android:height="185.625dp"
+    android:viewportWidth="320" android:viewportHeight="330">
+    <path android:fillColor="#4A3B32" android:fillAlpha="0.16"
+        android:pathData="M76,308a84,10 0 1,0 168,0a84,10 0 1,0 -168,0Z"/>
+    <group>
+    <clip-path android:pathData="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"/>
+    <path android:fillColor="#F0BE42"
+        android:pathData="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"/>
+    <path android:fillColor="#FAD45E"
+        android:pathData="M48,172a100,122 0 1,0 200,0a100,122 0 1,0 -200,0Z"/>
+    <path android:fillColor="#E0A52F"
+        android:pathData="M191,112a5,5 0 1,0 10,0a5,5 0 1,0 -10,0Z"/>
+    <path android:fillColor="#E0A52F"
+        android:pathData="M171,136a5,5 0 1,0 10,0a5,5 0 1,0 -10,0Z"/>
+    <path android:fillColor="#E0A52F"
+        android:pathData="M209,146a5,5 0 1,0 10,0a5,5 0 1,0 -10,0Z"/>
+    <path android:fillColor="#E0A52F"
+        android:pathData="M91,196a5,5 0 1,0 10,0a5,5 0 1,0 -10,0Z"/>
+    <path android:fillColor="#E0A52F"
+        android:pathData="M223,196a5,5 0 1,0 10,0a5,5 0 1,0 -10,0Z"/>
+    <path android:fillColor="#E0A52F"
+        android:pathData="M99,250a5,5 0 1,0 10,0a5,5 0 1,0 -10,0Z"/>
+    <path android:fillColor="#E0A52F"
+        android:pathData="M215,252a5,5 0 1,0 10,0a5,5 0 1,0 -10,0Z"/>
+    <path android:fillColor="#F59E6B" android:strokeColor="#4A3B32" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M120,214a40,40 0 1,0 80,0a40,40 0 1,0 -80,0Z"/>
+    <path android:fillColor="#FFF1BD"
+        android:pathData="M130,214a30,30 0 1,0 60,0a30,30 0 1,0 -60,0Z"/>
+    <path android:strokeColor="#F0A93C" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M160 190 L160 238 M139 202 L181 226 M139 226 L181 202"/>
+    <path android:strokeColor="#FFF1BD" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M98 150 C102 126 112 108 126 96"/>
+    </group>
+    <path android:strokeColor="#4A3B32" android:strokeWidth="8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"/>
+    <path android:strokeColor="#4A3B32" android:strokeWidth="8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M160 62 L160 44"/>
+    <group android:translateX="160" android:translateY="46">
+    <group android:rotation="-10">
+    <group android:scaleX="1" android:scaleY="1">
+    <path android:fillColor="#79B566" android:strokeColor="#4A3B32" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M0 0 C10 -26 40 -32 62 -20 C48 4 22 12 0 0Z"/>
+    <path android:strokeColor="#4A3B32" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M12 -5 C26 -8 36 -12 46 -16"/>
+    </group>
+    </group>
+    </group>
+</vector>

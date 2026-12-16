@@ -1,6 +1,7 @@
 package jp.ac.example.virtualpetwatch.ui.elder;
 
 import android.Manifest;
+import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
@@ -77,7 +78,7 @@ import jp.ac.example.virtualpetwatch.ui.common.ConsentActivity;
  *       {@link Routines#targetSlot}（直近の過ぎた枠が未記録ならそこ、でなければ一番近い枠）</li>
  *   <li>押し間違いは、いま書いた日記の行に 10 秒間だけ出る「とりけす」で戻せる</li>
  *   <li>ペットは本人が選んだ 1 匹（{@link ChoosePetActivity}）。お世話を重ねると育って姿と名前が変わる。
- *       点数は見せず、一度育ったら戻さない（{@link PetGrowth}）</li>
+ *       はじめは卵で、最初のお世話で生まれる。点数は見せず、一度育ったら戻さない（{@link PetGrowth}）</li>
  *   <li>記録の一覧は「◯◯の日記」。ペット目線の一文で、同期状態・件数・家族への言及は出さない
  *       （監視されている感覚を戻さないため。同期はサーバーと家族画面が扱う）</li>
  *   <li>「家族を招待」「ログアウト」は日常では使わないので「説明」画面の下に置く</li>
@@ -98,6 +99,8 @@ public class PetActivity extends AppCompatActivity {
     private LocalTime debugTime;
     /** デバッグビルドだけ: 成長の点数を差し替えて、育つところを確かめる（DebugPetReceiver から渡す） */
     public static final String EXTRA_DEBUG_POINTS = "debug_points";
+    /** 卵が揺れてから生まれるまで */
+    private static final long HATCH_SHAKE_MS = 700L;
     /** 育ったことを伝える言葉を出しておく時間（ふだんの「ありがとう」より長く見せる） */
     private static final long GREW_DURATION_MS = 8_000L;
 
@@ -146,6 +149,7 @@ public class PetActivity extends AppCompatActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable clockTick = this::onClockTick;
     private final Runnable clearThanks = this::endThanks;
+    private final Runnable revealHatched = this::revealHatched;
     private final Runnable hideUndo = this::hideUndo;
     /** 「ありがとう」表示中は購読の再描画で上書きしない */
     private boolean showingThanks = false;
@@ -246,6 +250,10 @@ public class PetActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         started = true;
+        if (petStore.egg() && (growthPoints > 0 || !recordedToday.isEmpty())) {
+            // 選ぶ前からお世話をしていた人には、卵を出さずにその子を見せる
+            petStore.markHatched();
+        }
         showPet(petStore.species());
         subscribePet();
         subscribeToday();
@@ -304,6 +312,9 @@ public class PetActivity extends AppCompatActivity {
             public void onPoints(long points) {
                 growthPoints = points;
                 growthOnHold = false;
+                if (points > 0) {
+                    hatchIfEgg();
+                }
                 growIfReady();
                 renderPet();
             }
@@ -323,8 +334,44 @@ public class PetActivity extends AppCompatActivity {
         look = PetLook.of(species, petStore.grown());
         String name = getString(look.name);
         diaryTitle.setText(getString(R.string.diary_title, name));
-        ((TextView) findViewById(R.id.diary_caption)).setText(getString(R.string.diary_caption, name));
-        diaryEmpty.setText(getString(R.string.diary_empty, name));
+        TextView caption = findViewById(R.id.diary_caption);
+        caption.setText(getString(R.string.diary_caption, name));
+        caption.setVisibility(petStore.egg() ? View.INVISIBLE : View.VISIBLE);
+        diaryEmpty.setText(getString(petStore.egg() ? R.string.pet_egg_diary : R.string.diary_empty, name));
+    }
+
+    /** 最初のお世話で生まれる。お知らせから記録したときは、次に開いたときに生まれる。 */
+    private void hatchIfEgg() {
+        if (!started || !petStore.egg()) {
+            return;
+        }
+        petStore.markHatched();
+        showPet(species);
+        showingThanks = true;
+        handler.removeCallbacks(clearThanks);
+        petFace.setImageResource(PetLook.eggOf(species));
+        petBlanket.setVisibility(View.INVISIBLE);
+        petText.setText(R.string.pet_hatching);
+        ObjectAnimator.ofFloat(petFace, View.ROTATION, 0f, -9f, 9f, -9f, 9f, 0f).setDuration(HATCH_SHAKE_MS).start();
+        handler.postDelayed(revealHatched, HATCH_SHAKE_MS);
+    }
+
+    private void revealHatched() {
+        celebrate(R.string.pet_hatched);
+    }
+
+    /** うれしい顔で現れて、名前を言う（生まれたとき・育ったとき）。 */
+    private void celebrate(@StringRes int words) {
+        showingThanks = true;
+        petFace.setImageResource(look.happy);
+        petBlanket.setVisibility(View.INVISIBLE);
+        petText.setText(getString(words, getString(look.name)));
+        petText.announceForAccessibility(petText.getText());
+        petFace.setScaleX(0.6f);
+        petFace.setScaleY(0.6f);
+        petFace.animate().scaleX(1f).scaleY(1f).setDuration(900L).setInterpolator(new OvershootInterpolator()).start();
+        handler.removeCallbacks(clearThanks);
+        handler.postDelayed(clearThanks, GREW_DURATION_MS);
     }
 
     /**
@@ -338,16 +385,7 @@ public class PetActivity extends AppCompatActivity {
         }
         petStore.markGrown();
         showPet(species);
-        showingThanks = true;
-        petFace.setImageResource(look.happy);
-        petBlanket.setVisibility(View.INVISIBLE);
-        petText.setText(getString(R.string.pet_grew, getString(look.name)));
-        petText.announceForAccessibility(petText.getText());
-        petFace.setScaleX(0.6f);
-        petFace.setScaleY(0.6f);
-        petFace.animate().scaleX(1f).scaleY(1f).setDuration(900L).setInterpolator(new OvershootInterpolator()).start();
-        handler.removeCallbacks(clearThanks);
-        handler.postDelayed(clearThanks, GREW_DURATION_MS);
+        celebrate(R.string.pet_grew);
     }
 
     private PetGrowth.Stage stage() {
@@ -453,6 +491,7 @@ public class PetActivity extends AppCompatActivity {
         }
         handler.removeCallbacks(clockTick);
         handler.removeCallbacks(clearThanks);
+        handler.removeCallbacks(revealHatched);
         handler.removeCallbacks(hideUndo);
         showingThanks = false;
         hideUndo();
@@ -476,7 +515,11 @@ public class PetActivity extends AppCompatActivity {
         String label = labelFor(type);
         pendingUndo = new Undo(type, slotKey, LocalDate.now(), eventsBySlot.get(slotKey), recordedTimes.get(slotKey),
                 recordedAtMillis.get(slotKey));
-        showThanks(type);
+        if (petStore.egg()) {
+            hatchIfEgg();
+        } else {
+            showThanks(type);
+        }
         showUndo();
 
         if (careEventRepository == null) {
@@ -574,6 +617,7 @@ public class PetActivity extends AppCompatActivity {
     /** お世話直後の「ありがとう」。行動ごとの言葉で、数秒後に通常の状態表示へ戻す。 */
     private void showThanks(CareType type) {
         handler.removeCallbacks(clearThanks);
+        handler.removeCallbacks(revealHatched);
         showingThanks = true;
         if (type == CareType.SLEEP) {
             // おやすみは「うれしい」ではなく、眠り表情のまま毛布をかける
@@ -590,8 +634,9 @@ public class PetActivity extends AppCompatActivity {
     /** 保存できなかったとき・取り消したときも、エラー表示ではなくペットの言葉で伝える。 */
     private void showWords(@StringRes int words) {
         handler.removeCallbacks(clearThanks);
+        handler.removeCallbacks(revealHatched);
         showingThanks = true;
-        petFace.setImageResource(look.normal);
+        petFace.setImageResource(petStore.egg() ? PetLook.eggOf(species) : look.normal);
         petBlanket.setVisibility(View.INVISIBLE);
         petText.setText(words);
         handler.postDelayed(clearThanks, THANKS_DURATION_MS);
@@ -659,6 +704,12 @@ public class PetActivity extends AppCompatActivity {
         roomBowl.setImageResource(mealDone ? R.drawable.bowl_full : R.drawable.bowl_empty);
         roomBall.setVisibility(PetStateCalculator.recordedType(recordedToday, CareType.WALK) ? View.VISIBLE : View.INVISIBLE);
         if (showingThanks) {
+            return;
+        }
+        if (petStore.egg()) {
+            petFace.setImageResource(PetLook.eggOf(species));
+            petBlanket.setVisibility(View.INVISIBLE);
+            petText.setText(R.string.pet_egg);
             return;
         }
         switch (state) {
@@ -740,6 +791,9 @@ public class PetActivity extends AppCompatActivity {
                 recordedAtMillis.put(event.getSlotKey(), event.getOccurredAt().toDate().getTime());
             }
             eventsBySlot.put(event.getSlotKey(), event);
+        }
+        if (!events.isEmpty()) {
+            hatchIfEgg();
         }
         // アラーム受信時に「今日は記録済みか」「寝ているか」を判断するための写し
         promptStore.saveRecordedToday(recordedToday, asleep());

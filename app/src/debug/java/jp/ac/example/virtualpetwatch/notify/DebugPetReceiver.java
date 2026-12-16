@@ -17,6 +17,8 @@ import jp.ac.example.virtualpetwatch.ui.elder.PetActivity;
  * adb shell am broadcast -n jp.ac.example.virtualpetwatch/.notify.DebugPetReceiver --ei points 50
  * # 育つ前に戻す。choose を付けると、選ぶところからやり直す（サーバーに選んだ子が残っていれば、その子に戻る）
  * adb shell am broadcast -n jp.ac.example.virtualpetwatch/.notify.DebugPetReceiver --ez reset true --ez choose true
+ * # 卵から見せる（今日の記録と点数が残っていると、すぐ生まれた姿になる）
+ * adb shell am broadcast -n jp.ac.example.virtualpetwatch/.notify.DebugPetReceiver --ez reset true --ez egg true
  * </pre>
  */
 public class DebugPetReceiver extends BroadcastReceiver {
@@ -37,6 +39,13 @@ public class DebugPetReceiver extends BroadcastReceiver {
             for (String key : prefs.getAll().keySet()) {
                 if (key.startsWith("grown_") || (key.startsWith("species_") && intent.getBooleanExtra("choose", false))) {
                     editor.remove(key);
+                }
+            }
+        }
+        if (intent.getBooleanExtra("egg", false)) {
+            for (String key : prefs.getAll().keySet()) {
+                if (key.startsWith("species_")) {
+                    editor.putBoolean("egg_" + key.substring("species_".length()), true);
                 }
             }
         }

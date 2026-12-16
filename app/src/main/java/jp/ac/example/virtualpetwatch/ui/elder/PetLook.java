@@ -68,4 +68,23 @@ final class PetLook {
                         R.drawable.pet_kinakota_hungry, R.drawable.pet_kinakota_sleeping);
         }
     }
+
+    /** 生まれる前の卵の絵 */
+    static @DrawableRes int eggOf(PetSpecies species) {
+        switch (species) {
+            case MOCHINOSUKE:
+                return R.drawable.pet_egg_mochinosuke;
+            case CHANOMARU:
+                return R.drawable.pet_egg_chanomaru;
+            case YUZUPI:
+                return R.drawable.pet_egg_yuzupi;
+            case SHIZUPO:
+                return R.drawable.pet_egg_shizupo;
+            case HANAMOKO:
+                return R.drawable.pet_egg_hanamoko;
+            case KINAKOTA:
+            default:
+                return R.drawable.pet_egg_kinakota;
+        }
+    }
 }
