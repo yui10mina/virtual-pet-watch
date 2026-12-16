@@ -184,6 +184,15 @@ groups/{groupId}/notifications/{dedupeKey}      # Functions のみ書込
   sentAt, resolvedAt?, recipientCount
   message                          # 実際に送った文言（柔らかい事実）
 
+groups/{groupId}/pet/profile                    # 本人が選んだペット。家族は読めない
+  species: mochinosuke | chanomaru | yuzupi | kinakota | shizupo | hanamoko
+  updatedAt
+
+groups/{groupId}/pet/growth                     # Functions のみ書込。家族は読めない
+  points                           # 合計。休んでも減らない。進化する点数はアプリが持つ
+  days: { "2026-12-16": 5, ... }   # 直近 30 日の日ごとの点（数え直し用）
+  updatedAt
+
 groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが自分の分だけ加算。読取はAdminのみ）
   uid, localDate                   # ドキュメントIDと同じ値をフィールドにも持つ（範囲検索とルール検証のため）
   appOpens, timelineViews, promptsShown, promptsTapped, updatedAt
@@ -195,6 +204,7 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが
 - `routines`のドキュメントIDを`type`にして「1種別1件」を保証し、時刻の枠は`slots`配列で持つ。`careEvents`の`routineId`は枠の識別子（`meal`, `meal_1` …）で、`dailySummaries.routineStatus`のキーと`notifications.routineId`も同じ。枠の添字は保存時の並び（アプリが時刻順に並べて保存する）。家族が当日に枠を並べ替え・削除すると、その日の記録と枠の対応が入れ替わりうる（許容）。
 - `notifications`のドキュメントIDを`dedupeKey`にして、トランザクションの「無ければ作る」だけで重複を防ぐ。
 - `usage`を追加し、`evaluation.md` §3の指標（起動継続率・閲覧数・催促反応率）をログから出せるようにする。
+- `pet/growth`は本人の端末に書かせず、`careEvents`からサーバーが数える。1記録1点、起床・就寝は1日各2点まで、おくすりは0点、1日8点まで。その日の点を数え直して前回との差を合計に足すので、重複処理に強く「とりけす」も反映される。`careEvents`は90日で消えるため合計を別に持ち、30日より前の日付は数え直さない（期限切れの削除で減らさない）。
 - `ttlAt`でFirestore TTLポリシーを使い、保存期間の課題（README「次の設計課題」）を閉じる。
 
 ## 6. Firestoreルール v2（権限表）
@@ -209,6 +219,8 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが
 | `careEvents` | 自分のイベントを create／update（`actorUid==uid`、`routineId`が`type`の枠、IDが`{routineId}_{localDate}`、`occurredAt is timestamp`、`syncState`系フィールド禁止）。delete は自分の記録を`createdAt`から10分以内だけ（押し間違いの取り消し） | **不可** | read |
 | `dailySummaries` | read | read | write |
 | `notifications` | read | read | write |
+| `pet/profile` | read／create／update（`species`は6種のどれか） | **不可** | 全部 |
+| `pet/growth` | read | **不可** | write |
 | `devices/{id}` | 自分の端末のみ read／write | 同じ | read |
 | `usage/{date}_{uid}` | 自分の分のみ create／update | 同じ | read |
 
@@ -218,7 +230,7 @@ groups/{groupId}/usage/{localDate}_{uid}        # 評価ログ（メンバーが
 
 | 関数 | トリガ | 処理 |
 | --- | --- | --- |
-| `onCareEventWritten` | `groups/{g}/careEvents/{e}` の onDocumentWritten | 当日の`careEvents`を全件読み、`dailySummaries/{localDate}`を**毎回再計算**（差分更新にしない。重複処理に強い）。`petState`と`routineStatus`も更新。本人が「とりけす」で記録を消した場合も同じく再計算する（家族の行は消える／前の時刻に戻る）が、解消済み（resolved）にした通知は戻さず、再送もしない（重複防止キー） |
+| `onCareEventWritten` | `groups/{g}/careEvents/{e}` の onDocumentWritten | 当日の`careEvents`を全件読み、`dailySummaries/{localDate}`を**毎回再計算**（差分更新にしない。重複処理に強い）。`petState`と`routineStatus`も更新。本人が「とりけす」で記録を消した場合も同じく再計算する（家族の行は消える／前の時刻に戻る）が、解消済み（resolved）にした通知は戻さず、再送もしない（重複防止キー）。続けて、その日の成長ポイントを数え直して`pet/growth`に反映する（失敗しても要約には影響させず、次の記録で追いつく） |
 | `checkRoutines` | onSchedule 15分ごと（Cloud Scheduler、JST） | 全グループの`routines`を枠ごとに評価。`now > expectedTime + graceMinutes`かつ当日の`careEvents/{routineId}_{date}`が無い → `notifications/{date}_{routineId}_routine_unconfirmed`をトランザクションで作成（既存なら何もしない）→ 作成できた場合だけ家族の`devices.fcmToken`へ送信。`devices.lastSeenAt`が6時間より古く、かつ待ち中のroutineがある → `sync_unconfirmed`を同様に1回だけ。送信は08:00〜21:00に限定 |
 | `onInviteClaimed`（任意） | `invites/{code}` の onDocumentUpdated | 家族端末へ「参加できました」ローカル通知用の軽い書込。W4以降に余裕があれば |
 

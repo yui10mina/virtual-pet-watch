@@ -381,6 +381,44 @@ await check("outsider は usage を書けない", async () => {
   await assertFails(setDoc(usageRef(asOutsider, OUTSIDER), usage(OUTSIDER), { merge: true }));
 });
 
+console.log("\n[6c] pet（選んだ種類と成長。本人だけが読み、成長は Functions だけが書く）");
+const petProfileRef = (db) => doc(db, "groups", ELDER, "pet", "profile");
+const petGrowthRef = (db) => doc(db, "groups", ELDER, "pet", "growth");
+const petProfile = (species, extra = {}) => ({ species, updatedAt: serverTimestamp(), ...extra });
+await check("本人は 6 種のどれでも選べて、選び直せて、読める", async () => {
+  for (const species of ["mochinosuke", "chanomaru", "yuzupi", "kinakota", "shizupo", "hanamoko"]) {
+    await assertSucceeds(setDoc(petProfileRef(asElder), petProfile(species)));
+  }
+  await assertSucceeds(getDoc(petProfileRef(asElder)));
+});
+await check("知らない種類・余分なフィールド・端末時刻・種類なしは拒否される", async () => {
+  await assertFails(setDoc(petProfileRef(asElder), petProfile("dragon")));
+  await assertFails(setDoc(petProfileRef(asElder), petProfile("yuzupi", { points: 60 })));
+  await assertFails(setDoc(petProfileRef(asElder), petProfile("yuzupi", { updatedAt: Timestamp.now() })));
+  await assertFails(setDoc(petProfileRef(asElder), { updatedAt: serverTimestamp() }));
+  await assertFails(deleteDoc(petProfileRef(asElder)));
+});
+await check("本人は成長を読めるが、書き換えられない", async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(petGrowthRef(ctx.firestore()), { points: 3, days: { [TODAY]: 3 } });
+  });
+  await assertSucceeds(getDoc(petGrowthRef(asElder)));
+  await assertFails(setDoc(petGrowthRef(asElder), { points: 60, days: {} }));
+  await assertFails(updateDoc(petGrowthRef(asElder), { points: 60 }));
+  await assertFails(deleteDoc(petGrowthRef(asElder)));
+});
+await check("家族・グループ外・未ログインは pet を読めず、書けない", async () => {
+  for (const db of [asFamily, asOutsider, asAnon]) {
+    await assertFails(getDoc(petProfileRef(db)));
+    await assertFails(getDoc(petGrowthRef(db)));
+    await assertFails(setDoc(petProfileRef(db), petProfile("yuzupi")));
+    await assertFails(setDoc(petGrowthRef(db), { points: 60, days: {} }));
+  }
+});
+await check("pet の決められた 2 つ以外のドキュメントは作れない", async () => {
+  await assertFails(setDoc(doc(asElder, "groups", ELDER, "pet", "other"), petProfile("yuzupi")));
+});
+
 console.log("\n[7] 網羅（security.md §9 / architecture-v2.md §6 の権限表）: グループ外・家族の書込・未ログイン");
 const summaryRef = (db) => doc(db, "groups", ELDER, "dailySummaries", TODAY);
 const notificationRef = (db) => doc(db, "groups", ELDER, "notifications", `${TODAY}_wake_routine_unconfirmed`);

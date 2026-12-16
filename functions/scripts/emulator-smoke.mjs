@@ -46,10 +46,50 @@ for (let i = 0; i < 30; i++) {
     console.log("notification state:", n.get("state"));
     const ok = d.items.length === 1 && d.items[0].type === "meal" && d.routineStatus.meal === "done" && d.deviceSync === "synced"
       && n.get("state") === "resolved";
-    console.log(ok ? "SMOKE OK" : "SMOKE FAILED");
-    process.exit(ok ? 0 : 1);
+    const grown = await checkGrowth();
+    console.log(ok && grown ? "SMOKE OK" : "SMOKE FAILED");
+    process.exit(ok && grown ? 0 : 1);
   }
   await new Promise((r) => setTimeout(r, 1000));
 }
 console.log("SMOKE FAILED: dailySummary not created within 30s");
 process.exit(1);
+
+/** ペットの成長: 同時に届いた記録、とりけす、期限切れの削除で pet/growth が正しく動くか */
+async function checkGrowth() {
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" }).format(new Date());
+  const growth = group.collection("pet").doc("growth");
+  const event = (routineId, date = today) => group.collection("careEvents").doc(`${routineId}_${date}`);
+  const write = (routineId, date = today) => event(routineId, date).set({
+    routineId, type: routineId.split("_")[0], localDate: date, label: "x",
+    occurredAt: Timestamp.now(), createdAt: FieldValue.serverTimestamp(),
+  });
+  const points = async () => (await growth.get()).get("points") ?? 0;
+  const expectPoints = async (name, want) => {
+    let got;
+    for (let i = 0; i < 20; i++) {
+      got = await points();
+      if (got === want) break;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    // 遅れて届いた処理が上書きしないことも見る
+    await new Promise((r) => setTimeout(r, 1500));
+    got = await points();
+    console.log(`growth ${name}: ${got} (期待 ${want})`);
+    return got === want;
+  };
+
+  const results = [];
+  await Promise.all(["wake", "sleep", "wake_1", "sleep_1", "wake_2", "sleep_2", "meal", "medicine"].map((r) => write(r)));
+  results.push(await expectPoints("同時に 8 件（起床・就寝は各 2 点、おくすりは 0 点）", 5));
+  await write("meal");
+  results.push(await expectPoints("ごはんの押し直し", 5));
+  await event("meal").delete();
+  results.push(await expectPoints("ごはんをとりけす", 4));
+  await Promise.all(["meal", "meal_1", "meal_2", "walk", "walk_1", "walk_2"].map((r) => write(r)));
+  results.push(await expectPoints("1 日の上限", 8));
+  // 最初に書いた 2026-09-04 の記録は 30 日より前なので点になっておらず、消えても減らない
+  await event("meal", localDate).delete();
+  results.push(await expectPoints("期限切れの記録の削除", 8));
+  return results.every(Boolean);
+}
