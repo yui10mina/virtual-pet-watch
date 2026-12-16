@@ -82,6 +82,11 @@
     <string name="choose_pet_title">いっしょにくらす子を\nえらんでください</string>
     <string name="choose_pet_none">絵を押してえらびます</string>
     <string name="choose_pet_decide">%1$sにする</string>
+    <!-- 卵。最初のお世話（どのボタンでも）で生まれる -->
+    <string name="pet_egg">たまごが とどいたよ\nボタンを押すと うまれるよ</string>
+    <string name="pet_egg_diary">ボタンを押すと、%1$sが うまれるよ。</string>
+    <string name="pet_hatching">あっ、うごいたよ…</string>
+    <string name="pet_hatched">うまれたよ！ はじめまして\n「%1$s」だよ</string>
     <!-- 成長。点数や残りは見せず、言葉だけで伝える -->
     <string name="pet_soon">なんだか もうすぐ\n大きくなれそう</string>
     <string name="pet_grew">大きくなったよ！\nきょうから「%1$s」だよ</string>

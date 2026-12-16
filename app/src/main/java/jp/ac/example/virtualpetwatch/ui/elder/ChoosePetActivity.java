@@ -88,7 +88,10 @@ public class ChoosePetActivity extends AppCompatActivity {
             return;
         }
         GroupRepository groups = GroupRepository.create(this);
-        new PetStore(this, groups == null ? null : groups.getUid()).saveSpecies(selected);
+        PetStore store = new PetStore(this, groups == null ? null : groups.getUid());
+        store.saveSpecies(selected);
+        // はじめは卵。もうお世話を始めている人には、PetActivity が卵を出さない
+        store.layEgg();
         PetRepository repository = PetRepository.create(this);
         if (repository != null) {
             // 通信できなくても待たせない。届かなかったときは PetActivity が控えから送り直す

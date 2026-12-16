@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="波もようの、しずくの卵" width="310" height="320" viewBox="0 0 320 330" fill="none" stroke="#4A3B32" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<defs><clipPath id="eggClip"><path d="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"></path></clipPath></defs>
+<ellipse cx="160" cy="308" rx="84" ry="10" fill="#4A3B32" fill-opacity="0.16" stroke="none"></ellipse>
+<g clip-path="url(#eggClip)"><g stroke="none"><path d="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z" fill="#6DB1D6"></path><ellipse cx="148" cy="172" rx="100" ry="122" fill="#8FC9E6"></ellipse></g>
+<path d="M40 220 Q68 196 95 220 T150 220 T205 220 T260 220 T315 220 L315 320 L40 320Z" fill="#62A6CE" stroke="none"></path><path d="M40 254 Q68 232 95 254 T150 254 T205 254 T260 254 T315 254" stroke="#F2FAFD" stroke-width="7"></path><g stroke="none" fill="#F2FAFD"><path d="M190 120 C202 138 206 146 206 154 A16 16 0 1 1 174 154 C174 146 178 138 190 120Z"></path><circle cx="138" cy="176" r="8"></circle><circle cx="222" cy="184" r="6"></circle></g>
+<path d="M98 150 C102 126 112 108 126 96" stroke="#F2FAFD" stroke-width="11"></path></g>
+<path d="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"></path>
+
+</svg>

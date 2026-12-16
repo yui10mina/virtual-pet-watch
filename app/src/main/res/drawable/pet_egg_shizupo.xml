@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 波もようの、しずくの卵。docs/ui-proposal/characters/egg_shizupo.svg から to_vector.py で変換（直接は直さない） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp" android:height="185.625dp"
+    android:viewportWidth="320" android:viewportHeight="330">
+    <path android:fillColor="#4A3B32" android:fillAlpha="0.16"
+        android:pathData="M76,308a84,10 0 1,0 168,0a84,10 0 1,0 -168,0Z"/>
+    <group>
+    <clip-path android:pathData="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"/>
+    <path android:fillColor="#6DB1D6"
+        android:pathData="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"/>
+    <path android:fillColor="#8FC9E6"
+        android:pathData="M48,172a100,122 0 1,0 200,0a100,122 0 1,0 -200,0Z"/>
+    <path android:fillColor="#62A6CE"
+        android:pathData="M40 220 Q68 196 95 220 T150 220 T205 220 T260 220 T315 220 L315 320 L40 320Z"/>
+    <path android:strokeColor="#F2FAFD" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M40 254 Q68 232 95 254 T150 254 T205 254 T260 254 T315 254"/>
+    <path android:fillColor="#F2FAFD"
+        android:pathData="M190 120 C202 138 206 146 206 154 A16 16 0 1 1 174 154 C174 146 178 138 190 120Z"/>
+    <path android:fillColor="#F2FAFD"
+        android:pathData="M130,176a8,8 0 1,0 16,0a8,8 0 1,0 -16,0Z"/>
+    <path android:fillColor="#F2FAFD"
+        android:pathData="M216,184a6,6 0 1,0 12,0a6,6 0 1,0 -12,0Z"/>
+    <path android:strokeColor="#F2FAFD" android:strokeWidth="11" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M98 150 C102 126 112 108 126 96"/>
+    </group>
+    <path android:strokeColor="#4A3B32" android:strokeWidth="8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M160 62 C218 62 254 144 254 206 C254 268 214 304 160 304 C106 304 66 268 66 206 C66 144 102 62 160 62Z"/>
+</vector>
