@@ -86,7 +86,7 @@ node scripts/claude-md-status.mjs
 | `docs/schedule-2026-09.md` | 9 月以降の週次計画、遅延時のルール、マイルストーン、タスク一覧。**日程の正本** | 922513a |
 | `docs/evaluation.md` | 3 週間の実験、ログ指標、インタビュー項目 | fec55fe |
 | `docs/release.md` | Crashlytics、App Distribution、リリース署名、配布記録、フィーチャーフリーズと RC | 922513a |
-| `docs/acceptance-checklist.md` | 受け入れ条件の確認手順と結果（本人 E、家族 F、開発 D） | 19ce46e |
+| `docs/acceptance-checklist.md` | 受け入れ条件の確認手順と結果（本人 E、家族 F、開発 D） | 1f50ebf |
 | `docs/test-battery-notification.md` | 放置試験、通知到達、オフライン復帰の手順 | 207e05b |
 | `docs/dogfooding.md` | 実験前の班内試用、観点、不具合の重大度、デバッグ版の使い方 | 19ce46e |
 | `docs/experiment-kit` | 参加者向け: 本人・家族の説明書、同意書ひな形、セットアップ手順、サポート、運用。日程は schedule に合わせる | 19ce46e |
@@ -127,5 +127,6 @@ node scripts/claude-md-status.mjs
 
 - エンタメ要素: サーバー #86（配備済み）、アプリ #87（選ぶ・進化）・#88（日記を新しい順）・#89（卵）は main にマージ済み。判定と決定は `design-principles.md` §4.4、`decisions.md` D7・D6-3・D8
 - **アプリは未配布**。配布済みの版でも点はたまるが、その同意文には成長の記録が書かれていない。使い続ける人がいるなら、同意文の版 4 が入ったアプリを早めに配る（版の番号は配布のときに上げる）
-- 残りの確認: 記録の無い新しいアカウントでの通し（受け入れ E12）、お願い通知からの誕生、家族側の表示（familytest）、実機、TalkBack
+- 新しいアカウントでの通し（受け入れ E12）は本番につないで確認済み
+- 残りの確認: お願い通知からの誕生、家族側の表示（familytest）、実機（起動時間も見る。エミュレータでは開き直しに 5〜6 秒、1 回だけ 8 秒たっても空白）、TalkBack
 - 次の段階の候補: コイン・着せ替え・図鑑（§4.4 の条件を守る）
