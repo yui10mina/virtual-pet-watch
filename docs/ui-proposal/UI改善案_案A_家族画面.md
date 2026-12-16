@@ -1,5 +1,7 @@
 # 仮想ペット見守り UI改善案 引き継ぎ資料（案A＋朝夕夜＋日記案＋家族画面）
 
+> 2026-12-16 追記: ペットの名前「ポチ」と犬の絵は旧版。現行は 6 種から選ぶ（絵は [characters/](characters/)、決定は `decisions.md` D7・D6-3）。日記は新しい順（D8）。部屋・配色・文言の方針は変わらない。
+
 作成: 2026-09-30。元のデザインキャンバス: https://claude.ai/artifact/5FxDstaGC7P3woMZTRjD3J （非公開。共有はページの Share から）
 対象プロジェクト: `StudioProjects/virtual-pet-watch`（Android / Java / Material Components / Firebase）
 

@@ -126,6 +126,7 @@ AndroidのFirebase設定ファイルをリポジトリに含める場合も、�
   - TTL ポリシーは Firebase Console で有効にする（1 回だけ、コレクショングループごと）:
     Firestore → 「TTL」タブ → 「ポリシーを作成」 → コレクショングループ `careEvents`、フィールド `ttlAt` → 同様に `notifications` / `ttlAt`
   - 2026-09-17 に Google Cloud Console（Firestore → 有効期間（TTL））で `careEvents` と `notifications` の両方を有効化済み。TTL による削除は期限から最大 72 時間遅れることがある
+  - `pet/profile`（選んだ種類）と `pet/growth`（成長の点）は、消えると育ったペットが戻るので TTL を付けない。`groups/{g}` 配下なので、参加者の削除と一括削除で消える
   - `usage`（日次カウンタ）は評価に必要なので TTL を付けず、実験終了後の一括削除で消す
 
 ## 9. リリース前チェック

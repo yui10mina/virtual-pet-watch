@@ -63,6 +63,7 @@ flowchart TD
     Join --> Family
     Role -->|elder| Pet[PetActivity]
     Role -->|family| Family[FamilyHomeActivity]
+    Pet -->|初回| Choose[ChoosePetActivity<br/>6種から選ぶ]
     Pet --> Invite[InviteActivity<br/>招待コード表示]
     Family --> Routine[RoutineSettingsActivity]
     Family --> Notif[NotificationsActivity]
@@ -76,6 +77,7 @@ flowchart TD
 - 時刻の枠が複数ある種別は「直近の過ぎた枠が未記録ならそこ、でなければ一番近い枠」に記録する（`Routines.targetSlot`）。その枠を 1 時間以上前に記録済みなら次の空き（設定の枠数より多くても 1 日 5 回まで記録できる。`Routines.recordKey`）。ペットの空腹は設定の枠で決める（端末・サーバー同じ規則）。
 - 同期表示：`同期済み`／`送信待ち`の2語だけ。エラー語（失敗）は通信以外の例外時のみ。
 - ペット：初回に6種から選ぶ。はじめは卵で、最初のお世話（どのボタンでも）で生まれる。卵かどうかは端末だけが覚え、「とりけす」でも戻さない。すでにお世話の記録や点がある人には卵を出さない。
+- 成長：`pet/growth`の点が60点（`PetGrowth.GROW_POINTS`）で育ち、姿と名前が変わる。48点からは「もうすぐ大きくなれそう」と言葉だけで伝え、点数・残りは見せない。「とりけす」が出ているあいだは待つ。一度育ったら端末で覚えて戻さない。
 - 「家族を招待」ボタンは小さく、ヘッダー側に置く（主操作を邪魔しない）。
 - 説明・同意（初回のみ）：本アプリが見守り・緊急通報の代替ではないこと、記録される内容、削除方法。
 
@@ -95,7 +97,7 @@ jp.ac.example.virtualpetwatch
 ├─ VirtualPetApp.java            Application。通知チャネル作成、Firestore設定
 ├─ ui/
 │  ├─ common/   MainActivity(ルーティング), LoginActivity, RoleSelectActivity, ConsentActivity, ErrorPresenter
-│  ├─ elder/    PetActivity, InviteActivity
+│  ├─ elder/    PetActivity, ChoosePetActivity, InviteActivity（PetLook: 種類と段階→絵と名前、PetStore: 端末の控え）
 │  └─ family/   FamilyHomeActivity, JoinGroupActivity, RoutineSettingsActivity, NotificationsActivity
 ├─ domain/      Android依存なし（JUnitで単体テスト）
 │  ├─ CareType (wake/meal/walk/sleep, ラベル, 文言)
