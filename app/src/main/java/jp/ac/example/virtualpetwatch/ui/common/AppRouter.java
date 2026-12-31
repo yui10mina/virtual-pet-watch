@@ -20,6 +20,8 @@ import jp.ac.example.virtualpetwatch.ui.family.FamilyHomeActivity;
  *   users/{uid} の取得に失敗   → onLoadFailed（再試行を促す。役割選択には流さない）
  * </pre>
  *
+ * users/{uid} は端末の控えを先に見る。控えに役割があればサーバーを待たずに開く。
+ *
  * 「未登録」と「取得できなかった」は区別する。取得失敗を未登録扱いにすると、
  * 通信が不安定なだけの既存ユーザーが役割選択に戻されてしまう。
  */
@@ -48,7 +50,8 @@ public final class AppRouter {
             return;
         }
 
-        groups.loadMembership().addOnCompleteListener(from, task -> {
+        // 起動のたびにサーバーの返事を待たない（通信が遅い場所で画面が出ないのを防ぐ）
+        groups.loadMembershipCacheFirst().addOnCompleteListener(from, task -> {
             if (from.isFinishing() || from.isDestroyed()) {
                 return;
             }

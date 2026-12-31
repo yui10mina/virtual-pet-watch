@@ -10,6 +10,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
 
 import java.util.HashMap;
@@ -170,12 +171,32 @@ public final class GroupRepository {
                         ? new IllegalStateException("ユーザー情報を取得できませんでした。")
                         : exception;
             }
-            DocumentSnapshot profile = task.getResult();
-            if (!profile.exists()) {
-                return null;
-            }
-            return new Membership(profile.getString(USER_ROLE), profile.getString(USER_GROUP_ID));
+            return toMembership(task.getResult());
         });
+    }
+
+    /**
+     * 起動時の振り分け用。端末の控えに役割があればそれを返し、サーバーの返事を待たない。
+     *
+     * 役割とグループは登録したあと変わらないので、控えで画面を決めてよい
+     * （開いた先の画面は、これまでどおりサーバーと同期する）。
+     * 控えが無い・役割が入っていないとき（初回のログイン直後など）だけ {@link #loadMembership} で読む。
+     */
+    public Task<Membership> loadMembershipCacheFirst() {
+        return profileRef(user.getUid()).get(Source.CACHE).continueWithTask(task -> {
+            Membership cached = task.isSuccessful() ? toMembership(task.getResult()) : null;
+            if (cached != null && cached.getRole() != null) {
+                return Tasks.forResult(cached);
+            }
+            return loadMembership();
+        });
+    }
+
+    private static Membership toMembership(DocumentSnapshot profile) {
+        if (profile == null || !profile.exists()) {
+            return null;
+        }
+        return new Membership(profile.getString(USER_ROLE), profile.getString(USER_GROUP_ID));
     }
 
     /** ログイン中ユーザーの役割と所属グループ。 */
