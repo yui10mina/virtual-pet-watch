@@ -1,7 +1,10 @@
 ---
 paths:
   - "app/src/main/java/jp/ac/example/virtualpetwatch/ui/family/**"
-  - "app/src/main/res/layout/activity_family_*.xml"
+  - "app/src/main/res/layout/activity_family_home.xml"
+  - "app/src/main/res/layout/activity_notifications.xml"
+  - "app/src/main/res/layout/activity_routine_settings.xml"
+  - "app/src/main/res/layout/item_timeline_row.xml"
   - "functions/src/domain/notify.ts"
 ---
 

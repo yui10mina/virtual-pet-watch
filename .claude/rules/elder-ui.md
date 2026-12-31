@@ -3,6 +3,8 @@ paths:
   - "app/src/main/java/jp/ac/example/virtualpetwatch/ui/elder/**"
   - "app/src/main/res/layout/activity_pet.xml"
   - "app/src/main/res/layout/activity_choose_pet.xml"
+  - "app/src/main/res/layout/item_care_button.xml"
+  - "app/src/main/res/layout/item_diary_row.xml"
   - "app/src/main/res/values/strings.xml"
 ---
 
