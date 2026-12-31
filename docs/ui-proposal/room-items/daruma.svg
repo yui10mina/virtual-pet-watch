@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="だるま" width="48" height="50" viewBox="0 0 48 50">
+<path d="M24 2C11 2 3 13 3 27C3 41 12 48 24 48C36 48 45 41 45 27C45 13 37 2 24 2Z" fill="#D9534F"/>
+<ellipse cx="24" cy="21" rx="15" ry="12" fill="#FFF1E0"/>
+<circle cx="18" cy="21" r="3.2" fill="#3B2F2A"/><circle cx="30" cy="21" r="3.2" fill="#3B2F2A"/>
+<path d="M12 14Q18 10 22 15M36 14Q30 10 26 15" stroke="#3B2F2A" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+<path d="M20 27Q24 30 28 27" stroke="#3B2F2A" stroke-width="2" stroke-linecap="round" fill="none"/>
+<path d="M16 38Q24 44 32 38" stroke="#F7C948" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

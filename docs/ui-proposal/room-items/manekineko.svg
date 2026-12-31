@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="まねきねこ" width="46" height="56" viewBox="0 0 46 56">
+<path d="M8 12L10 1L20 8ZM38 12L36 1L26 8Z" fill="#FFF3DC"/><path d="M11 9L12 4L16 7ZM35 9L34 4L30 7Z" fill="#F4A7B9"/>
+<path d="M9 34C9 28 14 26 23 26C32 26 37 28 37 34V46C37 52 32 55 23 55C14 55 9 52 9 46Z" fill="#FFF3DC"/>
+<ellipse cx="23" cy="18" rx="16" ry="14" fill="#FFF3DC"/>
+<rect x="33" y="8" width="10" height="22" rx="5" fill="#FFF3DC"/><path d="M35 12H41" stroke="#F4A7B9" stroke-width="2" stroke-linecap="round"/>
+<path d="M14 17Q17 14 20 17M26 17Q29 14 32 17" stroke="#3B2F2A" stroke-width="2.200" stroke-linecap="round" fill="none"/>
+<path d="M21 21.500L23 23.500L25 21.500Z" fill="#E9756B"/><path d="M20 25Q23 27 23 24Q23 27 26 25" stroke="#3B2F2A" stroke-width="1.600" stroke-linecap="round" fill="none"/>
+<path d="M11 30Q23 36 35 30" stroke="#D9534F" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="23" cy="36" r="4" fill="#F7C948"/>
+<ellipse cx="23" cy="46" rx="7" ry="5.500" fill="#F7C948"/>
+</svg>
