@@ -82,7 +82,7 @@ node scripts/claude-md-status.mjs
 | `docs/architecture-v2.md` | 現行の設計（画面、データモデル v2、ルール権限表、Functions、通知、オフライン、評価ログ、テスト戦略）。**正本** | 19ce46e |
 | `docs/security.md` | 認証・ルール・個人情報・保存期間 90 日と削除・ルール検証結果 | 19ce46e |
 | `docs/decisions.md` | 設計上の決定と理由（D1〜D8。ペットの成長は D7） | 19ce46e |
-| `docs/design-principles.md` | 守る条件 P1〜P11 と判定の問い Q1〜Q8、班のフィードバック（2026-10-18）の最終判定と実装 PR の対応、エンタメ要素の判定（§4.4）。提案の判定はここを先に読む | 19ce46e |
+| `docs/design-principles.md` | 守る条件 P1〜P11 と判定の問い Q1〜Q8、班のフィードバック（2026-10-18）の最終判定と実装 PR の対応、エンタメ要素の判定（§4.4）。提案の判定はここを先に読む | feab781 |
 | `docs/schedule-2026-09.md` | 9 月以降の週次計画、遅延時のルール、マイルストーン、タスク一覧。**日程の正本** | 922513a |
 | `docs/evaluation.md` | 3 週間の実験、ログ指標、インタビュー項目 | fec55fe |
 | `docs/release.md` | Crashlytics、App Distribution、リリース署名、配布記録、フィーチャーフリーズと RC | 922513a |
