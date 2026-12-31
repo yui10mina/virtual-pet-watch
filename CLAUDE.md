@@ -81,8 +81,8 @@ node scripts/claude-md-status.mjs
 | `docs/requirements.md` | 要件定義（目的、利用者、FR、非機能、受け入れ条件 §6）。**正本** | 19ce46e |
 | `docs/architecture-v2.md` | 現行の設計（画面、データモデル v2、ルール権限表、Functions、通知、オフライン、評価ログ、テスト戦略）。**正本** | 19ce46e |
 | `docs/security.md` | 認証・ルール・個人情報・保存期間 90 日と削除・ルール検証結果 | 19ce46e |
-| `docs/decisions.md` | 設計上の決定と理由（D1〜D8。ペットの成長は D7） | 19ce46e |
-| `docs/design-principles.md` | 守る条件 P1〜P11 と判定の問い Q1〜Q8、班のフィードバック（2026-10-18）の最終判定と実装 PR の対応、エンタメ要素の判定（§4.4）。提案の判定はここを先に読む | feab781 |
+| `docs/decisions.md` | 設計上の決定と理由（D1〜D9。ペットの成長は D7、部屋の小物は D9） | 9a63db6 |
+| `docs/design-principles.md` | 守る条件 P1〜P11 と判定の問い Q1〜Q8、班のフィードバック（2026-10-18）の最終判定と実装 PR の対応、エンタメ要素の判定（§4.4）。提案の判定はここを先に読む | 9a63db6 |
 | `docs/schedule-2026-09.md` | 9 月以降の週次計画、遅延時のルール、マイルストーン、タスク一覧。**日程の正本** | 922513a |
 | `docs/evaluation.md` | 3 週間の実験、ログ指標、インタビュー項目 | fec55fe |
 | `docs/release.md` | Crashlytics、App Distribution、リリース署名、配布記録、フィーチャーフリーズと RC | 922513a |
@@ -90,8 +90,8 @@ node scripts/claude-md-status.mjs
 | `docs/test-battery-notification.md` | 放置試験、通知到達、オフライン復帰の手順 | 207e05b |
 | `docs/dogfooding.md` | 実験前の班内試用、観点、不具合の重大度、デバッグ版の使い方 | 19ce46e |
 | `docs/experiment-kit` | 参加者向け: 本人・家族の説明書、同意書ひな形、セットアップ手順、サポート、運用。日程は schedule に合わせる | 19ce46e |
-| `docs/ui-proposal` | 採用した UI（案A「あたたかい部屋」＋家族画面）の根拠と引き継ぎ資料、画面の元データ。`characters/` はペットの絵の正本（SVG）と変換 `to_vector.py` | 19ce46e |
-| `docs/README.md` | docs の一覧と読む順 | 19ce46e |
+| `docs/ui-proposal` | 採用した UI（案A「あたたかい部屋」＋家族画面）の根拠と引き継ぎ資料、画面の元データ。`characters/` はペットの絵の正本（SVG）と変換 `to_vector.py`。`room-items/` は部屋の小物 6 個の絵と見本（未実装） | 6a81d6c |
+| `docs/README.md` | docs の一覧と読む順 | 9a63db6 |
 | `docs/architecture.md` | **旧版**（v1）。現行は `architecture-v2.md`。読む側に誤解させないよう冒頭の注記を保つ | 8be2ae3 |
 | `docs/development-plan.md` | **旧版**（15 週の元計画）。現行は `schedule-2026-09.md` | 152946b |
 | `docs/firebase-auth.md` | 初期の Auth 実装メモ。ログインとデモモードの確認方法は残っているが、画面の構成は古い | ac036eb |
@@ -130,5 +130,5 @@ node scripts/claude-md-status.mjs
 - 新しいアカウントでの通し（受け入れ E12）は本番につないで確認済み
 - 家族側にペットの種類・成長が出ないこと（受け入れ F11）は familytest で確認済み（2026-12-31）
 - 残りの確認: お願い通知からの誕生、実機（起動時間も見る。エミュレータでは開き直しに 5〜6 秒、1 回だけ 8 秒たっても空白）、TalkBack
-- 次の段階: コインと図鑑は見送り、代わりに「おくりもの＋部屋の小物」、その次に「思い出のアルバム」（`design-principles.md` §4.4、2026-12-31）。小物の数・中身は未決定。作るのは配布のあと
+- 次の段階: コインと図鑑は見送り、代わりに「おくりもの＋部屋の小物」、その次に「思い出のアルバム」（`design-principles.md` §4.4、2026-12-31）。小物は 6 個・10 点ごとに決定（`decisions.md` D9、絵は `docs/ui-proposal/room-items/`）。作るのは配布のあと
 - 起動の振り分けは控え優先にした（#94）。Dependabot は 34 → 10 件（#93、配備済み）。残りは vitest 4 が要るテスト用で、手元の Node.js を 22 に上げてから

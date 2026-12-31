@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="こま" width="40" height="44" viewBox="0 0 40 44">
+<rect x="17.5" y="0" width="5" height="14" rx="2.5" fill="#8A6F5C"/>
+<path d="M2 16C2 12 6 10 10 10H30C34 10 38 12 38 16C38 26 28 36 20 42C12 36 2 26 2 16Z" fill="#F7C948"/>
+<path d="M4.500 21H35.500C34 25 31.500 28 29 31H11C8.500 28 6 25 4.500 21Z" fill="#D9534F"/>
+<path d="M11 31H29C26 34 23 37.500 20 42C17 37.500 14 34 11 31Z" fill="#4A78C2"/>
+</svg>

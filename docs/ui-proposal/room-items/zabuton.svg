@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ざぶとん" width="210" height="46" viewBox="0 0 210 46">
+<path d="M22 6H188C200 6 208 16 208 26C208 38 198 44 186 44H24C12 44 2 38 2 26C2 16 10 6 22 6Z" fill="#B7474B"/>
+<path d="M24 2H186C198 2 206 10 206 20C206 32 196 38 184 38H26C14 38 4 32 4 20C4 10 12 2 24 2Z" fill="#D9656A"/>
+<g fill="#F7C948"><circle cx="12" cy="8" r="5"/><circle cx="198" cy="8" r="5"/><circle cx="12" cy="34" r="5"/><circle cx="198" cy="34" r="5"/></g>
+</svg>
