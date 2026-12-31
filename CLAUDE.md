@@ -77,7 +77,8 @@ node scripts/claude-md-status.mjs
 | `functions/scripts` | 運用スクリプト（Admin SDK）: 評価用 CSV の書き出し（summaries.csv に medicine・otherSlots）、参加者の削除、エミュレータのスモーク | b74f957 |
 | `.github/workflows` | CI（Android ビルド・lint・単体、Functions、ルールテスト、リリース用の確認）と `@claude` レビュー | a0e1181 |
 | `scripts` | リポジトリ補助。`claude-md-status.mjs`（この索引の鮮度確認） | 0ba8d11 |
-| `.claude/skills` | Claude 用の skill: 提案の判定 `vpw-design-check`（P1〜P11・Q1〜Q8 で表にする）、新しい端末の確認 `vpw-device-check` | fe24145 |
+| `.claude/skills` | Claude 用の skill: 提案の判定 `vpw-design-check`（P1〜P11・Q1〜Q8 で表にする）、新しい端末の確認 `vpw-device-check`。見出しで使うモデルと道具を指定する | fae0443 |
+| `.claude/rules` | 触るファイルで効くルール（`paths:` で対象を絞る）: 本人画面 `elder-ui.md`、家族画面とお知らせ `family-ui.md`、データとルール `firestore-rules.md` | ed11f2d |
 | `docs/requirements.md` | 要件定義（目的、利用者、FR、非機能、受け入れ条件 §6）。**正本** | 19ce46e |
 | `docs/architecture-v2.md` | 現行の設計（画面、データモデル v2、ルール権限表、Functions、通知、オフライン、評価ログ、テスト戦略）。**正本** | 19ce46e |
 | `docs/security.md` | 認証・ルール・個人情報・保存期間 90 日と削除・ルール検証結果 | 19ce46e |
@@ -132,3 +133,14 @@ node scripts/claude-md-status.mjs
 - 残りの確認: お願い通知からの誕生、実機（起動時間も見る。エミュレータでは開き直しに 5〜6 秒、1 回だけ 8 秒たっても空白）、TalkBack
 - 次の段階: コインと図鑑は見送り、代わりに「おくりもの＋部屋の小物」、その次に「思い出のアルバム」（`design-principles.md` §4.4、2026-12-31）。小物は 6 個・10 点ごとに決定（`decisions.md` D9、絵は `docs/ui-proposal/room-items/`）。作るのは配布のあと
 - 起動の振り分けは控え優先にした（#94）。Dependabot は 34 → 10 件（#93、配備済み）。残りは vitest 4 が要るテスト用で、手元の Node.js を 22 に上げてから
+
+## 7. 学習記録（同じ失敗を繰り返さないために）
+
+一度きりの指示ではなく、また起きそうなことだけを書く。増えすぎたら `.claude/rules` か skill に移す。
+
+- **`git add` はファイルを指定する**。`git add docs` や `git add -A` でまとめて足さない。未追跡の `docs/persona-evaluation/` は本人のもので、公開リポジトリに出してはいけない（2027-01-01、プッシュの直前で止まった）
+- **実行していない確認を「OK」と書かない**。PR の本文には、実際に走らせたコマンドと結果だけを書く（Functions に lint は無いのに「lint OK」と書いた。#86）
+- **コードを変えた PR は、CI が終わってからマージする**。文書だけの PR は途中でもよいが、そのことを本人に伝える
+- **デバッグ用の受信機は、アプリを開いた状態でだけ効く**。裏にあるときは何も起きない（Android が画面の起動を止める）
+- **エミュレータの遅さとアプリの遅さを分ける**。起動時間は `Displayed` のログで内訳を見て、日を変えて測る（5〜8 秒の大半はエミュレータだった。#94）
+- **手元の Node.js は 20.17**。本番と CI は 22。vitest 4 など新しい道具は手元で動かないことがある
