@@ -1,6 +1,8 @@
 ---
 name: vpw-device-check
 description: 仮想ペット見守りアプリが特定の Android 端末（らくらくスマホ、見守り向け端末、班員の実機など）で動くかを確かめる手順。新しい機種で試すとき、「この端末で動く？」と聞かれたとき、ドッグフーディングの端末を増やすときに使う。
+model: sonnet
+allowed-tools: Read, Grep, Glob, Bash, Edit
 ---
 
 # 端末での動作確認（仮想ペット見守り）
