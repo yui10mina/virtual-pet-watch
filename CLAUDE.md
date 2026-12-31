@@ -78,7 +78,7 @@ node scripts/claude-md-status.mjs
 | `.github/workflows` | CI（Android ビルド・lint・単体、Functions、ルールテスト、リリース用の確認）と `@claude` レビュー | a0e1181 |
 | `scripts` | リポジトリ補助。`claude-md-status.mjs`（この索引の鮮度確認） | 0ba8d11 |
 | `.claude/skills` | Claude 用の skill: 提案の判定 `vpw-design-check`（P1〜P11・Q1〜Q8 で表にする）、新しい端末の確認 `vpw-device-check`。見出しで使うモデルと道具を指定する | fae0443 |
-| `.claude/rules` | 触るファイルで効くルール（`paths:` で対象を絞る）: 本人画面 `elder-ui.md`、家族画面とお知らせ `family-ui.md`、データとルール `firestore-rules.md` | fae0443 |
+| `.claude/rules` | 触るファイルで効くルール（`paths:` で対象を絞る）: 本人画面 `elder-ui.md`、家族画面とお知らせ `family-ui.md`、データとルール `firestore-rules.md` | ed11f2d |
 | `docs/requirements.md` | 要件定義（目的、利用者、FR、非機能、受け入れ条件 §6）。**正本** | 19ce46e |
 | `docs/architecture-v2.md` | 現行の設計（画面、データモデル v2、ルール権限表、Functions、通知、オフライン、評価ログ、テスト戦略）。**正本** | 19ce46e |
 | `docs/security.md` | 認証・ルール・個人情報・保存期間 90 日と削除・ルール検証結果 | 19ce46e |
