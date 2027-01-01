@@ -28,7 +28,9 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
+            <!-- 入りきらないときは PetActivity が文字を小さくして 1 行に収める -->
             <TextView
+                android:id="@+id/header_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
@@ -287,8 +289,10 @@
             android:layout_weight="1" />
     </LinearLayout>
 
-    <!-- ペットの日記: 記録をペット目線の一文で並べる -->
+    <!-- ペットの日記: 記録をペット目線の一文で並べる。見出しと「◯◯が書きました」が 1 行に入らないときは、
+         PetActivity が「◯◯が書きました」を出さない（文字を大きくした端末で、見出しが 1 文字ずつ折れたため） -->
     <LinearLayout
+        android:id="@+id/diary_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"

@@ -11,8 +11,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -108,6 +110,17 @@ public class PetActivity extends AppCompatActivity {
     private static final long GREW_DURATION_MS = 8_000L;
 
     private TextView dateText;
+    /**
+     * 部屋の高さを決めるのに使う、ふだん出る中でいちばん長い吹き出しの言葉。
+     * 進化や小物のお祝い（数秒だけ出る）は入れない。入れると、幅の狭い端末で部屋がいつも高くなる。
+     */
+    private static final int[] BUBBLE_LONGEST = {
+            R.string.pet_hungry, R.string.pet_egg, R.string.pet_soon,
+            R.string.thanks_walk, R.string.thanks_medicine,
+    };
+    /** 吹き出しの下端がここ（部屋の上からの dp）までなら、部屋の高さは変えない。窓と棚の小物の上端の少し上。 */
+    private static final int BUBBLE_ROOM_DP = 88;
+
     private View petPanel;
     private View roomFloor;
     private View roomRug;
@@ -117,6 +130,10 @@ public class PetActivity extends AppCompatActivity {
     /** 見つけてきた小物（{@link RoomItems.Item} の順）と、だるまを載せる棚 */
     private View[] roomItems;
     private View roomShelf;
+    /** 吹き出しが長い分だけ部屋を高くした量（px）。まだ決めていないときは -1。 */
+    private int roomExtra = -1;
+    private LinearLayout diaryHeader;
+    private boolean diaryCaptionFits = true;
     private ImageView petFace;
     private ImageView petBlanket;
     private TextView petText;
@@ -230,6 +247,7 @@ public class PetActivity extends AppCompatActivity {
         renderDiary();
         renderButtons();
         renderPet();
+        fitLargeText();
         applyDebugPoints();
         requestNotificationPermissionIfNeeded();
         // 設定の写しから登録しておく（初回起動や設定未取得でも既定時刻でお願いが出る）
@@ -347,6 +365,110 @@ public class PetActivity extends AppCompatActivity {
     }
 
     /** 見せるペットを替える（null なら既定の子）。名前の出る所も合わせる。 */
+    /**
+     * 文字を大きくした端末や幅の狭い端末で、画面が崩れないようにする。
+     * どれも文言ではなく幅で決まるので、吹き出しの言葉が変わってもボタンの位置は動かない。
+     */
+    private void fitLargeText() {
+        petPanel.addOnLayoutChangeListener((view, l, t, r, b, ol, ot, or, ob) -> {
+            if (roomExtra < 0 || r - l != or - ol) {
+                view.post(this::fitRoomToBubble);
+            }
+        });
+        TextView title = findViewById(R.id.header_title);
+        float titleSize = title.getTextSize();
+        title.addOnLayoutChangeListener((view, l, t, r, b, ol, ot, or, ob) -> {
+            float need = title.getPaint().measureText(title.getText().toString());
+            int room = r - l;
+            // 題名は 1 行に収める。入らないときだけ小さくする（もとの 6 割まで）
+            if (room > 0 && need > room) {
+                float size = Math.max(titleSize * 0.6f, title.getTextSize() * room / need * 0.98f);
+                if (size < title.getTextSize()) {
+                    title.post(() -> title.setTextSize(TypedValue.COMPLEX_UNIT_PX, size));
+                }
+            }
+        });
+        diaryHeader = findViewById(R.id.diary_header);
+        diaryHeader.addOnLayoutChangeListener((view, l, t, r, b, ol, ot, or, ob) -> view.post(this::fitDiaryHeader));
+    }
+
+    /**
+     * 吹き出しが 3 行以上になる端末では、その分だけ部屋を高くし、壁の物（窓・ふうりん・棚）を下げる。
+     * そうしないと、吹き出しが棚の小物やペットの顔を隠す。
+     */
+    private void fitRoomToBubble() {
+        int width = petPanel.getWidth();
+        if (width == 0) {
+            return;
+        }
+        // 吹き出しと同じ書式の TextView で高さを測る（行の高さの計算を、画面に出る物とそろえるため）
+        TextView probe = new TextView(this);
+        // 画面に付けない TextView は、レイアウトの指定が無いと 2 回目の setText で落ちる
+        probe.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        probe.setTextSize(TypedValue.COMPLEX_UNIT_PX, petText.getTextSize());
+        probe.setTypeface(petText.getTypeface());
+        probe.setLineSpacing(petText.getLineSpacingExtra(), petText.getLineSpacingMultiplier());
+        probe.setPadding(petText.getPaddingLeft(), petText.getPaddingTop(),
+                petText.getPaddingRight(), petText.getPaddingBottom());
+        int widthSpec = View.MeasureSpec.makeMeasureSpec(
+                Math.max(1, Math.min(dp(322), width - dp(28))), View.MeasureSpec.AT_MOST);
+        int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        int tallest = 0;
+        for (int words : BUBBLE_LONGEST) {
+            probe.setText(words);
+            probe.measure(widthSpec, heightSpec);
+            tallest = Math.max(tallest, probe.getMeasuredHeight());
+        }
+        int bottom = dp(8) + tallest;
+        int extra = Math.max(0, bottom - dp(BUBBLE_ROOM_DP));
+        // 日記（「とりけす」が出る場所）を押しつぶさない。日記に残す高さを先に取り、余った分だけ部屋を高くする
+        int diarySpace = diaryScroll.getHeight() + Math.max(roomExtra, 0);
+        extra = Math.min(extra, Math.max(0, diarySpace - diaryReserve()));
+        if (extra == roomExtra) {
+            return;
+        }
+        roomExtra = extra;
+        ViewGroup.LayoutParams params = petPanel.getLayoutParams();
+        params.height = getResources().getDimensionPixelSize(R.dimen.room_height) + extra;
+        petPanel.setLayoutParams(params);
+        roomWindow.setTranslationY(extra);
+        roomShelf.setTranslationY(extra);
+        roomItems[RoomItems.Item.WIND_CHIME.ordinal()].setTranslationY(extra);
+        roomItems[RoomItems.Item.DARUMA.ordinal()].setTranslationY(extra);
+        roomItems[RoomItems.Item.LUCKY_CAT.ordinal()].setTranslationY(extra);
+    }
+
+    /** 部屋を高くしても日記に残す高さ（px）。いちばん新しい 1 行（文 2 行まで）と、その下の「とりけす」が見える分。 */
+    private int diaryReserve() {
+        float line = diaryTitle.getTextSize() * 1.35f;
+        float scale = getResources().getConfiguration().fontScale;
+        return Math.round(line * 2 + dp(20) + (scale > 1.1f ? dp(50) * Math.min(scale, 1.3f) : 0));
+    }
+
+    /** 日記の見出しと「◯◯が書きました」が 1 行に入らないときは、「◯◯が書きました」を出さない（飾りなので）。 */
+    private void fitDiaryHeader() {
+        TextView caption = findViewById(R.id.diary_caption);
+        int width = diaryHeader.getWidth();
+        if (width == 0) {
+            return;
+        }
+        float need = diaryTitle.getPaint().measureText(diaryTitle.getText().toString())
+                + caption.getPaint().measureText(caption.getText().toString()) + dp(8);
+        boolean fits = need <= width;
+        caption.setVisibility(!fits ? View.GONE : petStore.egg() ? View.INVISIBLE : View.VISIBLE);
+        if (fits == diaryCaptionFits) {
+            return;
+        }
+        diaryCaptionFits = fits;
+        // 見出しの高さが変わると日記の高さも変わるので、部屋の高さを決め直す
+        diaryHeader.post(this::fitRoomToBubble);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
     private void showPet(PetSpecies value) {
         species = value == null ? PetSpecies.DEFAULT : value;
         look = PetLook.of(species, petStore.grown());
@@ -354,7 +476,7 @@ public class PetActivity extends AppCompatActivity {
         diaryTitle.setText(getString(R.string.diary_title, name));
         TextView caption = findViewById(R.id.diary_caption);
         caption.setText(getString(R.string.diary_caption, name));
-        caption.setVisibility(petStore.egg() ? View.INVISIBLE : View.VISIBLE);
+        caption.setVisibility(!diaryCaptionFits ? View.GONE : petStore.egg() ? View.INVISIBLE : View.VISIBLE);
         diaryEmpty.setText(getString(petStore.egg() ? R.string.pet_egg_diary : R.string.diary_empty, name));
     }
 
@@ -918,12 +1040,31 @@ public class PetActivity extends AppCompatActivity {
             tint(icon, CareTypeUi.tintFor(type));
             text.setText(diaryFor(type));
             // いま記録した行にだけ「とりけす」
-            MaterialButton undo = row.findViewById(R.id.row_undo);
             boolean undoable = pendingUndo != null && key.equals(pendingUndo.slotKey);
+            MaterialButton undo = row.findViewById(R.id.row_undo);
+            if (undoable && !undoFitsBeside(time, text, undo)) {
+                undo = row.findViewById(R.id.row_undo_below);
+            }
             undo.setVisibility(undoable ? View.VISIBLE : View.GONE);
             undo.setOnClickListener(undoable ? v -> undoLast() : null);
             diaryRows.addView(row);
         }
+    }
+
+    /**
+     * 「とりけす」を文の横に置いても、文に 5 文字分の幅が残るか。
+     * 文字を大きくした端末では残らず、文が 1〜2 文字ずつ折れて読めなくなるので、文の下に置く。
+     */
+    private boolean undoFitsBeside(TextView time, TextView text, MaterialButton undo) {
+        int rowWidth = diaryRows.getWidth() > 0
+                ? diaryRows.getWidth()
+                : getResources().getDisplayMetrics().widthPixels - dp(40);
+        int spec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        undo.measure(spec, spec);
+        float timeWidth = Math.max(dp(44), time.getPaint().measureText(time.getText().toString()));
+        // 行の左右の余白 24、時刻の右 8、絵 30、文の左 10、ボタンの左 8
+        float left = rowWidth - dp(24 + 8 + 30 + 10 + 8) - timeWidth - undo.getMeasuredWidth();
+        return left >= text.getTextSize() * 5;
     }
 
     // ── 種別ごとの文言 ──
