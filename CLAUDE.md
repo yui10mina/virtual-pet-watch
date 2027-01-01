@@ -78,18 +78,18 @@ node scripts/claude-md-status.mjs
 | `.github/workflows` | CI（Android ビルド・lint・単体、Functions、ルールテスト、リリース用の確認）と `@claude` レビュー | a0e1181 |
 | `scripts` | リポジトリ補助。`claude-md-status.mjs`（この索引の鮮度確認） | 0ba8d11 |
 | `.claude/skills` | Claude 用の skill: 提案の判定 `vpw-design-check`（P1〜P11・Q1〜Q8 で表にする）、新しい端末の確認 `vpw-device-check`。見出しで使うモデルと道具を指定する | fae0443 |
-| `.claude/rules` | 触るファイルで効くルール（`paths:` で対象を絞る）: 本人画面 `elder-ui.md`、家族画面とお知らせ `family-ui.md`、データとルール `firestore-rules.md` | ed11f2d |
+| `.claude/rules` | 触るファイルで効くルール（`paths:` で対象を絞る）: 本人画面 `elder-ui.md`、家族画面とお知らせ `family-ui.md`、データとルール `firestore-rules.md` | 1aebeb3 |
 | `docs/requirements.md` | 要件定義（目的、利用者、FR、非機能、受け入れ条件 §6）。**正本** | 19ce46e |
-| `docs/architecture-v2.md` | 現行の設計（画面、データモデル v2、ルール権限表、Functions、通知、オフライン、評価ログ、テスト戦略）。**正本** | 608711a |
+| `docs/architecture-v2.md` | 現行の設計（画面、データモデル v2、ルール権限表、Functions、通知、オフライン、評価ログ、テスト戦略）。**正本** | 1aebeb3 |
 | `docs/security.md` | 認証・ルール・個人情報・保存期間 90 日と削除・ルール検証結果 | 19ce46e |
 | `docs/decisions.md` | 設計上の決定と理由（D1〜D9。ペットの成長は D7、部屋の小物は D9） | 608711a |
 | `docs/design-principles.md` | 守る条件 P1〜P11 と判定の問い Q1〜Q8、班のフィードバック（2026-10-18）の最終判定と実装 PR の対応、エンタメ要素の判定（§4.4）。提案の判定はここを先に読む | 608711a |
 | `docs/schedule-2026-09.md` | 9 月以降の週次計画、遅延時のルール、マイルストーン、タスク一覧。**日程の正本** | 922513a |
 | `docs/evaluation.md` | 3 週間の実験、ログ指標、インタビュー項目 | fec55fe |
 | `docs/release.md` | Crashlytics、App Distribution、リリース署名、配布記録、フィーチャーフリーズと RC | 922513a |
-| `docs/acceptance-checklist.md` | 受け入れ条件の確認手順と結果（本人 E、家族 F、開発 D） | 608711a |
+| `docs/acceptance-checklist.md` | 受け入れ条件の確認手順と結果（本人 E、家族 F、開発 D） | 1aebeb3 |
 | `docs/test-battery-notification.md` | 放置試験、通知到達、オフライン復帰の手順 | 207e05b |
-| `docs/dogfooding.md` | 実験前の班内試用、観点、不具合の重大度、デバッグ版の使い方 | 608711a |
+| `docs/dogfooding.md` | 実験前の班内試用、観点、不具合の重大度、デバッグ版の使い方 | 1aebeb3 |
 | `docs/experiment-kit` | 参加者向け: 本人・家族の説明書、同意書ひな形、セットアップ手順、サポート、運用。日程は schedule に合わせる | 608711a |
 | `docs/ui-proposal` | 採用した UI（案A「あたたかい部屋」＋家族画面）の根拠と引き継ぎ資料、画面の元データ。`characters/` はペットの絵の正本（SVG）と変換 `to_vector.py`。`room-items/` は部屋の小物 6 個の絵（SVG）と変換 `to_vector.py` | e125a38 |
 | `docs/README.md` | docs の一覧と読む順 | e125a38 |
@@ -97,7 +97,7 @@ node scripts/claude-md-status.mjs
 | `docs/development-plan.md` | **旧版**（15 週の元計画）。現行は `schedule-2026-09.md` | 152946b |
 | `docs/firebase-auth.md` | 初期の Auth 実装メモ。ログインとデモモードの確認方法は残っているが、画面の構成は古い | ac036eb |
 | `docs/firebase-firestore.md` | 初期の Firestore 実装メモ。データモデルは `architecture-v2.md` §5 が現行 | ac036eb |
-| `CHANGELOG.md` | 版ごとの変更（0.9.0 実験用 RC、0.9.1 班のフィードバック反映、未配布の実験後の変更） | 3f5809c |
+| `CHANGELOG.md` | 版ごとの変更（0.9.0 実験用 RC、0.9.1 班のフィードバック反映、未配布の実験後の変更） | 1aebeb3 |
 | `README.md` | 企画の背景、基本方針、docs への入口、閲覧用の公開である旨 | 3fe5b1d |
 
 ## 4. 索引と文書の更新（毎回）
@@ -143,4 +143,5 @@ node scripts/claude-md-status.mjs
 - **コードを変えた PR は、CI が終わってからマージする**。文書だけの PR は途中でもよいが、そのことを本人に伝える
 - **デバッグ用の受信機は、アプリを開いた状態でだけ効く**。裏にあるときは何も起きない（Android が画面の起動を止める）
 - **エミュレータの遅さとアプリの遅さを分ける**。起動時間は `Displayed` のログで内訳を見て、日を変えて測る（5〜8 秒の大半はエミュレータだった。#94）
+- **画面は Pixel 4 の標準だけで確かめない**。幅 360dp と文字 1.3 倍でも撮る。お世話ボタンの文字切れは、Pixel 4 では余裕が約 2dp あって出ず、2 か月気づかなかった（#100）
 - **手元の Node.js は 20.17**。本番と CI は 22。vitest 4 など新しい道具は手元で動かないことがある
