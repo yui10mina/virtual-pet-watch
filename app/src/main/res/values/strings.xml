@@ -93,6 +93,7 @@
     <string name="pet_waiting">元気に待ってるよ</string>
     <!-- 小物を見つけてきたとき（決定 D9）。数や点数は言わない -->
     <string name="pet_gift">いいもの 見つけたよ！\nお部屋に かざったよ</string>
+    <!-- 吹き出しの言葉を長くしたら、PetActivity の BUBBLE_LONGEST も見直す（部屋の高さを決めるのに使う） -->
     <!-- 空腹の吹き出しは 2 行。仕組みは「本人が食べるとペットも食べる」 -->
     <string name="pet_hungry">おなかがすいたよ…\nいっしょにごはんが食べたいな</string>
     <string name="pet_sleeping">すやすや…おやすみなさい</string>
