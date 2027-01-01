@@ -34,7 +34,7 @@
 | 確認のお知らせ | 届いた時刻、同じ予定で 2 回来なかったか、記録後に「その後、記録が届きました」になったか | `acceptance-checklist.md` F3〜F7 |
 | 未同期と未確認 | 機内モード明けに「未同期」チップと通知が出たか、復帰後に戻ったか | 同 F5 |
 | 電池 | 設定 → バッテリーで本アプリの 1 日の消費（目安 2% 以下） | `test-battery-notification.md` §1 |
-| 本人の画面 | 文字の大きさ（端末の文字サイズを最大にしても崩れないか）、押し間違い、ペットの反応が分かるか | `acceptance-checklist.md` E1〜E4 |
+| 本人の画面 | 文字の大きさ（端末の文字サイズを最大にしても崩れないか）、押し間違い、ペットの反応が分かるか。エミュレータでは `adb shell settings put system font_scale 1.3`（文字 1.3 倍）と `adb shell wm density 480`（Pixel 4 で幅 360dp。540 で 320dp）で変えられる。終わったら `font_scale 1.0` と `wm density reset` で戻す | `acceptance-checklist.md` E1〜E4・E16 |
 | 監視されている感じ | 本人役として「見張られている」と感じた瞬間。家族役として通知で不安になった瞬間 | `evaluation.md` §4〜5 |
 | 文言 | 健康・安否を連想させる言葉、分かりにくい言葉 | `security.md` §4 |
 | セットアップ | 04-setup.md の手順で迷った箇所、かかった時間 | `experiment-kit/04-setup.md` |
