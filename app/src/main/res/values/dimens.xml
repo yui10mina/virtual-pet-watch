@@ -21,6 +21,7 @@
     <dimen name="care_button_gap">24dp</dimen>
     <dimen name="care_button_gap_half">12dp</dimen>
     <dimen name="text_care_button">24sp</dimen>
+    <dimen name="text_care_button_min">16sp</dimen>
 
     <dimen name="role_button_height">72dp</dimen>
 
