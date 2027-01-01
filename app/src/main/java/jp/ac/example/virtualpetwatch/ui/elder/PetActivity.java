@@ -60,6 +60,7 @@ import jp.ac.example.virtualpetwatch.domain.PetStateCalculator;
 import jp.ac.example.virtualpetwatch.domain.RoutineSchedule;
 import jp.ac.example.virtualpetwatch.domain.Routines;
 import jp.ac.example.virtualpetwatch.domain.SlotKey;
+import jp.ac.example.virtualpetwatch.domain.RoomItems;
 import jp.ac.example.virtualpetwatch.domain.TimeOfDay;
 import jp.ac.example.virtualpetwatch.domain.WakeSleepButton;
 import jp.ac.example.virtualpetwatch.notify.PetPromptScheduler;
@@ -113,6 +114,9 @@ public class PetActivity extends AppCompatActivity {
     private ImageView roomWindow;
     private ImageView roomBowl;
     private ImageView roomBall;
+    /** 見つけてきた小物（{@link RoomItems.Item} の順）と、だるまを載せる棚 */
+    private View[] roomItems;
+    private View roomShelf;
     private ImageView petFace;
     private ImageView petBlanket;
     private TextView petText;
@@ -193,6 +197,15 @@ public class PetActivity extends AppCompatActivity {
         roomWindow = findViewById(R.id.room_window);
         roomBowl = findViewById(R.id.room_bowl);
         roomBall = findViewById(R.id.room_ball);
+        roomItems = new View[] {
+                findViewById(R.id.room_item_flower),
+                findViewById(R.id.room_item_wind_chime),
+                findViewById(R.id.room_item_daruma),
+                findViewById(R.id.room_item_top),
+                findViewById(R.id.room_item_lucky_cat),
+                findViewById(R.id.room_item_cushion),
+        };
+        roomShelf = findViewById(R.id.room_item_shelf);
         petFace = findViewById(R.id.pet_face);
         petBlanket = findViewById(R.id.pet_blanket);
         petText = findViewById(R.id.pet_text);
@@ -320,6 +333,7 @@ public class PetActivity extends AppCompatActivity {
                     hatchIfEgg();
                 }
                 growIfReady();
+                giftIfReady();
                 renderPet();
             }
         });
@@ -392,6 +406,40 @@ public class PetActivity extends AppCompatActivity {
         celebrate(R.string.pet_grew);
     }
 
+    /**
+     * 点数が届いていれば、小物を部屋に置く（決定 D9）。待つ条件は {@link #growIfReady} と同じで、
+     * 育つ演出と重なったときは、それが終わってから置く。一度置いた小物は点が戻っても片づけない。
+     */
+    private void giftIfReady() {
+        if (!started || petStore.egg() || pendingUndo != null || growthOnHold || showingThanks) {
+            return;
+        }
+        int have = petStore.items();
+        int found = RoomItems.countFor(growthPoints);
+        if (found <= have) {
+            return;
+        }
+        petStore.saveItems(found);
+        renderItems();
+        for (int i = have; i < found; i++) {
+            View item = roomItems[i];
+            item.setScaleX(0f);
+            item.setScaleY(0f);
+            item.animate().scaleX(1f).scaleY(1f).setDuration(700L).setInterpolator(new OvershootInterpolator()).start();
+        }
+        celebrate(R.string.pet_gift);
+    }
+
+    /** 見つけた小物だけを部屋に出す。ざぶとんがあるときは、白い敷物と入れ替える。 */
+    private void renderItems() {
+        int count = petStore.items();
+        for (RoomItems.Item item : RoomItems.Item.values()) {
+            roomItems[item.ordinal()].setVisibility(RoomItems.has(count, item) ? View.VISIBLE : View.GONE);
+        }
+        roomShelf.setVisibility(RoomItems.has(count, RoomItems.Item.DARUMA) ? View.VISIBLE : View.GONE);
+        roomRug.setVisibility(RoomItems.has(count, RoomItems.Item.CUSHION) ? View.INVISIBLE : View.VISIBLE);
+    }
+
     private PetGrowth.Stage stage() {
         return PetGrowth.stageOf(growthPoints, isDebuggable() ? petStore.growPoints() : PetGrowth.GROW_POINTS);
     }
@@ -461,6 +509,7 @@ public class PetActivity extends AppCompatActivity {
         heartbeat();
         renderButtons();
         growIfReady();
+        giftIfReady();
         renderPet();
     }
 
@@ -592,6 +641,7 @@ public class PetActivity extends AppCompatActivity {
             pendingUndo = null;
             renderDiary();
             growIfReady();
+            giftIfReady();
         }
     }
 
@@ -651,6 +701,7 @@ public class PetActivity extends AppCompatActivity {
     private void endThanks() {
         showingThanks = false;
         growIfReady();
+        giftIfReady();
         renderPet();
     }
 
@@ -714,6 +765,7 @@ public class PetActivity extends AppCompatActivity {
         boolean mealDone = PetStateCalculator.recordedType(recordedToday, CareType.MEAL) && state != PetState.HUNGRY;
         roomBowl.setImageResource(mealDone ? R.drawable.bowl_full : R.drawable.bowl_empty);
         roomBall.setVisibility(PetStateCalculator.recordedType(recordedToday, CareType.WALK) ? View.VISIBLE : View.INVISIBLE);
+        renderItems();
         if (showingThanks) {
             return;
         }

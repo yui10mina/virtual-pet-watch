@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ざぶとん。docs/ui-proposal/room-items/zabuton.svg から to_vector.py で変換（直接は直さない） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="210dp" android:height="46dp"
+    android:viewportWidth="210" android:viewportHeight="46">
+    <path android:fillColor="#B7474B"
+        android:pathData="M22 6H188C200 6 208 16 208 26C208 38 198 44 186 44H24C12 44 2 38 2 26C2 16 10 6 22 6Z"/>
+    <path android:fillColor="#D9656A"
+        android:pathData="M24 2H186C198 2 206 10 206 20C206 32 196 38 184 38H26C14 38 4 32 4 20C4 10 12 2 24 2Z"/>
+    <path android:fillColor="#F7C948"
+        android:pathData="M7,8a5,5 0 1,0 10,0a5,5 0 1,0 -10,0Z"/>
+    <path android:fillColor="#F7C948"
+        android:pathData="M193,8a5,5 0 1,0 10,0a5,5 0 1,0 -10,0Z"/>
+    <path android:fillColor="#F7C948"
+        android:pathData="M7,34a5,5 0 1,0 10,0a5,5 0 1,0 -10,0Z"/>
+    <path android:fillColor="#F7C948"
+        android:pathData="M193,34a5,5 0 1,0 10,0a5,5 0 1,0 -10,0Z"/>
+</vector>

@@ -59,16 +59,16 @@ node scripts/claude-md-status.mjs
 
 | パス | 内容 | 最終確認 |
 | --- | --- | --- |
-| `app/src/main/java/jp/ac/example/virtualpetwatch/domain` | Android 依存なしの判定。種別 `CareType`（5 つ）、時刻の枠 `RoutineSchedule`／`SlotKey`／`Routines`（どの枠に記録するか）、ペット状態 `PetStateCalculator`（昼寝対応）、おはよう／おやすみの交互 `WakeSleepButton`、時間帯 `TimeOfDay`、ペットの種類 `PetSpecies`（id はルールと同じ）、進化の判定 `PetGrowth`（60 点）、日記の並び `DiaryOrder` | 6f1362d |
+| `app/src/main/java/jp/ac/example/virtualpetwatch/domain` | Android 依存なしの判定。種別 `CareType`（5 つ）、時刻の枠 `RoutineSchedule`／`SlotKey`／`Routines`（どの枠に記録するか）、ペット状態 `PetStateCalculator`（昼寝対応）、おはよう／おやすみの交互 `WakeSleepButton`、時間帯 `TimeOfDay`、ペットの種類 `PetSpecies`（id はルールと同じ）、進化の判定 `PetGrowth`（60 点）、部屋の小物 `RoomItems`（10 点ごとに 6 個）、日記の並び `DiaryOrder` | e125a38 |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/data` | Firestore の読み書き。`FirestoreFields`（フィールド名の正本）、careEvents（枠ごとの記録と 10 秒の取り消し `undo`）・routines（`slots` 配列、旧形式も読む）・dailySummaries（枠ごとの状態）・notifications・usage・devices の各 Repository、ペットの種類と成長 `PetRepository` | 7966000 |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/notify` | 本人端末の「おねがい」通知（AlarmManager、枠ごと）、通知アクション、再起動後の再登録、端末内の写し `PromptStore`（記録済みの枠と寝ているか）、家族向け FCM 受信 | f967e5c |
-| `app/src/main/java/jp/ac/example/virtualpetwatch/ui/elder` | 本人のペット画面 `PetActivity`（部屋のシーン、4 枠のボタン: おはよう／おやすみ交互・ごはん・おさんぽ・おくすり、新しい順の日記と 10 秒の「とりけす」、卵・誕生・進化）、6 種から選ぶ `ChoosePetActivity`、種類→絵と名前 `PetLook`、端末の控え `PetStore`（選んだ種類・卵・進化済み）、招待コード発行 | 29d533d |
+| `app/src/main/java/jp/ac/example/virtualpetwatch/ui/elder` | 本人のペット画面 `PetActivity`（部屋のシーン、4 枠のボタン: おはよう／おやすみ交互・ごはん・おさんぽ・おくすり、新しい順の日記と 10 秒の「とりけす」、卵・誕生・進化、見つけてきた小物）、6 種から選ぶ `ChoosePetActivity`、種類→絵と名前 `PetLook`、端末の控え `PetStore`（選んだ種類・卵・進化済み・置いた小物の数）、招待コード発行 | e125a38 |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/ui/family` | 家族ホーム（きょうの様子・枠ごとのタイムライン）、生活リズム設定（種別ごとに時刻を 5 つまで追加。お薬の注記）、お知らせ履歴、招待コードで参加 | fec55fe |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/ui/common` | 起動時の振り分け `MainActivity`、ログイン、役割選択、説明・同意 `ConsentActivity`／`ConsentStore`（版 4。上げると再表示）、種別の絵と色 `CareTypeUi` | 7966000 |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/VirtualPetApp.java` | アプリ本体（通知チャネル、Firestore 永続化の設定） | a702e26 |
-| `app/src/main/res` | レイアウト・文言（`values/strings.xml` に同意文も）・色・寸法・自前のベクター絵（ペット 12 体×4 つの顔と卵 6 枚は `docs/ui-proposal/characters` から変換。直接は直さない。部屋の小物、線アイコン。おくすりは `ic_pill`） | 29d533d |
-| `app/src/debug` | デバッグ版だけの受信機（おねがい通知の即時表示 `--es slot meal_1`、時刻固定で部屋を見る、ペットの成長を試す `DebugPetReceiver`、クラッシュ確認）。リリースには入らない | 0374b1c |
-| `app/src/test` | JUnit 60 件（domain の判定ロジック: 枠の選び方、ペット状態、交互ボタン、成長、日記の並び） | 6f1362d |
+| `app/src/main/res` | レイアウト・文言（`values/strings.xml` に同意文も）・色・寸法・自前のベクター絵（ペット 12 体×4 つの顔と卵 6 枚は `docs/ui-proposal/characters` から変換。直接は直さない。部屋の小物、線アイコン。おくすりは `ic_pill`。見つけてくる小物 `room_*.xml` は `docs/ui-proposal/room-items` から変換） | e125a38 |
+| `app/src/debug` | デバッグ版だけの受信機（おねがい通知の即時表示 `--es slot meal_1`、時刻固定で部屋を見る、ペットの成長を試す `DebugPetReceiver`、クラッシュ確認）。リリースには入らない | e125a38 |
+| `app/src/test` | JUnit 66 件（domain の判定ロジック: 枠の選び方、ペット状態、交互ボタン、成長、部屋の小物、日記の並び） | e125a38 |
 | `app/build.gradle.kts` | `versionCode`／`versionName`（配布のたびに上げる）、依存、署名設定の読み込み | e7dc9b4 |
 | `firestore.rules` | 権限表（`docs/architecture-v2.md` §6）の実装。本人は自分の記録だけ（書いてから 10 分以内は削除可。createdAt はサーバー時刻に固定）、家族は要約だけ。routines の `slots`（1〜5、起床・おやすみは 1）。`pet/profile` は本人だけが書き、`pet/growth` は Functions だけ（家族はどちらも読めない）。フィールドの検証はここが最後の防衛線 | b74f957 |
 | `tests/rules` | ルールのエミュレータテスト 76 件（`@firebase/rules-unit-testing`）。ルールを変えたら必ず同じ PR で足す | 82ed66b |
@@ -91,13 +91,13 @@ node scripts/claude-md-status.mjs
 | `docs/test-battery-notification.md` | 放置試験、通知到達、オフライン復帰の手順 | 207e05b |
 | `docs/dogfooding.md` | 実験前の班内試用、観点、不具合の重大度、デバッグ版の使い方 | 19ce46e |
 | `docs/experiment-kit` | 参加者向け: 本人・家族の説明書、同意書ひな形、セットアップ手順、サポート、運用。日程は schedule に合わせる | 19ce46e |
-| `docs/ui-proposal` | 採用した UI（案A「あたたかい部屋」＋家族画面）の根拠と引き継ぎ資料、画面の元データ。`characters/` はペットの絵の正本（SVG）と変換 `to_vector.py`。`room-items/` は部屋の小物 6 個の絵と見本（未実装） | 6a81d6c |
-| `docs/README.md` | docs の一覧と読む順 | 9a63db6 |
+| `docs/ui-proposal` | 採用した UI（案A「あたたかい部屋」＋家族画面）の根拠と引き継ぎ資料、画面の元データ。`characters/` はペットの絵の正本（SVG）と変換 `to_vector.py`。`room-items/` は部屋の小物 6 個の絵（SVG）と変換 `to_vector.py` | e125a38 |
+| `docs/README.md` | docs の一覧と読む順 | e125a38 |
 | `docs/architecture.md` | **旧版**（v1）。現行は `architecture-v2.md`。読む側に誤解させないよう冒頭の注記を保つ | 8be2ae3 |
 | `docs/development-plan.md` | **旧版**（15 週の元計画）。現行は `schedule-2026-09.md` | 152946b |
 | `docs/firebase-auth.md` | 初期の Auth 実装メモ。ログインとデモモードの確認方法は残っているが、画面の構成は古い | ac036eb |
 | `docs/firebase-firestore.md` | 初期の Firestore 実装メモ。データモデルは `architecture-v2.md` §5 が現行 | ac036eb |
-| `CHANGELOG.md` | 版ごとの変更（0.9.0 実験用 RC、0.9.1 班のフィードバック反映、未配布の実験後の変更） | 7966000 |
+| `CHANGELOG.md` | 版ごとの変更（0.9.0 実験用 RC、0.9.1 班のフィードバック反映、未配布の実験後の変更） | e125a38 |
 | `README.md` | 企画の背景、基本方針、docs への入口、閲覧用の公開である旨 | 3fe5b1d |
 
 ## 4. 索引と文書の更新（毎回）
@@ -131,7 +131,7 @@ node scripts/claude-md-status.mjs
 - 新しいアカウントでの通し（受け入れ E12）は本番につないで確認済み
 - 家族側にペットの種類・成長が出ないこと（受け入れ F11）は familytest で確認済み（2026-12-31）
 - 残りの確認: お願い通知からの誕生、実機（起動時間も見る。エミュレータでは開き直しに 5〜6 秒、1 回だけ 8 秒たっても空白）、TalkBack
-- 次の段階: コインと図鑑は見送り、代わりに「おくりもの＋部屋の小物」、その次に「思い出のアルバム」（`design-principles.md` §4.4、2026-12-31）。小物は 6 個・10 点ごとに決定（`decisions.md` D9、絵は `docs/ui-proposal/room-items/`）。作るのは配布のあと
+- 次の段階: コインと図鑑は見送り、代わりに「おくりもの＋部屋の小物」、その次に「思い出のアルバム」（`design-principles.md` §4.4、2026-12-31）。小物は 6 個・10 点ごと（`decisions.md` D9）。アプリに実装した（本番につないだ確認はまだ）
 - 起動の振り分けは控え優先にした（#94）。Dependabot は 34 → 10 件（#93、配備済み）。残りは vitest 4 が要るテスト用で、手元の Node.js を 22 に上げてから
 
 ## 7. 学習記録（同じ失敗を繰り返さないために）

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- だるま。docs/ui-proposal/room-items/daruma.svg から to_vector.py で変換（直接は直さない） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="50dp"
+    android:viewportWidth="48" android:viewportHeight="50">
+    <path android:fillColor="#D9534F"
+        android:pathData="M24 2C11 2 3 13 3 27C3 41 12 48 24 48C36 48 45 41 45 27C45 13 37 2 24 2Z"/>
+    <path android:fillColor="#FFF1E0"
+        android:pathData="M9,21a15,12 0 1,0 30,0a15,12 0 1,0 -30,0Z"/>
+    <path android:fillColor="#3B2F2A"
+        android:pathData="M14.8,21a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0Z"/>
+    <path android:fillColor="#3B2F2A"
+        android:pathData="M26.8,21a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0Z"/>
+    <path android:strokeColor="#3B2F2A" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="miter"
+        android:pathData="M12 14Q18 10 22 15M36 14Q30 10 26 15"/>
+    <path android:strokeColor="#3B2F2A" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="miter"
+        android:pathData="M20 27Q24 30 28 27"/>
+    <path android:strokeColor="#F7C948" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="miter"
+        android:pathData="M16 38Q24 44 32 38"/>
+</vector>

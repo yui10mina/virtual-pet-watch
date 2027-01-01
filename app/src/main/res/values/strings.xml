@@ -91,6 +91,8 @@
     <string name="pet_soon">なんだか もうすぐ\n大きくなれそう</string>
     <string name="pet_grew">大きくなったよ！\nきょうから「%1$s」だよ</string>
     <string name="pet_waiting">元気に待ってるよ</string>
+    <!-- 小物を見つけてきたとき（決定 D9）。数や点数は言わない -->
+    <string name="pet_gift">いいもの 見つけたよ！\nお部屋に かざったよ</string>
     <!-- 空腹の吹き出しは 2 行。仕組みは「本人が食べるとペットも食べる」 -->
     <string name="pet_hungry">おなかがすいたよ…\nいっしょにごはんが食べたいな</string>
     <string name="pet_sleeping">すやすや…おやすみなさい</string>

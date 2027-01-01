@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- かべのたな。docs/ui-proposal/room-items/tana.svg から to_vector.py で変換（直接は直さない） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp" android:height="16dp"
+    android:viewportWidth="112" android:viewportHeight="16">
+    <path android:fillColor="#C99B6B"
+        android:pathData="M4,0h104a4,4 0 0,1 4,4v0a4,4 0 0,1 -4,4h-104a4,4 0 0,1 -4,-4v0a4,4 0 0,1 4,-4Z"/>
+    <path android:fillColor="#A97C50"
+        android:pathData="M14 8V16L24 8ZM98 8V16L88 8Z"/>
+</vector>

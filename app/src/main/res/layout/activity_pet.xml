@@ -105,6 +105,83 @@
             android:src="@drawable/ball"
             android:visibility="invisible" />
 
+        <!-- ペットが見つけてきた小物（決定 D9）。見つけるまでは出さない。ペットより後ろに置く -->
+        <ImageView
+            android:id="@+id/room_item_wind_chime"
+            android:layout_width="30dp"
+            android:layout_height="60dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="92dp"
+            android:layout_marginEnd="70dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/room_furin"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/room_item_shelf"
+            android:layout_width="92dp"
+            android:layout_height="14dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="136dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/room_tana"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/room_item_daruma"
+            android:layout_width="44dp"
+            android:layout_height="46dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="11dp"
+            android:layout_marginTop="91dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/room_daruma"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/room_item_lucky_cat"
+            android:layout_width="38dp"
+            android:layout_height="46dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="57dp"
+            android:layout_marginTop="91dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/room_manekineko"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/room_item_flower"
+            android:layout_width="34dp"
+            android:layout_height="53dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="72dp"
+            android:layout_marginBottom="60dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/room_hana"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/room_item_cushion"
+            android:layout_width="184dp"
+            android:layout_height="40dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="8dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/room_zabuton"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/room_item_top"
+            android:layout_width="28dp"
+            android:layout_height="31dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="30dp"
+            android:layout_marginBottom="4dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/room_koma"
+            android:visibility="gone" />
+
         <!-- 選んだペット。毛布は同じ枠に重ねる -->
         <ImageView
             android:id="@+id/pet_face"
