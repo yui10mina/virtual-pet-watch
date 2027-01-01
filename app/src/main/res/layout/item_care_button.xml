@@ -2,9 +2,12 @@
 <!--
     お世話ボタン 1 つ。文言は全部 1 行（おはよう／おやすみ／ごはん／おさんぽ／おくすり）。
     記録済みは白地・紺の縁になり、右上に時刻だけを小さく添える（「できたよ」の 2 行目は付けない）。
+    絵は文字の上に置く。横に並べると、幅 360dp の端末や文字を大きくした端末で 4 文字が入りきらず切れた。
+    それでも入らないときだけ、文字を 16sp まで小さくする。
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -14,19 +17,49 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:icon="@drawable/ic_sun"
-        app:iconGravity="textStart"
-        app:iconPadding="10dp"
+        app:autoSizeMaxTextSize="@dimen/text_care_button"
+        app:autoSizeMinTextSize="@dimen/text_care_button_min"
+        app:autoSizeStepGranularity="1sp"
+        app:autoSizeTextType="uniform"
+        app:iconGravity="top"
+        app:iconPadding="2dp"
         app:iconSize="28dp" />
 
-    <TextView
-        android:id="@+id/care_time"
-        android:layout_width="wrap_content"
+    <!--
+        時刻は、絵の右側の空きに収める。絵（中央）の分を空け、残りの右半分に入る大きさまで小さくする。
+        幅 360dp で文字を大きくした端末では、そのままだと時刻が絵に重なった。
+    -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="top|end"
-        android:layout_marginTop="7dp"
-        android:layout_marginEnd="12dp"
-        android:importantForAccessibility="no"
-        android:textColor="@color/ink"
-        android:textSize="@dimen/text_body_small"
-        android:visibility="gone" />
+        android:layout_gravity="top"
+        android:layout_marginTop="6dp"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="horizontal">
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <Space
+            android:layout_width="36dp"
+            android:layout_height="1dp" />
+
+        <TextView
+            android:id="@+id/care_time"
+            android:layout_width="0dp"
+            android:layout_height="24dp"
+            android:layout_weight="1"
+            android:gravity="end|center_vertical"
+            android:maxLines="1"
+            android:paddingEnd="12dp"
+            android:textColor="@color/ink"
+            android:visibility="gone"
+            app:autoSizeMaxTextSize="@dimen/text_body_small"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeStepGranularity="1sp"
+            app:autoSizeTextType="uniform"
+            tools:ignore="RtlSymmetry" />
+    </LinearLayout>
 </FrameLayout>
