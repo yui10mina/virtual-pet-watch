@@ -66,7 +66,7 @@ node scripts/claude-md-status.mjs
 | `app/src/main/java/jp/ac/example/virtualpetwatch/ui/family` | 家族ホーム（きょうの様子・枠ごとのタイムライン）、生活リズム設定（種別ごとに時刻を 5 つまで追加。お薬の注記）、お知らせ履歴、招待コードで参加 | fec55fe |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/ui/common` | 起動時の振り分け `MainActivity`、ログイン、役割選択、説明・同意 `ConsentActivity`／`ConsentStore`（版 4。上げると再表示）、種別の絵と色 `CareTypeUi` | 7966000 |
 | `app/src/main/java/jp/ac/example/virtualpetwatch/VirtualPetApp.java` | アプリ本体（通知チャネル、Firestore 永続化の設定） | a702e26 |
-| `app/src/main/res` | レイアウト・文言（`values/strings.xml` に同意文も）・色・寸法・自前のベクター絵（ペット 12 体×4 つの顔と卵 6 枚は `docs/ui-proposal/characters` から変換。直接は直さない。部屋の小物、線アイコン。おくすりは `ic_pill`。見つけてくる小物 `room_*.xml` は `docs/ui-proposal/room-items` から変換） | e125a38 |
+| `app/src/main/res` | レイアウト・文言（`values/strings.xml` に同意文も）・色・寸法・自前のベクター絵（ペット 12 体×4 つの顔と卵 6 枚は `docs/ui-proposal/characters` から変換。直接は直さない。部屋の小物、線アイコン。おくすりは `ic_pill`。見つけてくる小物 `room_*.xml` は `docs/ui-proposal/room-items` から変換） | 3f5809c |
 | `app/src/debug` | デバッグ版だけの受信機（おねがい通知の即時表示 `--es slot meal_1`、時刻固定で部屋を見る、ペットの成長を試す `DebugPetReceiver`、クラッシュ確認）。リリースには入らない | e125a38 |
 | `app/src/test` | JUnit 66 件（domain の判定ロジック: 枠の選び方、ペット状態、交互ボタン、成長、部屋の小物、日記の並び） | e125a38 |
 | `app/build.gradle.kts` | `versionCode`／`versionName`（配布のたびに上げる）、依存、署名設定の読み込み | e7dc9b4 |
@@ -97,7 +97,7 @@ node scripts/claude-md-status.mjs
 | `docs/development-plan.md` | **旧版**（15 週の元計画）。現行は `schedule-2026-09.md` | 152946b |
 | `docs/firebase-auth.md` | 初期の Auth 実装メモ。ログインとデモモードの確認方法は残っているが、画面の構成は古い | ac036eb |
 | `docs/firebase-firestore.md` | 初期の Firestore 実装メモ。データモデルは `architecture-v2.md` §5 が現行 | ac036eb |
-| `CHANGELOG.md` | 版ごとの変更（0.9.0 実験用 RC、0.9.1 班のフィードバック反映、未配布の実験後の変更） | 608711a |
+| `CHANGELOG.md` | 版ごとの変更（0.9.0 実験用 RC、0.9.1 班のフィードバック反映、未配布の実験後の変更） | 3f5809c |
 | `README.md` | 企画の背景、基本方針、docs への入口、閲覧用の公開である旨 | 3fe5b1d |
 
 ## 4. 索引と文書の更新（毎回）
