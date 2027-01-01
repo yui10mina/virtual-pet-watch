@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- いちりんざしの花。docs/ui-proposal/room-items/hana.svg から to_vector.py で変換（直接は直さない） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="62dp"
+    android:viewportWidth="40" android:viewportHeight="62">
+    <path android:strokeColor="#6FA86A" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="miter"
+        android:pathData="M20 26V44"/>
+    <path android:fillColor="#6FA86A"
+        android:pathData="M20 36C14 36 11 33 10 29C15 29 19 31 20 36Z"/>
+    <path android:fillColor="#F4A7B9"
+        android:pathData="M14,7a6,6 0 1,0 12,0a6,6 0 1,0 -12,0Z"/>
+    <path android:fillColor="#F4A7B9"
+        android:pathData="M5,14a6,6 0 1,0 12,0a6,6 0 1,0 -12,0Z"/>
+    <path android:fillColor="#F4A7B9"
+        android:pathData="M23,14a6,6 0 1,0 12,0a6,6 0 1,0 -12,0Z"/>
+    <path android:fillColor="#F4A7B9"
+        android:pathData="M8.5,23a6,6 0 1,0 12,0a6,6 0 1,0 -12,0Z"/>
+    <path android:fillColor="#F4A7B9"
+        android:pathData="M19.5,23a6,6 0 1,0 12,0a6,6 0 1,0 -12,0Z"/>
+    <path android:fillColor="#F7C948"
+        android:pathData="M15.5,15.5a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0Z"/>
+    <path android:fillColor="#4A78C2"
+        android:pathData="M12 42H28L31 56C31 59 29 61 26 61H14C11 61 9 59 9 56Z"/>
+    <path android:fillColor="#2F5FA3"
+        android:pathData="M12.5,40h15a2.5,2.5 0 0,1 2.5,2.5v0a2.5,2.5 0 0,1 -2.5,2.5h-15a2.5,2.5 0 0,1 -2.5,-2.5v0a2.5,2.5 0 0,1 2.5,-2.5Z"/>
+</vector>

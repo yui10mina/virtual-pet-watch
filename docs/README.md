@@ -14,7 +14,7 @@
 - [改訂スケジュール（2026-09）](schedule-2026-09.md)：9月以降の週次計画、マイルストーン、Issue一覧
 - [実装設計図 v2](architecture-v2.md)：現行コードからの変更点、データモデルv2、ルール権限表、Functions設計
 - [ペットの絵](ui-proposal/characters/)：6 種×2 段階と卵の SVG、アプリ用の絵への変換 `to_vector.py`
-- [部屋の小物](ui-proposal/room-items/)：おくりものの小物 6 個の SVG と見本（未実装。決定 D9）
+- [部屋の小物](ui-proposal/room-items/)：ペットが見つけてくる小物 6 個の SVG、アプリ用の絵への変換 `to_vector.py`（決定 D9）
 - [決定記録](decisions.md)：設計上の決定と理由（D1〜）
 - [満たしたい条件と提案の判定](design-principles.md)：守る条件 P1〜P11、判定の 8 問、班のフィードバックの判定記録
 - [配布と障害把握](release.md)：Crashlytics、App Distribution、リリース署名

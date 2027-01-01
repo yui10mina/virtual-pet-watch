@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- まねきねこ。docs/ui-proposal/room-items/manekineko.svg から to_vector.py で変換（直接は直さない） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="46dp" android:height="56dp"
+    android:viewportWidth="46" android:viewportHeight="56">
+    <path android:fillColor="#FFF3DC"
+        android:pathData="M8 12L10 1L20 8ZM38 12L36 1L26 8Z"/>
+    <path android:fillColor="#F4A7B9"
+        android:pathData="M11 9L12 4L16 7ZM35 9L34 4L30 7Z"/>
+    <path android:fillColor="#FFF3DC"
+        android:pathData="M9 34C9 28 14 26 23 26C32 26 37 28 37 34V46C37 52 32 55 23 55C14 55 9 52 9 46Z"/>
+    <path android:fillColor="#FFF3DC"
+        android:pathData="M7,18a16,14 0 1,0 32,0a16,14 0 1,0 -32,0Z"/>
+    <path android:fillColor="#FFF3DC"
+        android:pathData="M38,8h0a5,5 0 0,1 5,5v12a5,5 0 0,1 -5,5h0a5,5 0 0,1 -5,-5v-12a5,5 0 0,1 5,-5Z"/>
+    <path android:strokeColor="#F4A7B9" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="miter"
+        android:pathData="M35 12H41"/>
+    <path android:strokeColor="#3B2F2A" android:strokeWidth="2.200" android:strokeLineCap="round" android:strokeLineJoin="miter"
+        android:pathData="M14 17Q17 14 20 17M26 17Q29 14 32 17"/>
+    <path android:fillColor="#E9756B"
+        android:pathData="M21 21.500L23 23.500L25 21.500Z"/>
+    <path android:strokeColor="#3B2F2A" android:strokeWidth="1.600" android:strokeLineCap="round" android:strokeLineJoin="miter"
+        android:pathData="M20 25Q23 27 23 24Q23 27 26 25"/>
+    <path android:strokeColor="#D9534F" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="miter"
+        android:pathData="M11 30Q23 36 35 30"/>
+    <path android:fillColor="#F7C948"
+        android:pathData="M19,36a4,4 0 1,0 8,0a4,4 0 1,0 -8,0Z"/>
+    <path android:fillColor="#F7C948"
+        android:pathData="M16,46a7,5.5 0 1,0 14,0a7,5.5 0 1,0 -14,0Z"/>
+</vector>

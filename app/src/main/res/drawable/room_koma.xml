@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- こま。docs/ui-proposal/room-items/koma.svg から to_vector.py で変換（直接は直さない） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="44dp"
+    android:viewportWidth="40" android:viewportHeight="44">
+    <path android:fillColor="#8A6F5C"
+        android:pathData="M20,0h0a2.5,2.5 0 0,1 2.5,2.5v9a2.5,2.5 0 0,1 -2.5,2.5h0a2.5,2.5 0 0,1 -2.5,-2.5v-9a2.5,2.5 0 0,1 2.5,-2.5Z"/>
+    <path android:fillColor="#F7C948"
+        android:pathData="M2 16C2 12 6 10 10 10H30C34 10 38 12 38 16C38 26 28 36 20 42C12 36 2 26 2 16Z"/>
+    <path android:fillColor="#D9534F"
+        android:pathData="M4.500 21H35.500C34 25 31.500 28 29 31H11C8.500 28 6 25 4.500 21Z"/>
+    <path android:fillColor="#4A78C2"
+        android:pathData="M11 31H29C26 34 23 37.500 20 42C17 37.500 14 34 11 31Z"/>
+</vector>
